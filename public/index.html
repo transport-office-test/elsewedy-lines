@@ -41,6 +41,8 @@ header.brand{display:flex;align-items:center;justify-content:space-between;gap:1
 h1{margin:0;font-size:21px;line-height:28px;font-weight:800}
 .sub{color:var(--ink2);font-size:12.5px;margin-top:2px}
 .chip-row{display:flex;gap:8px}
+@keyframes spinr{to{transform:rotate(360deg)}}
+#refreshBtn.spin{animation:spinr .8s linear infinite}
 .icon-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 8px 24px rgba(3,10,30,.10)}
 [data-theme="dark"] .card{box-shadow:0 12px 30px rgba(0,0,0,.45)}
@@ -148,6 +150,7 @@ footer{margin-top:26px;text-align:center;color:var(--ink2);font-size:11.5px}
       </div>
     </div>
     <div class="chip-row">
+      <button class="icon-btn" id="refreshBtn" type="button" title="تحديث" aria-label="تحديث">↻</button>
       <button class="icon-btn" id="langBtn" type="button">EN</button>
       <button class="icon-btn" id="themeBtn" type="button">☀</button>
     </div>
@@ -763,6 +766,15 @@ $('loginBtn').onclick = async () => {
   } catch (e) { $('loginErr').classList.remove('hidden'); }
 };
 $('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginBtn').click(); });
+$('refreshBtn').onclick = async () => {
+  const btn = $('refreshBtn'); if (btn.classList.contains('spin')) return;
+  btn.classList.add('spin');
+  try {
+    if (!$('adminView').classList.contains('hidden')) await loadAdmin();
+    else if (!$('regView').classList.contains('hidden')) await loadPublic();
+  } catch (e) { if (e && e.status === 401) { ADMIN_DATA = null; show('login'); } }
+  setTimeout(() => btn.classList.remove('spin'), 600);
+};
 $('logoutBtn').onclick = async () => { await api('/api/logout', {}); ADMIN_DATA = null; show('reg'); };
 $('pwBtn').onclick = async () => {
   const msg = $('pwMsg');
