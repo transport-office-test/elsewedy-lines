@@ -164,14 +164,36 @@ function normNameKey(v) {
     .replace(/\u0649/g, '\u064A')
     .replace(/\s+/g, ' ').trim().toLowerCase();
 }
+function selfArgs(b) {
+  // tolerate a triple name typed into the code field (old cached clients / autofill)
+  const c = String(b && b.code != null ? b.code : '');
+  const nm = String(b && b.name != null ? b.name : '');
+  const looksName = /[^\d\s٠-٩۰-۹]/.test(c) && c.trim().split(/\s+/).filter(Boolean).length >= 3;
+  return [looksName ? '' : c, nm || (looksName ? c : '')];
+}
+
 function selfMatch(code, name) {
-  // one identifier is enough: the code, or the full triple name
-  const codeKey = cleanCode(code);
+  // one identifier is enough: the code, or the full triple name.
+  // name matching tolerates "عبد ال" vs "عبدال" and a longer typed name whose first words match.
+  const rawCode = String(code == null ? '' : code);
+  const codeKey = cleanCode(rawCode);
+  const rawDigits = rawCode.replace(/[٠-٩۰-۹]/g, d => AR_DIGITS[d]);
+  const digitsOnly = /^[0-9]{2,20}$/.test(codeKey) && !/[^0-9\s]/.test(rawDigits.trim());
   const words = normNameKey(cleanName(name)).split(' ').filter(Boolean);
-  const hasCode = !!codeKey;
+  const hasCode = digitsOnly;
   const hasName = words.length >= 3;
   if (!hasCode && !hasName) return null;
   const strip0 = x => String(x || '').replace(/^0+/, '');
+  const typedNoSpace = words.join('');
+  const isPrefix = (a, b) => a.length <= b.length && a.every((w, i) => b[i] === w);
+  const nameHit = (r) => {
+    const rw = normNameKey(r.name).split(' ').filter(Boolean);
+    const rNoSpace = rw.join('');
+    if (typedNoSpace && rNoSpace.indexOf(typedNoSpace) >= 0) return true; // عبدالرحمن vs عبد الرحمن
+    if (isPrefix(words, rw)) return true;                                 // typed = first words of stored
+    if (rw.length >= 3 && isPrefix(rw, words)) return true;               // typed longer, stored is its prefix
+    return false;
+  };
   const hits = state.riders.filter(r => {
     if (r.deletedAt) return false;
     if (hasCode) {
@@ -179,10 +201,7 @@ function selfMatch(code, name) {
       if (!rc) return false;
       if (!(rc === codeKey || (strip0(rc) && strip0(rc) === strip0(codeKey)))) return false;
     }
-    if (hasName) {
-      const rn = normNameKey(r.name).split(' ');
-      if (!words.every(w => rn.includes(w))) return false;
-    }
+    if (hasName && !nameHit(r)) return false;
     return true;
   });
   if (!hits.length) return null;
@@ -356,8 +375,11 @@ async function handle(req, res) {
   if (p === '/api/public/my-line' && req.method === 'POST') {
     if (!selfAllowed(req)) return send(res, 429, { error: 'rate' });
     const b = await readBody(req);
-    const m = selfMatch(b.code, b.name);
-    if (m === 'multi') return send(res, 200, { found: false, multi: true, code: !!cleanCode(b.code) });
+    const m = selfMatch(...selfArgs(b));
+    if (m === 'multi') {
+      const rq = String(b.code == null ? '' : b.code).replace(/[٠-٩۰-۹]/g, d => AR_DIGITS[d]);
+      return send(res, 200, { found: false, multi: true, code: /^[0-9]{2,20}$/.test(cleanCode(b.code)) && !/[^0-9\s]/.test(rq.trim()) });
+    }
     if (!m) return send(res, 200, { found: false });
     const line = state.lines.find(l => l.id === m.lineId) || {};
     const off = officialStopsOf(line);
@@ -374,7 +396,7 @@ async function handle(req, res) {
   if (p === '/api/public/my-stop' && req.method === 'POST') {
     if (!selfAllowed(req)) return send(res, 429, { error: 'rate' });
     const b = await readBody(req);
-    const m = selfMatch(b.code, b.name);
+    const m = selfMatch(...selfArgs(b));
     if (m === 'multi' || !m) return send(res, 200, { ok: false, error: m === 'multi' ? 'multi' : 'nf' });
     if (m.selfLocked) return send(res, 200, { ok: false, error: 'locked' });
     const line = state.lines.find(l => l.id === m.lineId);
