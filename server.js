@@ -155,6 +155,43 @@ function regAllowed(req) {
   return true;
 }
 
+/* ---- employee self-service helpers (public page) ---- */
+function normNameKey(v) {
+  return String(v == null ? '' : v)
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+    .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+    .replace(/\u0629/g, '\u0647')
+    .replace(/\u0649/g, '\u064A')
+    .replace(/\s+/g, ' ').trim().toLowerCase();
+}
+function selfMatch(code, name) {
+  const codeKey = cleanCode(code);
+  const words = normNameKey(cleanName(name)).split(' ').filter(Boolean);
+  if (!codeKey || words.length < 3) return null; // code + full triple name required
+  const strip0 = x => String(x || '').replace(/^0+/, '');
+  const hits = state.riders.filter(r => {
+    if (r.deletedAt) return false;
+    const rc = cleanCode(r.code || '');
+    if (!rc) return false;
+    if (!(rc === codeKey || (strip0(rc) && strip0(rc) === strip0(codeKey)))) return false;
+    const rn = normNameKey(r.name);
+    return words.every(w => rn.split(' ').includes(w));
+  });
+  if (!hits.length) return null;
+  if (hits.length > 1) return 'multi';
+  return hits[0];
+}
+const selfHits = new Map(); // ip -> [timestamps]
+function selfAllowed(req) {
+  const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '?';
+  const now = Date.now(); const win = 10 * 60 * 1000;
+  const arr = (selfHits.get(ip) || []).filter(t => now - t < win);
+  if (arr.length >= 30) { selfHits.set(ip, arr); return false; }
+  arr.push(now); selfHits.set(ip, arr);
+  if (selfHits.size > 5000) selfHits.clear();
+  return true;
+}
+
 /* ---------------- public API ---------------- */
 function publicLines() {
   return state.lines.filter(l => l.active).sort((a, b) => a.position - b.position)
@@ -307,6 +344,50 @@ async function handle(req, res) {
   if (p === '/api/public/lines') return send(res, 200, { lines: publicLines(), companies: state.companies });
 
   // public: register
+  /* ---- employee self-service: find my own registration by code + triple name ---- */
+  if (p === '/api/public/my-line' && req.method === 'POST') {
+    if (!selfAllowed(req)) return send(res, 429, { error: 'rate' });
+    const b = await readBody(req);
+    const m = selfMatch(b.code, b.name);
+    if (m === 'multi') return send(res, 200, { found: false, multi: true });
+    if (!m) return send(res, 200, { found: false });
+    const line = state.lines.find(l => l.id === m.lineId) || {};
+    const off = officialStopsOf(line);
+    const stops = off.length ? off.slice() : line.stops.map(st => st.name);
+    return send(res, 200, {
+      found: true,
+      name: m.name, code: m.code,
+      line: line.name || '', stop: m.stopName || '', time: m.time || '',
+      kind: m.kind || 'fixed', stops,
+      locked: !!m.selfLocked, editedAt: m.selfEditedAt || '',
+      stopInList: stops.some(x => normStopKey(x) === normStopKey(m.stopName || ''))
+    });
+  }
+  if (p === '/api/public/my-stop' && req.method === 'POST') {
+    if (!selfAllowed(req)) return send(res, 429, { error: 'rate' });
+    const b = await readBody(req);
+    const m = selfMatch(b.code, b.name);
+    if (m === 'multi' || !m) return send(res, 200, { ok: false, error: m === 'multi' ? 'multi' : 'nf' });
+    if (m.selfLocked) return send(res, 200, { ok: false, error: 'locked' });
+    const line = state.lines.find(l => l.id === m.lineId);
+    if (!line) return send(res, 200, { ok: false, error: 'nf' });
+    const off = officialStopsOf(line);
+    const list = off.length ? off.slice() : line.stops.map(st => st.name);
+    const want = normStopKey(cleanName(b.stop));
+    const hit = list.find(x => normStopKey(x) === want);
+    if (!hit) return send(res, 400, { ok: false, error: 'stopPick' });
+    const old = String(m.stopName || '');
+    if (normStopKey(old) === normStopKey(hit)) return send(res, 200, { ok: true, unchanged: true, stop: old });
+    m.stopName = hit;
+    const st = line.stops.find(x => normStopKey(x.name) === normStopKey(hit));
+    m.stopId = st ? st.id : '';
+    m.selfEditedAt = new Date().toISOString();
+    m.selfLocked = true;
+    logAction('\u062a\u0639\u062f\u064a\u0644 \u0646\u0642\u0637\u0629 (\u0627\u0644\u0645\u0648\u0638\u0641)', m, '\u0627\u0644\u0645\u062d\u0637\u0629: \u00ab' + old + '\u00bb \u2190 \u00ab' + hit + '\u00bb');
+    saveSoon();
+    return send(res, 200, { ok: true, stop: hit, line: line.name || '', time: m.time || '' });
+  }
+
   if (p === '/api/public/register' && req.method === 'POST') {
     if (!regAllowed(req)) return send(res, 429, { error: 'rate' });
     const b = await readBody(req);
@@ -396,7 +477,7 @@ async function handle(req, res) {
         const st = l.stops.find(s => s.id === r.stopId);
         const l2n = (state.lines.find(x => x.id === r.line2Id) || {}).name || '';
         const l3n = (state.lines.find(x => x.id === r.line3Id) || {}).name || '';
-        return { id: r.id, lineId: l.id, name: r.name, code: r.code, company: r.company || '', department: r.department || '', stop: r.stopName || (st ? st.name : ''), stopPos: st ? st.position : 999, kind: r.kind, rtype: r.rtype || 'employee', time: r.time || '', line2: l2n, stop2: r.stop2 || '', time2: r.time2 || '', line3: l3n, stop3: r.stop3 || '', time3: r.time3 || '', createdAt: r.createdAt };
+        return { id: r.id, lineId: l.id, name: r.name, code: r.code, company: r.company || '', department: r.department || '', stop: r.stopName || (st ? st.name : ''), stopPos: st ? st.position : 999, kind: r.kind, rtype: r.rtype || 'employee', selfLocked: !!r.selfLocked, selfEditedAt: r.selfEditedAt || '', time: r.time || '', line2: l2n, stop2: r.stop2 || '', time2: r.time2 || '', line3: l3n, stop3: r.stop3 || '', time3: r.time3 || '', createdAt: r.createdAt };
       }).sort((a, b) => a.stopPos - b.stopPos || a.createdAt.localeCompare(b.createdAt))
     }));
     return send(res, 200, { lines: out, companies: state.companies });
@@ -583,6 +664,17 @@ async function handle(req, res) {
     return res.end('\ufeff' + rows.join('\r\n'));
   }
 
+  if (p === '/api/admin/rider/unlock' && req.method === 'POST') {
+    if (!needAdmin()) return;
+    const b = await readBody(req);
+    const r = state.riders.find(x => x.id === clean(b.id, 40));
+    if (!r) return send(res, 404, { error: 'nf' });
+    r.selfLocked = false;
+    r.selfUnlockedAt = new Date().toISOString();
+    logAction('\u0641\u062a\u062d \u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0646\u0642\u0637\u0629 \u0644\u0644\u0645\u0648\u0638\u0641', r, '');
+    saveSoon();
+    return send(res, 200, { ok: true });
+  }
   if (p === '/api/admin/rider/update' && req.method === 'POST') {
     if (!needAdmin()) return;
     const b = await readBody(req);
