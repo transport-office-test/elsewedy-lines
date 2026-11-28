@@ -165,17 +165,25 @@ function normNameKey(v) {
     .replace(/\s+/g, ' ').trim().toLowerCase();
 }
 function selfMatch(code, name) {
+  // one identifier is enough: the code, or the full triple name
   const codeKey = cleanCode(code);
   const words = normNameKey(cleanName(name)).split(' ').filter(Boolean);
-  if (!codeKey || words.length < 3) return null; // code + full triple name required
+  const hasCode = !!codeKey;
+  const hasName = words.length >= 3;
+  if (!hasCode && !hasName) return null;
   const strip0 = x => String(x || '').replace(/^0+/, '');
   const hits = state.riders.filter(r => {
     if (r.deletedAt) return false;
-    const rc = cleanCode(r.code || '');
-    if (!rc) return false;
-    if (!(rc === codeKey || (strip0(rc) && strip0(rc) === strip0(codeKey)))) return false;
-    const rn = normNameKey(r.name);
-    return words.every(w => rn.split(' ').includes(w));
+    if (hasCode) {
+      const rc = cleanCode(r.code || '');
+      if (!rc) return false;
+      if (!(rc === codeKey || (strip0(rc) && strip0(rc) === strip0(codeKey)))) return false;
+    }
+    if (hasName) {
+      const rn = normNameKey(r.name).split(' ');
+      if (!words.every(w => rn.includes(w))) return false;
+    }
+    return true;
   });
   if (!hits.length) return null;
   if (hits.length > 1) return 'multi';
@@ -349,7 +357,7 @@ async function handle(req, res) {
     if (!selfAllowed(req)) return send(res, 429, { error: 'rate' });
     const b = await readBody(req);
     const m = selfMatch(b.code, b.name);
-    if (m === 'multi') return send(res, 200, { found: false, multi: true });
+    if (m === 'multi') return send(res, 200, { found: false, multi: true, code: !!cleanCode(b.code) });
     if (!m) return send(res, 200, { found: false });
     const line = state.lines.find(l => l.id === m.lineId) || {};
     const off = officialStopsOf(line);
