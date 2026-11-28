@@ -158,7 +158,7 @@ function regAllowed(req) {
 /* ---------------- public API ---------------- */
 function publicLines() {
   return state.lines.filter(l => l.active).sort((a, b) => a.position - b.position)
-    .map(l => ({ id: l.id, name: l.name, time: l.time, stops: l.stops.map(s => ({ id: s.id, name: s.name })) }));
+    .map(l => ({ id: l.id, name: l.name, time: l.time, stops: l.stops.map(s => ({ id: s.id, name: s.name })), officialStops: officialStopsOf(l) }));
 }
 
 /* ---------------- xlsx export (minimal, zero-dep) ---------------- */
@@ -272,6 +272,21 @@ function ensureStop(line, stopName) {
   logAction('\u0625\u0636\u0627\u0641\u0629 \u0645\u063D\u0637\u0629', { name: '', code: '', lineId: line.id }, stopName);
 }
 
+/* ---------------- official stops per line (Ibrahim's stops sheet) ----------------
+   Read-only reference data: it only tells the app which stops are official for a line
+   (registration picker + mismatch report). It never writes to lines, riders or storage. */
+let OFFICIAL_STOPS = {};
+try {
+  const of = path.join(__dirname, 'stops-official.json');
+  if (fs.existsSync(of)) OFFICIAL_STOPS = JSON.parse(fs.readFileSync(of, 'utf8')).lines || {};
+} catch (e) { OFFICIAL_STOPS = {}; }
+function officialStopsOf(line) {
+  if (!line) return [];
+  if (Array.isArray(line.officialStops)) return line.officialStops;
+  const x = OFFICIAL_STOPS[line.id];
+  return (x && Array.isArray(x.stops)) ? x.stops : [];
+}
+
 function logAction(action, r, details) {
   if (!Array.isArray(state.log)) state.log = [];
   const lineName = (state.lines.find(l => l.id === r.lineId) || {}).name || '';
@@ -299,6 +314,8 @@ async function handle(req, res) {
     if (!line) return send(res, 400, { error: 'line' });
     const stopName = cleanName(b.stopName);
     if (stopName.length < 2) return send(res, 400, { error: 'stop' });
+    const off1 = officialStopsOf(line);
+    if (off1.length && !off1.some(s => normStopKey(s) === normStopKey(stopName))) return send(res, 400, { error: 'stopPick' });
     const btime = cleanTimeText(b.time);
     if (!btime) return send(res, 400, { error: 'time' });
     const name = cleanName(b.name);
@@ -320,6 +337,8 @@ async function handle(req, res) {
       line2Id = l2.id; line2Name = l2.name;
       stop2 = cleanName(b.stop2);
       if (stop2.length < 2) return send(res, 400, { error: 'stop2' });
+      const off2 = officialStopsOf(l2);
+      if (off2.length && !off2.some(s => normStopKey(s) === normStopKey(stop2))) return send(res, 400, { error: 'stopPick2' });
       btime2 = cleanTimeText(b.time2);
       if (!btime2) return send(res, 400, { error: 'time2' });
       l3 = state.lines.find(l => l.id === clean(b.line3Id, 40) && l.active);
@@ -327,6 +346,8 @@ async function handle(req, res) {
       line3Id = l3.id; line3Name = l3.name;
       stop3 = cleanName(b.stop3);
       if (stop3.length < 2) return send(res, 400, { error: 'stop3' });
+      const off3 = officialStopsOf(l3);
+      if (off3.length && !off3.some(s => normStopKey(s) === normStopKey(stop3))) return send(res, 400, { error: 'stopPick3' });
       btime3 = cleanTimeText(b.time3);
       if (!btime3) return send(res, 400, { error: 'time3' });
     }
@@ -370,15 +391,68 @@ async function handle(req, res) {
     if (!needAdmin()) return;
     const out = state.lines.slice().sort((a, b) => a.position - b.position).map(l => ({
       id: l.id, name: l.name, time: l.time, price: l.price, driver: l.driver, driverId: l.driverId, active: l.active, capacity: l.capacity || 0,
-      stops: l.stops.map(s => ({ id: s.id, name: s.name })),
+      stops: l.stops.map(s => ({ id: s.id, name: s.name })), officialStops: officialStopsOf(l),
       riders: state.riders.filter(r => !r.deletedAt && r.lineId === l.id).map(r => {
         const st = l.stops.find(s => s.id === r.stopId);
         const l2n = (state.lines.find(x => x.id === r.line2Id) || {}).name || '';
         const l3n = (state.lines.find(x => x.id === r.line3Id) || {}).name || '';
-        return { id: r.id, name: r.name, code: r.code, company: r.company || '', department: r.department || '', stop: r.stopName || (st ? st.name : ''), stopPos: st ? st.position : 999, kind: r.kind, rtype: r.rtype || 'employee', time: r.time || '', line2: l2n, stop2: r.stop2 || '', time2: r.time2 || '', line3: l3n, stop3: r.stop3 || '', time3: r.time3 || '', createdAt: r.createdAt };
+        return { id: r.id, lineId: l.id, name: r.name, code: r.code, company: r.company || '', department: r.department || '', stop: r.stopName || (st ? st.name : ''), stopPos: st ? st.position : 999, kind: r.kind, rtype: r.rtype || 'employee', time: r.time || '', line2: l2n, stop2: r.stop2 || '', time2: r.time2 || '', line3: l3n, stop3: r.stop3 || '', time3: r.time3 || '', createdAt: r.createdAt };
       }).sort((a, b) => a.stopPos - b.stopPos || a.createdAt.localeCompare(b.createdAt))
     }));
     return send(res, 200, { lines: out, companies: state.companies });
+  }
+
+  // admin: edit the stop list employees pick from on a line
+  if (p === '/api/admin/line/stops' && req.method === 'POST') {
+    if (!needAdmin()) return;
+    const b = await readBody(req);
+    const line = state.lines.find(l => l.id === clean(b.lineId, 40));
+    if (!line) return send(res, 404, { error: 'line' });
+    if (!Array.isArray(line.officialStops)) line.officialStops = officialStopsOf(line).slice();
+    const op = String(b.op || '');
+    if (op === 'add') {
+      const nm = cleanName(b.name);
+      if (nm.length < 2) return send(res, 400, { error: 'name' });
+      if (line.officialStops.some(x => normStopKey(x) === normStopKey(nm))) return send(res, 200, { ok: true, officialStops: line.officialStops });
+      line.officialStops.push(nm);
+      logAction('\u0625\u0636\u0627\u0641\u0629 \u0646\u0642\u0637\u0629 \u0644\u0644\u062E\u0637', { lineId: line.id, name: nm }, nm);
+    } else if (op === 'remove') {
+      const k = normStopKey(b.name || '');
+      const before = line.officialStops.length;
+      line.officialStops = line.officialStops.filter(x => normStopKey(x) !== k);
+      if (line.officialStops.length === before) return send(res, 404, { error: 'nf' });
+      logAction('\u062D\u0630\u0641 \u0646\u0642\u0637\u0629 \u0645\u0646 \u0627\u0644\u062E\u0637', { lineId: line.id, name: String(b.name || '') }, String(b.name || ''));
+    } else if (op === 'rename') {
+      const to = cleanName(b.to);
+      if (to.length < 2) return send(res, 400, { error: 'name' });
+      const i = line.officialStops.findIndex(x => normStopKey(x) === normStopKey(b.from || ''));
+      if (i < 0) return send(res, 404, { error: 'nf' });
+      line.officialStops[i] = to;
+      logAction('\u062A\u0639\u062F\u064A\u0644 \u0646\u0642\u0637\u0629 \u0641\u064A \u0627\u0644\u062E\u0637', { lineId: line.id, name: to }, to);
+    } else {
+      return send(res, 400, { error: 'op' });
+    }
+    saveSoon();
+    return send(res, 200, { ok: true, officialStops: line.officialStops });
+  }
+
+  // riders whose stop is not one of their line's official stops (from the stops sheet)
+  if (p === '/api/admin/stops/mismatch') {
+    if (!needAdmin()) return;
+    const rows = [];
+    state.riders.forEach(r => {
+      if (r.deletedAt) return;
+      const line = state.lines.find(x => x.id === r.lineId);
+      if (!line) return;
+      const off = officialStopsOf(line);
+      if (!off.length) return;
+      const stopName = String(r.stopName || '').trim();
+      const key = normStopKey(stopName);
+      const ok = off.some(s => normStopKey(s) === key);
+      if (!ok) rows.push({ id: r.id, name: r.name, code: r.code || '', company: r.company || '', lineId: line.id, line: line.name, stop: stopName, time: r.time || '', kind: r.kind || 'fixed' });
+    });
+    rows.sort((a, b) => a.line.localeCompare(b.line, 'ar') || String(a.name).localeCompare(String(b.name), 'ar'));
+    return send(res, 200, { count: rows.length, rows, linesWithOfficialStops: Object.keys(OFFICIAL_STOPS).length });
   }
 
   if (p === '/api/admin/password' && req.method === 'POST') {
@@ -411,7 +485,7 @@ async function handle(req, res) {
     if (state.lines.some(l => String(l.name).trim() === name)) return send(res, 409, { error: 'dup' });
     const stops = (Array.isArray(b.stops) ? b.stops : []).map(x => cleanName(x)).filter(x => x.length >= 2).slice(0, 60);
     const pos = state.lines.reduce((m, l) => Math.max(m, l.position || 0), -1) + 1;
-    const line = { id: uid('L'), name, time: '', price: '', driver: '', driverId: '', active: true, position: pos, capacity: 0, stops: stops.map((sn, j) => ({ id: uid('S'), name: sn, position: j })) };
+    const line = { id: uid('L'), name, time: '', price: '', driver: '', driverId: '', active: true, position: pos, capacity: 0, stops: stops.map((sn, j) => ({ id: uid('S'), name: sn, position: j })), officialStops: stops.slice() };
     state.lines.push(line); saveSoon();
     logAction('إضافة خط', { name: '', code: '', lineId: line.id }, stops.length + ' محطة');
     return send(res, 200, { ok: true, id: line.id });
@@ -666,6 +740,20 @@ async function handle(req, res) {
   if (!state || !Array.isArray(state.lines)) { state = seedState(); await saveNow(); console.log('seeded', state.lines.length, 'lines'); }
   if (!Array.isArray(state.companies) || !state.companies.length) { state.companies = DEFAULT_COMPANIES.slice(); saveSoon(); }
   if (!Array.isArray(state.log)) { state.log = []; saveSoon(); }
+  // one-time seed of each line's stop list from the stops sheet.
+  // Additive only: lines that already have officialStops are left alone, and no existing
+  // stop, rider or any other field is touched.
+  (function seedOfficialStops(){
+    let changed = false;
+    state.lines.forEach(l => {
+      if (Array.isArray(l.officialStops)) return;
+      const seed = OFFICIAL_STOPS[l.id];
+      if (!seed || !Array.isArray(seed.stops) || !seed.stops.length) return;
+      l.officialStops = seed.stops.slice();
+      changed = true;
+    });
+    if (changed) { saveSoon(); console.log('seeded official stops for', state.lines.filter(l => Array.isArray(l.officialStops)).length, 'lines'); }
+  })();
   ensureAdmin();
   http.createServer((req, res) => handle(req, res).catch(e => { console.error(e); try { send(res, 500, { error: 'srv' }); } catch (_) {} }))
     .listen(PORT, () => console.log('listening on', PORT, pgPool ? '(postgres)' : '(file)'));
