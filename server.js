@@ -403,9 +403,11 @@ async function handle(req, res) {
     if (!line) return send(res, 200, { ok: false, error: 'nf' });
     const off = officialStopsOf(line);
     const list = off.length ? off.slice() : line.stops.map(st => st.name);
-    const want = normStopKey(cleanName(b.stop));
-    const hit = list.find(x => normStopKey(x) === want);
-    if (!hit) return send(res, 400, { ok: false, error: 'stopPick' });
+    const typed = cleanName(b.stop);
+    const want = normStopKey(typed);
+    const official = list.find(x => normStopKey(x) === want);
+    if (!official && typed.length < 2) return send(res, 400, { ok: false, error: 'stopPick' });
+    const hit = official || typed;
     const old = String(m.stopName || '');
     if (normStopKey(old) === normStopKey(hit)) return send(res, 200, { ok: true, unchanged: true, stop: old });
     m.stopName = hit;
@@ -415,7 +417,7 @@ async function handle(req, res) {
     m.selfLocked = true;
     logAction('\u062a\u0639\u062f\u064a\u0644 \u0646\u0642\u0637\u0629 (\u0627\u0644\u0645\u0648\u0638\u0641)', m, '\u0627\u0644\u0645\u062d\u0637\u0629: \u00ab' + old + '\u00bb \u2190 \u00ab' + hit + '\u00bb');
     saveSoon();
-    return send(res, 200, { ok: true, stop: hit, line: line.name || '', time: m.time || '' });
+    return send(res, 200, { ok: true, stop: hit, official: !!official, line: line.name || '', time: m.time || '' });
   }
 
   if (p === '/api/public/register' && req.method === 'POST') {
@@ -426,7 +428,6 @@ async function handle(req, res) {
     const stopName = cleanName(b.stopName);
     if (stopName.length < 2) return send(res, 400, { error: 'stop' });
     const off1 = officialStopsOf(line);
-    if (off1.length && !off1.some(s => normStopKey(s) === normStopKey(stopName))) return send(res, 400, { error: 'stopPick' });
     const btime = cleanTimeText(b.time);
     if (!btime) return send(res, 400, { error: 'time' });
     const name = cleanName(b.name);
@@ -449,7 +450,6 @@ async function handle(req, res) {
       stop2 = cleanName(b.stop2);
       if (stop2.length < 2) return send(res, 400, { error: 'stop2' });
       const off2 = officialStopsOf(l2);
-      if (off2.length && !off2.some(s => normStopKey(s) === normStopKey(stop2))) return send(res, 400, { error: 'stopPick2' });
       btime2 = cleanTimeText(b.time2);
       if (!btime2) return send(res, 400, { error: 'time2' });
       l3 = state.lines.find(l => l.id === clean(b.line3Id, 40) && l.active);
@@ -458,7 +458,6 @@ async function handle(req, res) {
       stop3 = cleanName(b.stop3);
       if (stop3.length < 2) return send(res, 400, { error: 'stop3' });
       const off3 = officialStopsOf(l3);
-      if (off3.length && !off3.some(s => normStopKey(s) === normStopKey(stop3))) return send(res, 400, { error: 'stopPick3' });
       btime3 = cleanTimeText(b.time3);
       if (!btime3) return send(res, 400, { error: 'time3' });
     }
