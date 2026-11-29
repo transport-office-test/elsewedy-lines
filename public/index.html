@@ -502,20 +502,19 @@ function fillStopPicker(selId, inpId, line){
   const sel = $(selId), inp = $(inpId);
   if (!sel || !inp) return;
   const off = (line && Array.isArray(line.officialStops)) ? line.officialStops : [];
-  if (off.length){
-    sel.innerHTML = '<option value="" selected disabled>' + esc(t('pickStop')) + '</option>' + off.map(s => '<option value="' + esc(s) + '">' + esc(s) + '</option>').join('') + '<option value="' + OTHER + '">' + esc(t('stopOther')) + '</option>';
-    sel.classList.remove('hidden'); sel.classList.remove('field-err');
-    inp.classList.add('hidden'); inp.value = '';
-    sel.parentNode.insertBefore(inp, sel.nextSibling);
-    let note = $(selId + 'Note');
-    if (!note) { note = document.createElement('div'); note.id = selId + 'Note'; note.className = 'mut'; note.style.cssText = 'color:#e0a252;font-size:12px;margin-top:4px'; sel.parentNode.insertBefore(note, inp.nextSibling); }
-    note.classList.add('hidden'); note.textContent = t('stopWarn');
-    sel.onchange = () => { const o = sel.value === OTHER; inp.classList.toggle('hidden', !o); note.classList.toggle('hidden', !o); if (o) inp.focus(); };
-  } else {
-    sel.classList.add('hidden'); sel.classList.remove('field-err'); sel.innerHTML = '';
-    inp.classList.remove('hidden');
-    const note0 = $(selId + 'Note'); if (note0) note0.classList.add('hidden');
-  }
+  /* manual entry: the select stays hidden; the text box gets the official stops as optional suggestions
+     and a soft (non-blocking) warning when the typed stop is not on the official list. */
+  sel.classList.add('hidden'); sel.classList.remove('field-err'); sel.innerHTML = '';
+  inp.classList.remove('hidden');
+  let dl = $(selId + 'DL');
+  if (!dl) { dl = document.createElement('datalist'); dl.id = selId + 'DL'; inp.parentNode.insertBefore(dl, inp.nextSibling); }
+  dl.innerHTML = off.map(x => '<option value="' + esc(x) + '"></option>').join('');
+  if (off.length) inp.setAttribute('list', dl.id); else inp.removeAttribute('list');
+  let note = $(selId + 'Note');
+  if (!note) { note = document.createElement('div'); note.id = selId + 'Note'; note.className = 'mut hidden'; note.style.cssText = 'color:#e0a252;font-size:12px;margin-top:4px'; inp.parentNode.insertBefore(note, dl.nextSibling); }
+  note.textContent = t('stopWarn');
+  const chk = () => { const v = inp.value.trim(); note.classList.toggle('hidden', !(off.length && v.length >= 2 && !off.some(x => normQ(x) === normQ(v)))); };
+  inp.oninput = chk; inp.onchange = chk; chk();
 }
 const OTHER = '__other__';
 function stopPickerOn(selId){ const s = $(selId); return !!s && !s.classList.contains('hidden'); }
@@ -708,16 +707,15 @@ $('backToReg').onclick = () => show('reg');
     $('selfRes').innerHTML = `<div class="card" style="margin-top:10px"><div class="line-head"><span class="nm">${esc(d.line)}</span> <span class="badge" style="margin-inline-start:6px">${t('line')}</span></div>`
       + (d.locked
         ? `<div class="mut" style="margin-top:6px;color:#e0a252">${t('selfLocked')}</div>`
-        : (d.stops.length ? `<label style="margin-top:4px">${t('selfPick')}</label><select id="selfStopSel">${sel}<option value="__other__">${t('stopOther')}</option></select><input id="selfStopOther" class="hidden" autocomplete="off" style="margin-top:6px"><div class="mut hidden" id="selfStopNote" style="color:#e0a252;font-size:12px;margin-top:4px">${t('stopWarn')}</div>`
-          + `<div style="margin-top:12px"><button class="btn" id="selfSaveBtn" style="width:100%">${t('selfSave')}</button></div>`
-          : `<div class="mut" style="margin-top:8px">${t('selfNoStops')}</div>`))
+        : `<label style="margin-top:4px">${t('selfPick')}</label><input id="selfStopInp" list="selfStopDL" autocomplete="off" placeholder="${esc(t('stopPh'))}"><datalist id="selfStopDL">${d.stops.map(x => `<option value="${esc(x)}"></option>`).join('')}</datalist><div class="mut hidden" id="selfStopNote" style="color:#e0a252;font-size:12px;margin-top:4px">${t('stopWarn')}</div>`
+          + `<div style="margin-top:12px"><button class="btn" id="selfSaveBtn" style="width:100%">${t('selfSave')}</button></div>`)
       + row(t('colName'), esc(d.name)) + row(t('colCode'), esc(d.code))
       + row(t('selfCurrent'), esc(d.stop)) + row(t('colTime'), esc(d.time))
       + `<div class="ok-box hidden" id="selfOkBox" style="margin-top:10px"><div id="selfOkMsg"></div></div></div>`;
     const b = $('selfSaveBtn');
     if (b) b.onclick = save;
-    const ss = $('selfStopSel');
-    if (ss) ss.onchange = () => { const o = ss.value === '__other__'; $('selfStopOther').classList.toggle('hidden', !o); $('selfStopNote').classList.toggle('hidden', !o); if (o) $('selfStopOther').focus(); };
+    const si = $('selfStopInp');
+    if (si) si.oninput = () => { const v = si.value.trim(); $('selfStopNote').classList.toggle('hidden', !(d.stops.length && v.length >= 2 && !d.stops.some(x => normQ(x) === normQ(v)))); };
   }
   async function find(){
     showErr('');
@@ -741,8 +739,7 @@ $('backToReg').onclick = () => show('reg');
   }
   async function save(){
     if (!cur) return;
-    let stop = $('selfStopSel') ? $('selfStopSel').value : '';
-    if (stop === '__other__') stop = ($('selfStopOther').value || '').trim();
+    let stop = $('selfStopInp') ? $('selfStopInp').value.trim() : '';
     if (!stop || stop.length < 2) { showErr(t('pickStop')); return; }
     showErr('');
     const btn = $('selfSaveBtn'); btn.disabled = true; btn.textContent = t('selfSaving');
