@@ -820,7 +820,7 @@ async function handle(req, res) {
   // Android APK: served from base64 text parts in apk-parts/ (repo holds text only)
   if (p === '/app.apk') {
     try {
-      const dir = path.join(__dirname, 'apk-parts');
+      const dir = path.join(__dirname, 'apk-parts-v2');
       const b64 = fs.readdirSync(dir).filter(f => f.endsWith('.txt')).sort().map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('');
       res.writeHead(200, {
         'Content-Type': 'application/vnd.android.package-archive',
