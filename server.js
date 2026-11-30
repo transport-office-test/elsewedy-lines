@@ -807,7 +807,7 @@ async function handle(req, res) {
   }
 
   // PWA icons: PNGs are embedded as base64 in icons-data.js (repo holds text only)
-  if (p === '/icon-192.png' || p === '/icon-512.png' || p === '/og-image.jpg') {
+  if (p === '/icon-192.png' || p === '/icon-512.png' || p === '/icon-maskable.png' || p === '/og-image.jpg') {
     const icons = require('./icons-data.js');
     const b64 = icons[p];
     if (b64) {
