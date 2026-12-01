@@ -17,6 +17,7 @@ const ADMIN_USER = process.env.ADMIN_USERNAME || 'ibrahim';
 const ADMIN_PASS = process.env.ADMIN_PASSWORD || '';
 
 /* ---------------- state ---------------- */
+let geoLast = 0;
 let state = null; // { lines:[{id,name,time,price,driver,driverId,active,stops:[{id,name}]}], riders:[...], users:[...] }
 let saveTimer = null;
 let pgPool = null;
@@ -510,6 +511,53 @@ async function handle(req, res) {
       }).sort((a, b) => a.stopPos - b.stopPos || a.createdAt.localeCompare(b.createdAt))
     }));
     return send(res, 200, { lines: out, companies: state.companies });
+  }
+
+  // ---- stop map: cached place lookup (OpenStreetMap Nominatim, free) + admin pin corrections.
+  // Stored under its own key (state.stopGeo). Employee, line and registration data are never touched.
+  if (p === '/api/admin/stopgeo' && req.method === 'GET') {
+    if (!needAdmin()) return;
+    return send(res, 200, { geo: state.stopGeo || {} });
+  }
+  if (p === '/api/admin/stopgeo/resolve' && req.method === 'POST') {
+    if (!needAdmin()) return;
+    const b = await readBody(req);
+    if (!state.stopGeo) state.stopGeo = {};
+    const items = (Array.isArray(b.items) ? b.items : []).slice(0, 4);
+    for (const it of items) {
+      const key = clean(it && it.key, 120), name = clean(it && it.name, 120);
+      if (!key || !name || state.stopGeo[key]) continue;
+      const wait = Math.max(0, geoLast + 1200 - Date.now());
+      if (wait) await new Promise(r => setTimeout(r, wait));
+      geoLast = Date.now();
+      let rec = { name, auto: true, found: false, at: new Date().toISOString() };
+      try {
+        const u = 'https://nominatim.openstreetmap.org/search?' + new URLSearchParams({ q: name, format: 'json', limit: '1', countrycodes: 'eg', viewbox: '30.5,31.4,32.8,29.7', bounded: '0', 'accept-language': 'ar' });
+        const r = await fetch(u, { headers: { 'User-Agent': 'elsewedy-lines-admin/1.0 (employee transport office tool)' }, signal: AbortSignal.timeout(8000) });
+        if (!r.ok) { continue; } // temporary failure: do not cache, try again later
+        const j = await r.json();
+        if (j && j[0]) {
+          const lat = parseFloat(j[0].lat), lon = parseFloat(j[0].lon);
+          if (lat >= 29.7 && lat <= 31.4 && lon >= 30.5 && lon <= 32.8) rec = { name, auto: true, found: true, lat, lon, place: String(j[0].display_name || '').slice(0, 160), type: String(j[0].type || ''), at: rec.at };
+        }
+      } catch (e) { continue; }
+      state.stopGeo[key] = rec;
+    }
+    saveSoon();
+    return send(res, 200, { geo: state.stopGeo });
+  }
+  if (p === '/api/admin/stopgeo/set' && req.method === 'POST') {
+    if (!needAdmin()) return;
+    const b = await readBody(req);
+    if (!state.stopGeo) state.stopGeo = {};
+    const key = clean(b.key, 120), name = clean(b.name, 120);
+    if (!key) return send(res, 400, { error: 'key' });
+    if (b.clear) { delete state.stopGeo[key]; saveSoon(); return send(res, 200, { ok: true, geo: state.stopGeo }); }
+    const lat = parseFloat(b.lat), lon = parseFloat(b.lon);
+    if (!(lat >= 22 && lat <= 32 && lon >= 24 && lon <= 37)) return send(res, 400, { error: 'coords' });
+    state.stopGeo[key] = { name, auto: false, found: true, lat, lon, place: '', type: 'manual', at: new Date().toISOString() };
+    saveSoon();
+    return send(res, 200, { ok: true, geo: state.stopGeo });
   }
 
   // admin: edit the stop list employees pick from on a line
