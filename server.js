@@ -521,6 +521,8 @@ async function handle(req, res) {
   }
   if (p === '/api/admin/stopgeo/resolve' && req.method === 'POST') {
     if (!needAdmin()) return;
+    // map lookups are switched off: nothing is ever sent to Nominatim
+    return send(res, 200, { geo: state.stopGeo || {}, disabled: true });
     const b = await readBody(req);
     if (!state.stopGeo) state.stopGeo = {};
     const hr = Math.floor(Date.now() / 3600000); if (geoHour.h !== hr) { geoHour.h = hr; geoHour.n = 0; }
@@ -774,7 +776,7 @@ async function handle(req, res) {
     if (b.stopId !== undefined && line && line.stops.some(s => s.id === b.stopId)) r.stopId = b.stopId;
     if (b.lineId !== undefined) {
       const nl = state.lines.find(l => l.id === clean(b.lineId, 40));
-      if (nl) { r.lineId = nl.id; r.stopId = ((nl.stops.find(s => s.id === b.stopId) || nl.stops[0]) || {}).id || ''; r.stopName = ''; }
+      if (nl && nl.id !== r.lineId) { r.lineId = nl.id; const hasName = b.stopName !== undefined && cleanName(b.stopName).length >= 2; if (!hasName) { r.stopId = ((nl.stops.find(s => s.id === b.stopId) || nl.stops[0]) || {}).id || ''; r.stopName = ''; } else { r.stopId = ''; } }
     }
     const labels = { name: 'الاسم', code: 'الكود', company: 'الشركة', department: 'القسم', stopName: 'المحطة', time: 'الميعاد', kind: 'الحالة', stop2: 'محطة الوردية التانية', time2: 'ميعاد الوردية التانية', stop3: 'محطة الوردية التالتة', time3: 'ميعاد الوردية التالتة', lineId: 'الخط' };
     const changes = [];
