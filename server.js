@@ -238,37 +238,44 @@ function crc32(buf) {
   return (c ^ -1) >>> 0;
 }
 function makeSheetXml(rows, opts) {
-  // rows: array of arrays of strings; opts: { widths: [..], centerCols: [colIndex, ..] }
-  const widths = (opts && opts.widths) || [];
-  const centerCols = (opts && opts.centerCols) || [];
+  // rows: array of arrays; numbers stay numeric. opts: { title, centerCols: [colIndex, ..] }
+  opts = opts || {};
+  const centerCols = opts.centerCols || [];
   const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const estLines = (c, w) => {
-    const s = String(c == null ? '' : c);
-    if (!s) return 1;
-    const per = Math.max(4, Math.floor((w || 12) - 2));
-    let len = 0;
-    for (const ch of s) len += /[0-9a-zA-Z .:'\-]/.test(ch) ? 1 : 1.15;
-    return Math.max(1, Math.ceil(len / per));
+  const ncols = rows.reduce((m, r) => Math.max(m, r.length), 0);
+  const dispLen = v => {
+    if (typeof v === 'number') return String(v).length;
+    const str = String(v == null ? '' : v); let n = 0;
+    for (const ch of str) n += /[0-9a-zA-Z .:'\-\/]/.test(ch) ? 1.05 : 1.5;
+    return n;
   };
-  let sheetRows = '';
-  rows.forEach((r, ri) => {
-    const isHead = ri === 0;
-    const lines = isHead ? 1 : Math.max.apply(null, r.map((c, ci) => estLines(c, widths[ci])));
-    const htAttr = isHead ? ' ht="32" customHeight="1"' : (lines > 1 ? ` ht="${Math.round(lines * 14.5 + 4)}" customHeight="1"` : '');
-    sheetRows += `<row r="${ri + 1}"${htAttr}>` + r.map((c, ci) => {
-      const ref = String.fromCharCode(65 + ci) + (ri + 1);
-      const st = isHead ? 1 : (centerCols.indexOf(ci) !== -1 ? 3 : 2);
-      return `<c r="${ref}" s="${st}" t="inlineStr"><is><t>${esc(c)}</t></is></c>`;
-    }).join('') + '</row>';
+  const widths = [];
+  for (let ci = 0; ci < ncols; ci++) {
+    let mx = 7;
+    for (const r of rows) mx = Math.max(mx, dispLen(r[ci]));
+    widths.push(Math.min(46, Math.max(8, Math.ceil(mx) + 2)));
+  }
+  const colName = i => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  const lastCol = colName(ncols - 1);
+  const lastRow = rows.length + 1; // +1 title row above
+  const cell = (ci, ri, val, st) => {
+    const ref = colName(ci) + (ri + 1);
+    if (typeof val === 'number') return `<c r="${ref}" s="${st}"><v>${val}</v></c>`;
+    return `<c r="${ref}" s="${st}" t="inlineStr"><is><t>${esc(val)}</t></is></c>`;
+  };
+  let sheetRows = `<row r="1" ht="28" customHeight="1">` + widths.map((_, ci) => `<c r="${colName(ci)}1" s="4"` + (ci === 0 ? ` t="inlineStr"><is><t>${esc(opts.title || '')}</t></is></c>` : '/>')).join('') + '</row>';
+  sheetRows += `<row r="2" ht="30" customHeight="1">` + (rows[0] || []).map((c, ci) => cell(ci, 1, c, 1)).join('') + '</row>';
+  rows.slice(1).forEach((r, i) => {
+    sheetRows += `<row r="${i + 3}">` + r.map((c, ci) => cell(ci, i + 2, c, centerCols.indexOf(ci) !== -1 ? 3 : 2)).join('') + '</row>';
   });
-  const colsXml = widths.length ? `<cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>` : '';
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" showGridLines="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>${colsXml}<sheetData>${sheetRows}</sheetData></worksheet>`;
+  const colsXml = `<cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" showGridLines="1" workbookViewId="0"><pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>${colsXml}<sheetData>${sheetRows}</sheetData><autoFilter ref="A2:${lastCol}${lastRow}"/><mergeCells count="1"><mergeCell ref="A1:${lastCol}1"/></mergeCells></worksheet>`;
 }
 
 function buildXlsxMulti(sheets) {
   // sheets: [{ name, rows, opts }] -> one workbook, one worksheet per entry
   const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF12204A"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFB0B7C3"/></left><right style="thin"><color rgb="FFB0B7C3"/></right><top style="thin"><color rgb="FFB0B7C3"/></top><bottom style="thin"><color rgb="FFB0B7C3"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="13"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF12204A"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFB0B7C3"/></left><right style="thin"><color rgb="FFB0B7C3"/></right><top style="thin"><color rgb="FFB0B7C3"/></top><bottom style="thin"><color rgb="FFB0B7C3"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
   const wbXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s, i) => `<sheet name="${esc(s.name).slice(0, 31)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`;
   const relsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
   const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
@@ -813,6 +820,7 @@ async function handle(req, res) {
 
   if (p === '/api/admin/export.xlsx') {
     if (!needAdmin()) return;
+    const dstr = new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10);
     const lineId = u.searchParams.get('line') || '';
     const flat = u.searchParams.get('flat') === '1';
     const lines = lineId ? state.lines.filter(l => l.id === lineId) : state.lines.slice().sort((a, b) => a.position - b.position);
@@ -832,15 +840,16 @@ async function handle(req, res) {
         if (!riders.length) { rows.push([l.name, '', '', '', '', '', '', '', '', '', '', '', '', '', '']); continue; }
         for (const r of riders) rows.push([l.name, ...riderCells(l, r)]);
       }
-      buf = buildXlsx(lineId && lines[0] ? lines[0].name : 'كل الخطوط', rows, { widths: [26, 22, 10, 20, 14, 8, 14, 8, 22, 18, 12, 22, 18, 12], centerCols: [2, 5, 7, 10, 13] });
+      const tName = lineId && lines[0] ? lines[0].name : 'كل الخطوط';
+      buf = buildXlsx(tName, rows, { title: tName + ' — تاريخ التصدير: ' + dstr, centerCols: [2, 5, 7, 10, 13] });
     } else {
       // one workbook: summary sheet + one sheet per line, riders sorted by boarding time
       const byTime = l => state.riders.filter(r => !r.deletedAt && r.lineId === l.id).slice().sort((x, y) => timeSortKey(x.time).localeCompare(timeSortKey(y.time)) || String(x.createdAt).localeCompare(String(y.createdAt)));
       const summary = [['الخط', 'عدد الموظفين']];
       let total = 0;
-      for (const l of lines) { const n = state.riders.filter(r => !r.deletedAt && r.lineId === l.id).length; total += n; summary.push([l.name, String(n)]); }
-      summary.push(['الإجمالي', String(total)]);
-      const sheets = [{ name: 'كل الخطوط', rows: summary, opts: { widths: [30, 12], centerCols: [1] } }];
+      for (const l of lines) { const n = state.riders.filter(r => !r.deletedAt && r.lineId === l.id).length; total += n; summary.push([l.name, n]); }
+      summary.push(['الإجمالي', total]);
+      const sheets = [{ name: 'كل الخطوط', rows: summary, opts: { title: 'كل الخطوط — تاريخ التصدير: ' + dstr, centerCols: [1] } }];
       const used = new Set();
       for (const l of lines) {
         let nm = (l.name || 'خط').replace(/[\\\/\?\*\[\]:]/g, ' ').slice(0, 31) || 'خط';
@@ -849,11 +858,11 @@ async function handle(req, res) {
         used.add(nm);
         const rows = [head.slice(1)];
         for (const r of byTime(l)) rows.push(riderCells(l, r));
-        sheets.push({ name: nm, rows, opts: { widths: [22, 10, 20, 14, 8, 14, 8, 22, 18, 12, 22, 18, 12], centerCols: [1, 4, 6, 9, 12] } });
+        sheets.push({ name: nm, rows, opts: { title: nm + ' — تاريخ التصدير: ' + dstr, centerCols: [1, 4, 6, 9, 12] } });
       }
       buf = buildXlsxMulti(sheets);
     }
-    res.writeHead(200, { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': `attachment; filename="lines.xlsx"` });
+    res.writeHead(200, { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': `attachment; filename="elsewedy-lines-${dstr}.xlsx"` });
     return res.end(buf);
   }
 
