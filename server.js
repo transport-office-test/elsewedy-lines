@@ -255,7 +255,7 @@ function makeSheetXml(rows, opts) {
     for (const r of rows) mx = Math.max(mx, dispLen(r[ci]));
     widths.push(Math.min(46, Math.max(8, Math.ceil(mx) + 2)));
   }
-  (opts.wrapCols || []).forEach(ci => { widths[ci] = ci === 5 ? 80 : widths[ci]; });
+  (opts.wrapCols || []).forEach(ci => { widths[ci] = 80; });
   const colName = i => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
   const lastCol = colName(ncols - 1);
   const lastRow = rows.length + 1; // +1 title row above
@@ -511,7 +511,7 @@ async function handle(req, res) {
   if (p === '/api/admin/lines') {
     if (!needAdmin()) return;
     const out = state.lines.slice().sort((a, b) => a.position - b.position).map(l => ({
-      id: l.id, name: l.name, time: l.time, price: l.price, driver: l.driver, driverId: l.driverId, active: l.active, capacity: l.capacity || 0,
+      id: l.id, name: l.name, time: l.time, driver: l.driver, driverId: l.driverId, active: l.active, capacity: l.capacity || 0,
       stops: l.stops.map(s => ({ id: s.id, name: s.name })), officialStops: officialStopsOf(l),
       riders: state.riders.filter(r => !r.deletedAt && r.lineId === l.id).map(r => {
         const st = l.stops.find(s => s.id === r.stopId);
@@ -848,11 +848,11 @@ async function handle(req, res) {
     } else {
       // one workbook: summary sheet + one sheet per line, riders sorted by boarding time
       const byTime = l => state.riders.filter(r => !r.deletedAt && r.lineId === l.id).slice().sort((x, y) => timeSortKey(x.time).localeCompare(timeSortKey(y.time)) || String(x.createdAt).localeCompare(String(y.createdAt)));
-      const summary = [['الخط', 'عدد الموظفين', 'الميعاد', 'سعر الدورة', 'عدد المحطات', 'المحطات']];
+      const summary = [['الخط', 'عدد الموظفين', 'الميعاد', 'عدد المحطات', 'المحطات']];
       let total = 0;
-      for (const l of lines) { const n = state.riders.filter(r => !r.deletedAt && r.lineId === l.id).length; total += n; const pr = parseFloat(l.price); summary.push([l.name, n, String(l.time || '').slice(0, 5), isNaN(pr) ? (l.price || '') : pr, l.stops.length, (l.officialStops || []).join('، ')]); }
-      summary.push(['الإجمالي', total, '', '', '', '']);
-      const sheets = [{ name: 'كل الخطوط', rows: summary, opts: { title: 'كل الخطوط — تاريخ التصدير: ' + dstr, centerCols: [1, 2, 3, 4], wrapCols: [5] } }];
+      for (const l of lines) { const n = state.riders.filter(r => !r.deletedAt && r.lineId === l.id).length; total += n; summary.push([l.name, n, String(l.time || '').slice(0, 5), l.stops.length, (l.officialStops || []).join('، ')]); }
+      summary.push(['الإجمالي', total, '', '', '']);
+      const sheets = [{ name: 'كل الخطوط', rows: summary, opts: { title: 'كل الخطوط — تاريخ التصدير: ' + dstr, centerCols: [1, 2, 3], wrapCols: [4] } }];
       const used = new Set();
       for (const l of lines) {
         let nm = (l.name || 'خط').replace(/[\\\/\?\*\[\]:]/g, ' ').slice(0, 31) || 'خط';
