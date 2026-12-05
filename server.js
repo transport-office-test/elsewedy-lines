@@ -845,11 +845,11 @@ async function handle(req, res) {
     } else {
       // one workbook: summary sheet + one sheet per line, riders sorted by boarding time
       const byTime = l => state.riders.filter(r => !r.deletedAt && r.lineId === l.id).slice().sort((x, y) => timeSortKey(x.time).localeCompare(timeSortKey(y.time)) || String(x.createdAt).localeCompare(String(y.createdAt)));
-      const summary = [['الخط', 'عدد الموظفين']];
+      const summary = [['الخط', 'عدد الموظفين', 'الميعاد', 'سعر الدورة', 'عدد المحطات', 'المحطات']];
       let total = 0;
-      for (const l of lines) { const n = state.riders.filter(r => !r.deletedAt && r.lineId === l.id).length; total += n; summary.push([l.name, n]); }
-      summary.push(['الإجمالي', total]);
-      const sheets = [{ name: 'كل الخطوط', rows: summary, opts: { title: 'كل الخطوط — تاريخ التصدير: ' + dstr, centerCols: [1] } }];
+      for (const l of lines) { const n = state.riders.filter(r => !r.deletedAt && r.lineId === l.id).length; total += n; const pr = parseFloat(l.price); summary.push([l.name, n, String(l.time || '').slice(0, 5), isNaN(pr) ? (l.price || '') : pr, l.stops.length, (l.officialStops || []).join('، ')]); }
+      summary.push(['الإجمالي', total, '', '', '', '']);
+      const sheets = [{ name: 'كل الخطوط', rows: summary, opts: { title: 'كل الخطوط — تاريخ التصدير: ' + dstr, centerCols: [1, 2, 3, 4] } }];
       const used = new Set();
       for (const l of lines) {
         let nm = (l.name || 'خط').replace(/[\\\/\?\*\[\]:]/g, ' ').slice(0, 31) || 'خط';
