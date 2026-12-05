@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -157,6 +157,71 @@ h1{font-size:19px}
 [data-theme="dark"] .btn.ghost{color:#ff8a92;border-color:#e0243f}
 </style>
 <script>try{if(localStorage.getItem("els-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
+<style id="variant">
+html[data-theme]{color-scheme:light;--ink:#16224a;--ink2:#6b7488;--line:#e4e7ee;--card:#fff;--raised:#f1f3f8;--page:#fff;--accent:#16294d;--okbg:#e6f4ec;--ok:#1a7f4b;--badbg:#fbe7e9}
+html[data-theme] .wrap{max-width:1200px}
+html[data-theme] .lmore{position:relative;display:inline-block}
+html[data-theme] .lmore summary{list-style:none;cursor:pointer;border:1px solid #dde2ea;background:#fff;border-radius:10px;padding:5px 11px;font-size:15px;line-height:1;color:#16294d;user-select:none}
+html[data-theme] .lmore summary::-webkit-details-marker{display:none}
+html[data-theme] .lmore-b{position:absolute;left:0;top:calc(100% + 4px);z-index:40;background:#fff;border:1px solid #e4e7ee;border-radius:12px;box-shadow:0 14px 34px rgba(20,30,60,.18);min-width:170px;padding:5px;display:flex;flex-direction:column}
+html[data-theme] .lmore-b .btn,html[data-theme] .lmore-b a{display:block;width:100%;text-align:right;background:none;border:none;box-shadow:none;color:#1d2635;font-weight:600;padding:9px 12px;border-radius:8px;font-size:12.5px;text-decoration:none}
+html[data-theme] .lmore-b .btn:hover{background:#f1f4f9}
+html[data-theme] .lmore-b .danger{color:#c8102e}
+html[data-theme] .card h2,html[data-theme] .line-head .nm{color:#16224a}
+html[data-theme] .btn{background:#16294d;border-color:#16294d}
+html[data-theme] .btn.ghost{background:#fff;color:#334060;border-color:#d6dce5}
+html[data-theme] .btn.danger{background:#fff;color:#c8102e;border-color:#e3b9be}
+html[data-theme] #adminView a[href="/api/admin/export.xlsx"]{background:#c8102e;border-color:#c8102e;color:#fff}
+html[data-theme] .count-pill{font-variant-numeric:tabular-nums}
+html[data-theme] .line-head{flex-wrap:nowrap}
+html[data-theme] .spark{display:block;margin-top:8px}
+</style>
+<style>
+/* 9 Branded portal */
+html[data-theme] body{background:#f2f4f8}
+html[data-theme] header.brand{margin:0;background:none;border:none;box-shadow:none;padding:18px 4px 10px;border-radius:0}
+html[data-theme] header.brand h1{color:#fff;font-size:30px;font-weight:800}
+html[data-theme] header.brand .sub{color:#aebbdc}
+html[data-theme] .elogo-w{background:#fff;padding:6px 10px;border-radius:8px}
+html[data-theme] .icon-btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:8px}
+html[data-theme] .stats{margin:0 0 22px;gap:14px}
+html[data-theme] .stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:10px;text-align:right;padding:18px 22px}
+html[data-theme] .stat .n{font-size:52px;color:#fff;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+html[data-theme] .stat .l{color:#aebbdc;font-size:13px;margin-top:8px}
+html[data-theme] .card{border:1px solid #dfe4ee;border-radius:12px;box-shadow:0 6px 18px rgba(15,33,80,.07);background:#fff}
+html[data-theme] #linesList{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+html[data-theme] #linesList>.card{margin:0;padding:14px;border-top:4px solid #16294d}
+html[data-theme] #linesList .line-head{flex-direction:column;align-items:stretch;gap:10px}
+html[data-theme] #linesList .line-head .nm{font-size:15px;line-height:1.5;display:block;min-height:46px}
+html[data-theme] #linesList .line-head>div:last-child{display:flex;justify-content:space-between;align-items:center}
+html[data-theme] .count-pill{background:#16294d;color:#fff;border-radius:8px;padding:4px 12px;font-size:13px}
+html[data-theme] .ltime{font-weight:800;color:#16294d;font-size:14px}
+html[data-theme] .badge{border-radius:6px}
+html[data-theme] input{border-radius:8px;background:#fff;border:1px solid #d6dce5}
+</style>
+<style id="design9">
+html[data-theme] body{background:linear-gradient(#0f2150 0,#0f2150 var(--bandH,360px),#f2f4f8 var(--bandH,360px));background-attachment:scroll}
+html[data-theme] #themeBtn{display:none}
+html[data-theme] .tools-row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+html[data-theme] .tools-row .tchip{border:1px solid #d6dce5;background:#fff;color:#16294d;border-radius:999px;padding:8px 16px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer}
+html[data-theme] .tools-row .tchip.on{background:#16294d;color:#fff;border-color:#16294d}
+html[data-theme] #toolPanel{margin-bottom:14px}
+html[data-theme] #toolPanel>.card{margin-bottom:0}
+@media(max-width:1000px){html[data-theme] #linesList{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){
+ html[data-theme] #linesList{grid-template-columns:repeat(2,1fr);gap:10px}
+ html[data-theme] .stats{grid-template-columns:repeat(3,1fr)!important;gap:8px}
+ html[data-theme] .stat{padding:12px 12px}
+ html[data-theme] .stat .n{font-size:30px}
+ html[data-theme] .stat .l{font-size:11px}
+ html[data-theme] header.brand h1{font-size:22px}
+ html[data-theme] #linesList .line-head .nm{font-size:14px;min-height:0}
+}
+@media(max-width:430px){html[data-theme] #linesList{grid-template-columns:1fr}}
+</style>
+<style>
+@media(max-width:700px){html[data-theme] #admSearch{flex:1 1 100%!important;order:-3;min-width:100%}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -1439,6 +1504,63 @@ $('dlPC').onclick = async () => {
     $('pcHint').classList.toggle('hidden');
   }
 };
+</script>
+<script>
+(function(){
+ function proc(){
+  const names={};((typeof ADMIN_DATA!=='undefined'&&ADMIN_DATA&&ADMIN_DATA.lines)||[]).forEach(l=>names[l.name]=l);
+  document.querySelectorAll('#linesList > .card').forEach(card=>{
+   const nm=card.querySelector('.nm');const l=nm&&names[nm.textContent.trim()];
+   const mut=card.querySelector('.line-head .mut');
+   if(l&&mut&&!mut.dataset.t){mut.dataset.t=1;mut.innerHTML=(l.time?'<span class="ltime">'+l.time.slice(0,5)+'</span> • ':'')+mut.innerHTML;}
+   const g=card.querySelector('.line-head > div:last-child');
+   if(!g||g.dataset.m)return;g.dataset.m=1;
+   const d=document.createElement('details');d.className='lmore';
+   const s=document.createElement('summary');s.textContent='⋮';
+   const b=document.createElement('div');b.className='lmore-b';
+   [...g.querySelectorAll('button,a')].forEach(x=>b.appendChild(x));
+   d.append(s,b);d.addEventListener('click',e=>e.stopPropagation());g.appendChild(d);
+  });
+ }
+ const box=document.getElementById('linesList');
+ new MutationObserver(proc).observe(box,{childList:true});
+ proc();
+})();
+</script>
+<script>
+(function(){
+ try{document.documentElement.dataset.theme='light';localStorage.setItem('els-theme','light');}catch(e){}
+ const av=document.getElementById('adminView');
+ const cards=[['companiesCard','الشركات'],['addLineHead','إضافة خط'],['statsHead','الإحصائيات'],['pwNew','كلمة السر']].map(([id,l])=>{const el=document.getElementById(id);return {el:el&&el.closest('.card'),id,l};}).filter(x=>x.el);
+ const row=document.createElement('div');row.className='tools-row';
+ const panel=document.createElement('div');panel.id='toolPanel';
+ const anchor=document.getElementById('dupWarn');
+ av.insertBefore(row,anchor);av.insertBefore(panel,anchor);
+ const openers={companiesCard:'compBody',addLineHead:'addLineBody',statsHead:'statsBody'};
+ const heads={companiesCard:'compHead',addLineHead:'addLineHead',statsHead:'statsHead'};
+ cards.forEach(c=>{
+  c.el.classList.add('hidden');panel.appendChild(c.el);
+  const b=document.createElement('button');b.type='button';b.className='tchip';b.textContent=c.l;
+  b.onclick=()=>{
+   const was=!c.el.classList.contains('hidden');
+   cards.forEach(o=>o.el.classList.add('hidden'));row.querySelectorAll('.tchip').forEach(x=>x.classList.remove('on'));
+   if(!was){c.el.classList.remove('hidden');b.classList.add('on');
+    const body=openers[c.id];if(body&&document.getElementById(body).classList.contains('hidden'))document.getElementById(heads[c.id]).click();}
+   upd();
+  };
+  row.appendChild(b);
+ });
+ function upd(){
+  const adm=!av.classList.contains('hidden');
+  const t=adm?document.getElementById('stopSearch'):document.querySelector('header.brand');
+  if(!t)return;const r=t.getBoundingClientRect();
+  document.body.style.setProperty('--bandH',Math.round(r.bottom+window.scrollY+(adm?14:40))+'px');
+ }
+ window.addEventListener('resize',upd);
+ new ResizeObserver(upd).observe(document.body);
+ const prev=window.__after;window.__after=function(){if(prev)prev();upd();};
+ setInterval(upd,700);
+})();
 </script>
 </body>
 </html>
