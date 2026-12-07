@@ -520,7 +520,7 @@ async function handle(req, res) {
         const st = l.stops.find(s => s.id === r.stopId);
         const l2n = (state.lines.find(x => x.id === r.line2Id) || {}).name || '';
         const l3n = (state.lines.find(x => x.id === r.line3Id) || {}).name || '';
-        return { id: r.id, lineId: l.id, name: r.name, code: r.code, company: r.company || '', department: r.department || '', stop: r.stopName || (st ? st.name : ''), stopPos: st ? st.position : 999, kind: r.kind, rtype: r.rtype || 'employee', selfLocked: !!r.selfLocked, selfEditedAt: r.selfEditedAt || '', time: r.time || '', line2: l2n, stop2: r.stop2 || '', time2: r.time2 || '', line3: l3n, stop3: r.stop3 || '', time3: r.time3 || '', createdAt: r.createdAt };
+        return { id: r.id, lineId: l.id, name: r.name, code: r.code, company: r.company || '', department: r.department || '', stop: r.stopName || (st ? st.name : ''), stopPos: st ? st.position : 999, kind: r.kind, rtype: r.rtype || 'employee', line2Id: r.line2Id || '', line3Id: r.line3Id || '', selfLocked: !!r.selfLocked, selfEditedAt: r.selfEditedAt || '', time: r.time || '', line2: l2n, stop2: r.stop2 || '', time2: r.time2 || '', line3: l3n, stop3: r.stop3 || '', time3: r.time3 || '', createdAt: r.createdAt };
       }).sort((a, b) => a.stopPos - b.stopPos || a.createdAt.localeCompare(b.createdAt))
     }));
     return send(res, 200, { lines: out, companies: state.companies });
