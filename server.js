@@ -491,8 +491,10 @@ async function handle(req, res) {
     const uname = clean(b.username, 60).toLowerCase();
     const user = state.users.find(x => String(x.username || '').trim().toLowerCase() === uname);
     if (!user || !verifyPw(b.password || '', user.passHash)) return send(res, 401, { error: 'bad' });
+    const wantRole = String(b.role || '').trim();
+    if (wantRole && wantRole !== (user.role || 'admin')) return send(res, 401, { error: 'bad' });
     const t = newSession(user.id);
-    return send(res, 200, { ok: true, name: user.username }, { 'Set-Cookie': `sid=${t}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${30 * 24 * 3600}; Secure` });
+    return send(res, 200, { ok: true, name: user.username, role: user.role || 'admin' }, { 'Set-Cookie': `sid=${t}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${30 * 24 * 3600}; Secure` });
   }
   if (p === '/api/logout' && req.method === 'POST') {
     const m = /(?:^|;\s*)sid=([a-f0-9]+)/.exec(req.headers.cookie || '');
@@ -507,6 +509,7 @@ async function handle(req, res) {
   // admin APIs
   const user = sessionUser(req);
   const needAdmin = () => { if (!user) { send(res, 401, { error: 'auth' }); return false; } return true; };
+  const needWrite = () => { if (!needAdmin()) return false; if (user && user.role === 'viewer') { send(res, 403, { error: 'ro' }); return false; } return true; };
 
   if (p === '/api/admin/lines') {
     if (!needAdmin()) return;
@@ -530,7 +533,7 @@ async function handle(req, res) {
     return send(res, 200, { geo: state.stopGeo || {} });
   }
   if (p === '/api/admin/stopgeo/resolve' && req.method === 'POST') {
-    if (!needAdmin()) return;
+    if (!needWrite()) return;
     // map lookups are switched off: nothing is ever sent to Nominatim
     return send(res, 200, { geo: state.stopGeo || {}, disabled: true });
     const b = await readBody(req);
@@ -560,7 +563,7 @@ async function handle(req, res) {
     return send(res, 200, { geo: state.stopGeo });
   }
   if (p === '/api/admin/stopgeo/set' && req.method === 'POST') {
-    if (!needAdmin()) return;
+    if (!needWrite()) return;
     const b = await readBody(req);
     if (!state.stopGeo) state.stopGeo = {};
     const key = clean(b.key, 120), name = clean(b.name, 120);
@@ -575,7 +578,7 @@ async function handle(req, res) {
 
   // admin: edit the stop list employees pick from on a line
   if (p === '/api/admin/line/stops' && req.method === 'POST') {
-    if (!needAdmin()) return;
+    if (!needWrite()) return;
     const b = await readBody(req);
     const line = state.lines.find(l => l.id === clean(b.lineId, 40));
     if (!line) return send(res, 404, { error: 'line' });
@@ -638,19 +641,20 @@ async function handle(req, res) {
     return send(res, 200, { ok: true });
   }
   if (p === '/api/admin/users' && req.method === 'POST') {
-    if (!needAdmin()) return;
+    if (!needWrite()) return;
     const b = await readBody(req);
     const uname = String(clean(b.username, 60) || '').trim().toLowerCase().replace(/\s+/g, '');
     const pw = String(b.password || '');
     if (!/^[a-z0-9._-]{3,30}$/.test(uname)) return send(res, 400, { error: 'uname' });
     if (pw.length < 8 || pw.length > 100) return send(res, 400, { error: 'pwlen' });
     if (state.users.some(x => String(x.username || '').trim().toLowerCase() === uname)) return send(res, 409, { error: 'exists' });
-    state.users.push({ id: uid('U'), username: uname, passHash: hashPw(pw), role: 'admin', createdAt: new Date().toISOString() });
+    const role = String(b.role || 'admin').trim() === 'viewer' ? 'viewer' : 'admin';
+    state.users.push({ id: uid('U'), username: uname, passHash: hashPw(pw), role, createdAt: new Date().toISOString() });
     saveSoon();
-    return send(res, 200, { ok: true, username: uname, count: state.users.length });
+    return send(res, 200, { ok: true, username: uname, role, count: state.users.length });
   }
   if (p === '/api/admin/companies' && req.method === 'POST') {
-    if (!needAdmin()) return;
+    if (!needWrite()) return;
     const b = await readBody(req);
     const add = cleanName(b.add), remove = cleanName(b.remove);
     if (add && !state.companies.includes(add)) state.companies.push(add);
@@ -661,7 +665,7 @@ async function handle(req, res) {
   }
 
   if (p === '/api/admin/line/add' && req.method === 'POST') {
-    if (!needAdmin()) return;
+    if (!needWrite()) return;
     const b = await readBody(req);
     const name = clean(b.name, 120);
     if (name.length < 2) return send(res, 400, { error: 'name' });
@@ -675,7 +679,7 @@ async function handle(req, res) {
   }
 
   if (p === '/api/admin/line/delete' && req.method === 'POST') {
-    if (!needAdmin()) return;
+    if (!needWrite()) return;
     const b = await readBody(req);
     const lid = clean(b.id, 40);
     const i = state.lines.findIndex(x => x.id === lid);
@@ -687,7 +691,7 @@ async function handle(req, res) {
   }
 
   if (p === '/api/admin/line/toggle' && req.method === 'POST') {
-    if (!needAdmin()) return;
+    if (!needWrite()) return;
     const b = await readBody(req);
     const l = state.lines.find(x => x.id === clean(b.id, 40));
     if (!l) return send(res, 404, { error: 'nf' });
@@ -696,7 +700,7 @@ async function handle(req, res) {
   }
 
   if (p === '/api/admin/line/update' && req.method === 'POST') {
-    if (!needAdmin()) return;
+    if (!needWrite()) return;
     const b = await readBody(req);
     const l = state.lines.find(x => x.id === clean(b.id, 40));
     if (!l) return send(res, 404, { error: 'nf' });
@@ -711,7 +715,7 @@ async function handle(req, res) {
   }
 
   if (p === '/api/admin/rider/delete' && req.method === 'POST') {
-    if (!needAdmin()) return;
+    if (!needWrite()) return;
     const b = await readBody(req);
     const r = state.riders.find(x => x.id === clean(b.id, 40));
     if (!r || r.deletedAt) return send(res, 404, { error: 'nf' });
@@ -721,7 +725,7 @@ async function handle(req, res) {
   }
 
   if (p === '/api/admin/rider/restore' && req.method === 'POST') {
-    if (!needAdmin()) return;
+    if (!needWrite()) return;
     const b = await readBody(req);
     const r = state.riders.find(x => x.id === clean(b.id, 40));
     if (!r || !r.deletedAt) return send(res, 404, { error: 'nf' });
@@ -731,7 +735,7 @@ async function handle(req, res) {
   }
 
   if (p === '/api/admin/rider/purge' && req.method === 'POST') {
-    if (!needAdmin()) return;
+    if (!needWrite()) return;
     const b = await readBody(req);
     const i = state.riders.findIndex(x => x.id === clean(b.id, 40));
     if (i < 0 || !state.riders[i].deletedAt) return send(res, 404, { error: 'nf' });
@@ -767,7 +771,7 @@ async function handle(req, res) {
   }
 
   if (p === '/api/admin/rider/unlock' && req.method === 'POST') {
-    if (!needAdmin()) return;
+    if (!needWrite()) return;
     const b = await readBody(req);
     const r = state.riders.find(x => x.id === clean(b.id, 40));
     if (!r) return send(res, 404, { error: 'nf' });
@@ -778,7 +782,7 @@ async function handle(req, res) {
     return send(res, 200, { ok: true });
   }
   if (p === '/api/admin/rider/update' && req.method === 'POST') {
-    if (!needAdmin()) return;
+    if (!needWrite()) return;
     const b = await readBody(req);
     const r = state.riders.find(x => x.id === clean(b.id, 40));
     if (!r) return send(res, 404, { error: 'nf' });
