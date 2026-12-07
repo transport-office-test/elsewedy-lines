@@ -643,11 +643,11 @@ async function handle(req, res) {
   if (p === '/api/admin/users' && req.method === 'POST') {
     if (!needWrite()) return;
     const b = await readBody(req);
-    const uname = String(clean(b.username, 60) || '').trim().toLowerCase().replace(/\s+/g, '');
+    const uname = String(clean(b.username, 60) || '').trim();
     const pw = String(b.password || '');
-    if (!/^[a-z0-9._-]{3,30}$/.test(uname)) return send(res, 400, { error: 'uname' });
-    if (pw.length < 8 || pw.length > 100) return send(res, 400, { error: 'pwlen' });
-    if (state.users.some(x => String(x.username || '').trim().toLowerCase() === uname)) return send(res, 409, { error: 'exists' });
+    if (uname.length < 2 || uname.length > 60 || /[\u0000-\u001f]/.test(uname)) return send(res, 400, { error: 'uname' });
+    if (pw.length < 4 || pw.length > 100) return send(res, 400, { error: 'pwlen' });
+    if (state.users.some(x => String(x.username || '').trim().toLowerCase() === uname.toLowerCase())) return send(res, 409, { error: 'exists' });
     const role = String(b.role || 'admin').trim() === 'viewer' ? 'viewer' : 'admin';
     state.users.push({ id: uid('U'), username: uname, passHash: hashPw(pw), role, createdAt: new Date().toISOString() });
     saveSoon();
