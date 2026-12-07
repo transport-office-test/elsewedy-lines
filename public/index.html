@@ -454,7 +454,7 @@ html[data-theme] .db-rk:first-child .db-rn{background:linear-gradient(#1f3565,#1
 
 /* solid navy page for the line view, no white gaps */
 html[data-theme="dark"]{background:#081028}
-html[data-theme="dark"] body{background:radial-gradient(900px 520px at 88% -8%,rgba(40,80,170,.42),transparent 70%),radial-gradient(700px 480px at 4% 108%,rgba(200,16,46,.22),transparent 70%),#081028!important;background-attachment:scroll!important}
+html[data-theme="dark"] body{background:radial-gradient(1100px 640px at 82% -12%,rgba(48,92,186,.34),transparent 68%),radial-gradient(820px 560px at 2% 112%,rgba(190,26,52,.16),transparent 70%),linear-gradient(180deg,#0a1226 0%,#070c18 62%,#05080f 100%)!important;background-attachment:scroll!important}
 /* scene interaction */
 .lv-scene-wrap{position:relative}
 #lvScene{position:relative}
@@ -1357,13 +1357,13 @@ function lvScene(cap, seatIds, standIds){
   const pr = p => { const d = camY - p[1]; return [W / 2 + F * (p[0] - camX) / d, HOR + F * (camZ - p[2]) / d]; };
   let s = '<svg class="lv-scene" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img">';
   s += '<defs>' +
-    '<linearGradient id="lvFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1428"/><stop offset="1" stop-color="#17253f"/></linearGradient>' +
-    '<linearGradient id="lvCeil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1b31"/><stop offset="1" stop-color="#1c2a44"/></linearGradient>' +
+    '<linearGradient id="lvFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1120"/><stop offset="0.6" stop-color="#101c31"/><stop offset="1" stop-color="#16233a"/></linearGradient>' +
+    '<linearGradient id="lvCeil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1526"/><stop offset="0.45" stop-color="#22304a"/><stop offset="1" stop-color="#1a2740"/></linearGradient>' +
     '<linearGradient id="lvWallL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0f1a30"/><stop offset="1" stop-color="#1a2a46"/></linearGradient>' +
     '<linearGradient id="lvWallR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#0f1a30"/><stop offset="1" stop-color="#1a2a46"/></linearGradient>' +
-    '<linearGradient id="lvGlassL" x1="0" y1="0" x2="1" y2="0.4"><stop offset="0" stop-color="#31507f"/><stop offset="0.6" stop-color="#1b2f52"/><stop offset="1" stop-color="#27405f"/></linearGradient>' +
-    '<linearGradient id="lvGlassR" x1="1" y1="0" x2="0" y2="0.4"><stop offset="0" stop-color="#31507f"/><stop offset="0.6" stop-color="#1b2f52"/><stop offset="1" stop-color="#27405f"/></linearGradient>' +
-    '<linearGradient id="lvWind" x1="0" y1="0" x2="0.15" y2="1"><stop offset="0" stop-color="#3c5c88"/><stop offset="0.45" stop-color="#24405f"/><stop offset="1" stop-color="#17263f"/></linearGradient>' +
+    '<linearGradient id="lvGlassL" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#5b7fae"/><stop offset="0.35" stop-color="#2b466e"/><stop offset="0.75" stop-color="#1b2c48"/><stop offset="1" stop-color="#223a58"/></linearGradient>' +
+    '<linearGradient id="lvGlassR" x1="1" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#5b7fae"/><stop offset="0.35" stop-color="#2b466e"/><stop offset="0.75" stop-color="#1b2c48"/><stop offset="1" stop-color="#223a58"/></linearGradient>' +
+    '<linearGradient id="lvWind" x1="0" y1="0" x2="0.1" y2="1"><stop offset="0" stop-color="#5d84b8"/><stop offset="0.30" stop-color="#3d6191"/><stop offset="0.52" stop-color="#2b4a70"/><stop offset="0.58" stop-color="#1a2c46"/><stop offset="0.72" stop-color="#111d31"/><stop offset="1" stop-color="#0a1220"/></linearGradient>' +
     '<linearGradient id="lvWindLow" x1="0" y1="0" x2="0.1" y2="1"><stop offset="0" stop-color="#1a2c46"/><stop offset="1" stop-color="#0c1524"/></linearGradient>' +
     '<linearGradient id="lvShirt" x1="0" y1="0" x2="0.25" y2="1"><stop offset="0" stop-color="#40679f"/><stop offset="0.5" stop-color="#24405f"/><stop offset="1" stop-color="#16263f"/></linearGradient>' +
     '<linearGradient id="lvBody" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#93b4ff"/><stop offset="0.45" stop-color="#3f6ce4"/><stop offset="1" stop-color="#1b3480"/></linearGradient>' +
@@ -1785,7 +1785,6 @@ function renderAdmin(){
       </div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <span class="count-pill">${pillTxt}</span>
-        <button class="btn small ghost" data-detail type="button">${t('lvDetails')}</button>
         <button class="btn small" data-editline type="button">${t('editLine')}</button>
         <button class="btn small ghost" data-cap type="button">${t('cap')}</button>
         <a class="btn small ghost" href="/api/admin/export.xlsx?line=${l.id}">${t('expOne')}</a>
@@ -1864,7 +1863,10 @@ function renderAdmin(){
         OPEN_STOPS = l.id; await loadAdmin();
       });
     })();
-    card.querySelector('[data-detail]').onclick = () => openLine(l.id);
+    const det = document.createElement('button');
+    det.type = 'button'; det.className = 'btn small ghost'; det.setAttribute('data-detail', ''); det.textContent = t('lvDetails');
+    det.onclick = ev => { ev.stopPropagation(); openLine(l.id); };
+    (card.querySelector('.line-head') || card).appendChild(det);
     card.querySelector('[data-capsave]').onclick = async () => { await api('/api/admin/line/update', { id: l.id, capacity: card.querySelector('.cap-in').value.trim() }); await loadAdmin(); };
     card.querySelector('[data-delline]').onclick = async () => {
       if (!confirm(t('confirmDelLine'))) return;
@@ -2338,4 +2340,4 @@ $('dlPC').onclick = async () => {
 })();
 </script>
 </body>
-  </html>
+                                                        </html>
