@@ -1287,21 +1287,35 @@ function lvScene(cap, seatIds, standIds){
     const a = Math.max(edges[i], yFront), b = Math.min(edges[i + 1], yBack);
     if (b - a < 0.02) continue;
     add(fZ(-HW, HW, a, b, 0), 'url(#lvFloor)', 'none', 0);
-    add(fZ(-0.32, 0.32, a, b, 0.004), 'rgba(96,146,236,.12)', 'none', 0);
+    add(fZ(-0.32, 0.32, a, b, 0.004), 'rgba(96,146,236,.17)', 'none', 0);
+    add(fZ(-0.10, 0.10, a, b, 0.006), 'rgba(150,190,255,.10)', 'none', 0);
     add(fZ(-HW, HW, a, b, CEIL), 'url(#lvCeil)', 'none', 0);
     add(fX(-HW, a, b, 0, CEIL), 'url(#lvWallL)', 'rgba(120,160,240,.16)', 1);
     add(fX(HW, a, b, 0, CEIL), 'url(#lvWallR)', 'rgba(120,160,240,.16)', 1);
     if (i < rows + 1) {
-      add(fX(-HW + 0.012, a + 0.10, b - 0.10, 0.98, 1.70), 'url(#lvGlassL)', 'rgba(150,190,255,.32)', 1.1, -0.02);
-      add(fX(HW - 0.012, a + 0.10, b - 0.10, 0.98, 1.70), 'url(#lvGlassR)', 'rgba(150,190,255,.32)', 1.1, -0.02);
+      add(fX(-HW + 0.012, a + 0.20, b - 0.20, 0.98, 1.70), 'url(#lvGlassL)', 'rgba(150,190,255,.38)', 1.2, -0.02);
+      add(fX(HW - 0.012, a + 0.20, b - 0.20, 0.98, 1.70), 'url(#lvGlassR)', 'rgba(150,190,255,.38)', 1.2, -0.02);
+      add(fX(-HW + 0.010, a + 0.20, b - 0.20, 1.24, 1.42), 'rgba(150,196,246,.34)', 'none', 0, -0.03);
+      add(fX(HW - 0.010, a + 0.20, b - 0.20, 1.24, 1.42), 'rgba(150,196,246,.34)', 'none', 0, -0.03);
+      add(fX(-HW + 0.008, a + 0.20, b - 0.20, 0.955, 0.995), 'rgba(190,214,250,.30)', 'none', 0, -0.035);
+      add(fX(HW - 0.008, a + 0.20, b - 0.20, 0.955, 0.995), 'rgba(190,214,250,.30)', 'none', 0, -0.035);
+      add(fX(-HW + 0.008, a + 0.20, b - 0.20, 1.685, 1.715), 'rgba(190,214,250,.26)', 'none', 0, -0.035);
+      add(fX(HW - 0.008, a + 0.20, b - 0.20, 1.685, 1.715), 'rgba(190,214,250,.26)', 'none', 0, -0.035);
     }
   }
-  add(fZ(-0.42, -0.28, yFront, yBack, CEIL - 0.022), 'rgba(255,216,150,.30)', 'none', 0, -0.5);
-  add(fZ(0.28, 0.42, yFront, yBack, CEIL - 0.022), 'rgba(255,216,150,.30)', 'none', 0, -0.5);
+  add(fZ(-0.46, -0.24, yFront, yBack, CEIL - 0.020), 'rgba(255,206,140,.13)', 'none', 0, -0.5);
+  add(fZ(0.24, 0.46, yFront, yBack, CEIL - 0.020), 'rgba(255,206,140,.13)', 'none', 0, -0.5);
+  add(fZ(-0.40, -0.30, yFront, yBack, CEIL - 0.022), 'rgba(255,222,166,.42)', 'none', 0, -0.5);
+  add(fZ(0.30, 0.40, yFront, yBack, CEIL - 0.022), 'rgba(255,222,166,.42)', 'none', 0, -0.5);
 
   /* ---- front: windshield, driver ---- */
   add(fY(-HW, HW, yFront, 0.06, 1.02), 'url(#lvWindLow)', 'none', 0);
-  add(fY(-HW, HW, yFront, 1.02, CEIL - 0.06), 'url(#lvWind)', 'rgba(170,205,255,.40)', 1.6);
+  add(fY(-HW, HW, yFront, 1.02, CEIL - 0.06), 'url(#lvWindSky)', 'rgba(170,205,255,.45)', 1.8);
+  add(fY(-HW, HW, yFront - 0.002, 1.02, 1.34), 'url(#lvWindRoad)', 'none', 0, -0.01);
+  add(fY(-HW, HW, yFront - 0.004, 1.335, 1.345), 'rgba(214,234,255,.5)', 'none', 0, -0.02);
+  add(fY(-HW, HW, yFront - 0.006, CEIL - 0.20, CEIL - 0.06), 'rgba(9,15,26,.92)', 'none', 0, -0.03);
+  add(fX(-0.98, yFront - 0.006, yFront - 0.004, 1.02, CEIL - 0.06), 'rgba(8,13,24,.9)', 'none', 0, -0.05);
+  add(fX(0.98, yFront - 0.006, yFront - 0.004, 1.02, CEIL - 0.06), 'rgba(8,13,24,.9)', 'none', 0, -0.05);
   add(fY(-1.04, -0.44, yFront + 0.82, 0.52, 1.02), 'url(#lvBody)', 'rgba(190,215,255,.32)', 1, 0.25);
   dot([-0.74, yFront + 0.80, 1.16], 0.11, 'url(#lvHead)', 'none', 0, 0.3);
   dot([-0.74, yFront + 0.62, 0.98], 0.18, 'none', 'rgba(200,222,255,.55)', 2.4, 0.35);
@@ -1364,6 +1378,8 @@ function lvScene(cap, seatIds, standIds){
     '<linearGradient id="lvGlassL" x1="0" y1="0" x2="1" y2="0.4"><stop offset="0" stop-color="#31507f"/><stop offset="0.6" stop-color="#1b2f52"/><stop offset="1" stop-color="#27405f"/></linearGradient>' +
     '<linearGradient id="lvGlassR" x1="1" y1="0" x2="0" y2="0.4"><stop offset="0" stop-color="#31507f"/><stop offset="0.6" stop-color="#1b2f52"/><stop offset="1" stop-color="#27405f"/></linearGradient>' +
     '<linearGradient id="lvWind" x1="0" y1="0" x2="0.15" y2="1"><stop offset="0" stop-color="#3c5c88"/><stop offset="0.45" stop-color="#24405f"/><stop offset="1" stop-color="#17263f"/></linearGradient>' +
+    '<linearGradient id="lvWindSky" x1="0" y1="0" x2="0.08" y2="1"><stop offset="0" stop-color="#24405f"/><stop offset="0.45" stop-color="#3a5f88"/><stop offset="0.80" stop-color="#5b83ab"/><stop offset="1" stop-color="#6d93b6"/></linearGradient>' +
+    '<linearGradient id="lvWindRoad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26313d"/><stop offset="0.5" stop-color="#1a222c"/><stop offset="1" stop-color="#10161f"/></linearGradient>' +
     '<linearGradient id="lvWindLow" x1="0" y1="0" x2="0.1" y2="1"><stop offset="0" stop-color="#1a2c46"/><stop offset="1" stop-color="#0c1524"/></linearGradient>' +
     '<linearGradient id="lvShirt" x1="0" y1="0" x2="0.25" y2="1"><stop offset="0" stop-color="#40679f"/><stop offset="0.5" stop-color="#24405f"/><stop offset="1" stop-color="#16263f"/></linearGradient>' +
     '<linearGradient id="lvBody" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#93b4ff"/><stop offset="0.45" stop-color="#3f6ce4"/><stop offset="1" stop-color="#1b3480"/></linearGradient>' +
@@ -1387,7 +1403,6 @@ function lvScene(cap, seatIds, standIds){
   s += '</svg>';
   return { svg: s, drawn: total, rows: rows };
 }
-
 function lvRowHtml(r, shift, ri){
   const nm = String(r.name || '');
   const ini = nm.trim().charAt(0) || '•';
