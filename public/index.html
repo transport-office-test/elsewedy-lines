@@ -1217,8 +1217,8 @@ $('pwBtn').onclick = async () => {
 Object.assign(I.ar, {
   lvDetails:'تفاصيل الخط', lvSeats:'مقاعد العربية', lvRegList:'المسجلين في الخط',
   lvStopW:'محطة', lvNoTime:'الميعاد مش مسجل', lvCapUnset:'السعة مش محددة',
-  lvCapUnsetHint:'عدد كراسي العربية مش متسجل على الخط ده، فمش ممكن نحسب الزيادة عن السعة. اكتب عدد الكراسي هنا وهيتحفظ على الخط، وأول ما يتحفظ هيظهر شكل المقاعد.',
-  lvCapHint:'اكتب عدد كراسي العربية عشان يظهر شكل المقاعد والزيادة عن السعة.',
+  lvCapUnsetHint:'النسبة والزيادة مش بيتحسبوا لأن عدد كراسي العربية مش متسجل على الخط ده.',
+  lvCapHint:'عدد كراسي العربية بيتسجل من الخانة اللي تحت.',
   lvCapSave:'حفظ السعة', lvCapEdit:'تعديل السعة', lvSeatW:'كرسي', lvRiderW:'راكب',
   lvEmptySeat:'مقعد فاضي', lvSeatedRider:'راكب مسجل', lvStandingW:'واقف',
   lvOver:'زيادة {n} عن السعة', lvPct:'{n}% من السعة', lvSecTitle:'راكبين الخط ده في ورديات تانية',
@@ -1424,7 +1424,7 @@ function lvSelect(i){
   if (!card) { card = document.createElement('div'); card.id = 'lvPop'; card.className = 'lv-pop'; }
   if (card.parentNode !== card0) card0.insertBefore(card, host.nextSibling);
   const cap = +(lvLine(LV_ID) || {}).capacity || 0;
-  const standing = i >= cap;
+  const standing = cap > 0 && i >= cap;
   card.innerHTML = '<b>' + esc(String(r.name || '')) + '</b>' +
     '<div class="k">#' + esc(String(r.code || '—')) + '</div>' +
     '<div><span class="k">' + esc(t('lvStopW')) + ':</span> ' + esc(String(r.stop || '—')) + '</div>' +
@@ -1502,29 +1502,30 @@ function renderLineView(){
     '<span class="lv-chip s2"><b>' + s2.length + '</b> ' + esc(t('lvShift2')) + '</span>' +
     '<span class="lv-chip s3"><b>' + s3.length + '</b> ' + esc(t('lvShift3')) + '</span>';
   const sceneBox = $('lvScene');
-  if (cap > 0) {
-    const seatN = Math.min(riders.length, cap);
-    const seatIds = riders.slice(0, seatN).map((r, i) => i);
-    const standIds = riders.slice(seatN).map((r, i) => seatN + i);
+  const seated = riders.length;
+  const drawN = cap > 0 ? Math.max(cap, seated) : seated;
+  if (drawN > 0) {
+    const seatIds = riders.map((r, i) => i);
     LV_RIDERS = riders;
-    const out = lvScene(cap, seatIds, standIds);
+    const out = lvScene(drawN, seatIds, []);
     sceneBox.innerHTML = out.svg;
     lvBindScene(riders);
-    let leg = '<span class="lv-lg1"><i></i>' + esc(t('lvSeatedRider')) + '</span>' +
-      '<span class="lv-lg2"><i></i>' + esc(t('lvEmptySeat')) + '</span>';
-    if (over > 0) leg += '<span class="lv-lg3"><i></i>' + esc(t('lvStandingW')) + ' ' + over + '</span>';
-    leg += '<span>' + esc(lvRep('lvPct', Math.round(riders.length * 100 / cap))) + '</span>';
-    if (cap > 60) leg += '<span>' + esc(lvRep('lvFirstSeats', 60)) + '</span>';
+    let leg = '<span class="lv-lg1"><i></i>' + esc(t('lvSeatedRider')) + '</span>';
+    if (drawN > seated) leg += '<span class="lv-lg2"><i></i>' + esc(t('lvEmptySeat')) + ' ' + (drawN - seated) + '</span>';
+    if (over > 0) leg += '<span class="lv-lg3"><i></i>' + esc(lvRep('lvOver', over)) + '</span>';
+    if (cap > 0) leg += '<span>' + esc(lvRep('lvPct', Math.round(riders.length * 100 / cap))) + '</span>';
+    if (drawN > 60) leg += '<span>' + esc(lvRep('lvFirstSeats', 60)) + '</span>';
     $('lvLegend').innerHTML = leg;
   } else {
-    sceneBox.innerHTML = '';
+    sceneBox.innerHTML = '<div class="lv-empty">' + esc(t('lvNoRidersW')) + '</div>';
     $('lvLegend').innerHTML = '';
   }
   $('lvCapBox').innerHTML = '<input id="lvCapIn" inputmode="numeric" autocomplete="off" placeholder="' + esc(t('lvSeatW')) + '" value="' + (cap || '') + '">' +
     '<button class="btn small" id="lvCapSave" type="button">' + esc(t('lvCapSave')) + '</button>' +
     '<span class="mut" id="lvCapMsg" style="font-size:11.5px"></span>';
   $('lvCapSave').onclick = async () => {
-    const v = ($('lvCapIn').value || '').replace(/[^0-9]/g, '');
+    let v = ($('lvCapIn').value || '').replace(/[^0-9]/g, '');
+    if (v === '0') v = '';
     const msg = $('lvCapMsg');
     if (v && (+v < 1 || +v > 500)) { msg.textContent = t('lvBadCap'); msg.style.color = '#e66'; return; }
     try {
@@ -2340,4 +2341,4 @@ $('dlPC').onclick = async () => {
 })();
 </script>
 </body>
-            </html>
+          </html>
