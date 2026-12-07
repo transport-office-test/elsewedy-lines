@@ -394,6 +394,112 @@ html[data-theme] .db-rk:first-child .db-rn{background:linear-gradient(#1f3565,#1
 [data-theme="dark"] .lgn-card h2{color:#EEF2FA}
 [data-theme="dark"] .lgn-line{background:#e0243f}
 .is-viewer [data-edit],.is-viewer [data-del],.is-viewer [data-unlock],.is-viewer [data-editline],.is-viewer [data-cap],.is-viewer [data-comdel],.is-viewer #nlSave,.is-viewer #edSave,.is-viewer #compAdd,.is-viewer #nlAddStop,.is-viewer .btn.danger{display:none!important}
+/* ---------- line details view ---------- */
+.lv-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.lv-back{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px;line-height:1;
+ background:linear-gradient(180deg,rgba(30,48,80,.97),rgba(13,23,42,.98));border:1px solid rgba(120,160,240,.18);border-top-color:rgba(255,255,255,.2);color:#d3e0f7;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 0 -1px rgba(4,8,16,.9),0 10px 18px -12px #000}
+.lv-title{min-width:0}
+.lv-title h2{font-size:17px;font-weight:800;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv-sub{font-size:11.5px;color:#8fa3c8;margin-top:3px}
+.lv-sp{flex:1}
+.lv-grid{display:grid;grid-template-columns:1fr;gap:14px}
+.lv-card{border-radius:16px;padding:12px;min-width:0;
+ background:linear-gradient(166deg,rgba(20,36,66,.96),rgba(8,15,28,.99) 74%);
+ border:1px solid rgba(120,160,240,.2);border-top-color:rgba(165,198,255,.34);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.6),0 4px 0 -1px rgba(2,5,12,.95),0 22px 40px -26px rgba(0,0,0,.95)}
+.lv-chead{display:flex;align-items:center;gap:8px;padding:2px 4px 10px;flex-wrap:wrap}
+.lv-chead h3{font-size:13px;font-weight:700;margin:0;color:#cfdcf5}
+.lv-cap{margin-inline-start:auto;display:flex;align-items:baseline;gap:4px}
+.lv-cap b{font-size:21px;font-weight:800;color:#fff;text-shadow:0 2px 10px rgba(90,140,255,.5)}
+.lv-cap span{font-size:11px;color:#8fa3c8}
+.lv-cap.over b{color:#ff8fa0;text-shadow:0 2px 12px rgba(226,36,63,.75)}
+.lv-warn{font-size:10px;font-weight:700;color:#ffb3bf;background:rgba(226,36,63,.18);border:1px solid rgba(226,36,63,.5);padding:2px 8px;border-radius:999px}
+.lv-scene{display:block;width:100%;height:auto;max-height:520px}
+.lv-legend{display:flex;gap:12px;flex-wrap:wrap;padding:8px 4px 2px;font-size:10.5px;color:#9fb3d6}
+.lv-legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-inline-end:5px}
+.lv-lg1 i{background:linear-gradient(180deg,#7ea4ff,#22409a);box-shadow:0 0 8px rgba(90,140,255,.7)}
+.lv-lg2 i{background:#1a2740;border:1px dashed rgba(140,180,255,.4)}
+.lv-lg3 i{background:rgba(226,36,63,.55)}
+.lv-chips{display:flex;gap:6px;flex-wrap:wrap;margin-inline-start:auto}
+.lv-chip{font-size:10.5px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#b9c9e6;white-space:nowrap}
+.lv-chip b{color:#fff}
+.lv-chip.s2{border-color:rgba(120,160,240,.45);background:rgba(90,140,255,.14)}
+.lv-chip.s3{border-color:rgba(160,130,240,.45);background:rgba(140,110,255,.16)}
+.lv-capbox{display:flex;gap:8px;align-items:center;padding:10px 4px 4px;flex-wrap:wrap}
+.lv-capbox input{flex:1;min-width:110px}
+.lv-note{font-size:11.5px;color:#9fb3d6;padding:2px 4px 10px;line-height:1.75}
+.lv-note b{color:#e9eefb}
+.lv-riders{max-height:none}
+.lv-r{display:grid;grid-template-columns:28px 1fr auto;column-gap:9px;row-gap:2px;align-items:center;padding:9px 4px;border-top:1px solid rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.02)}
+.lv-r:first-child{border-top:0;box-shadow:none}
+.lv-av{width:28px;height:28px;border-radius:9px;grid-row:1/span 2;display:flex;align-items:center;justify-content:center;font-size:11px;color:#cfe0ff;
+ background:linear-gradient(180deg,rgba(90,140,255,.22),rgba(90,140,255,.08));border:1px solid rgba(120,160,240,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.lv-nm{font-size:12.5px;font-weight:700;color:#eef3ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv-nm span{font-weight:400;color:#7f93b8;font-size:10px;margin-inline-start:6px}
+.lv-st{font-size:10.5px;color:#8ea2c6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv-tm{font-size:11.5px;color:#b9c9e6;grid-row:1/span 2;white-space:nowrap}
+.lv-sec{margin-top:12px;padding-top:10px;border-top:1px dashed rgba(120,160,240,.25)}
+.lv-sec h4{font-size:11.5px;margin:0 0 6px;color:#cfdcf5;font-weight:700}
+.lv-empty{padding:10px 4px;font-size:12px;color:#8ea2c6}
+.lv-more{font-size:10.5px;color:#8ea2c6;padding:7px 4px 1px;text-align:center}
+.lv-riders.has-more{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),rgba(0,0,0,.15));mask-image:linear-gradient(#000 calc(100% - 26px),rgba(0,0,0,.15))}
+@media(min-width:900px){
+ .lv-grid{grid-template-columns:1.45fr 1fr;align-items:start}
+ .lv-title h2{font-size:20px}
+ .lv-riders{max-height:520px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(120,160,240,.45) transparent}
+ .lv-riders::-webkit-scrollbar{width:8px}
+ .lv-riders::-webkit-scrollbar-thumb{background:rgba(120,160,240,.4);border-radius:99px}
+}
+
+/* solid navy page for the line view, no white gaps */
+html[data-theme="dark"]{background:#081028}
+html[data-theme="dark"] body{background:radial-gradient(900px 520px at 88% -8%,rgba(40,80,170,.42),transparent 70%),radial-gradient(700px 480px at 4% 108%,rgba(200,16,46,.22),transparent 70%),#081028!important;background-attachment:scroll!important}
+/* scene interaction */
+.lv-scene-wrap{position:relative}
+#lvScene{position:relative}
+.lv-scene [data-ri]{cursor:pointer}
+.lv-hi{stroke:#ffd166!important;stroke-width:2.6!important;stroke-dasharray:none!important;filter:brightness(1.25)}
+.lv-pop{position:absolute;z-index:30;min-width:158px;max-width:230px;padding:9px 11px;border-radius:12px;
+ background:linear-gradient(170deg,rgba(26,44,78,.99),rgba(9,17,32,.99));border:1px solid rgba(255,209,102,.55);
+ box-shadow:0 16px 34px -14px #000,inset 0 1px 0 rgba(255,255,255,.14);font-size:11.5px;color:#dfe9ff;line-height:1.6}
+.lv-pop b{display:block;font-size:13px;color:#fff;margin-bottom:2px}
+.lv-pop .k{color:#8ea2c6}
+.lv-pop .st{color:#ffb3bf;font-weight:700}
+.lv-r.sel{background:rgba(255,209,102,.10);box-shadow:inset 0 0 0 1px rgba(255,209,102,.45)}
+@media(hover:hover){.lv-r:hover{background:rgba(120,160,240,.10)}}
+
+/* --- tidy top bar + matched grid --- */
+.lv-top{background:linear-gradient(180deg,rgba(17,31,58,.97),rgba(9,17,32,.99));border:1px solid rgba(120,160,240,.22);
+ border-top-color:rgba(165,198,255,.34);border-radius:16px;padding:10px 12px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 16px 30px -24px #000}
+.lv-tools{display:flex;gap:8px;flex-shrink:0;align-items:center}
+.lv-tools .btn{margin:0}
+.lv-card{display:flex;flex-direction:column}
+.lv-chead{padding:0 2px 10px}
+.lv-capbox{padding:10px 2px 2px}
+.lv-legend{padding:8px 2px 0}
+@media(min-width:900px){
+ .lv-grid{grid-template-columns:1.5fr 1fr;align-items:stretch;height:clamp(520px,calc(100vh - 232px),700px)}
+ #lvScene{flex:1 1 auto;min-height:0;display:flex;align-items:stretch}
+ #lvScene .lv-scene{width:100%;height:100%;max-height:none}
+ .lv-riders{flex:1 1 auto;max-height:none;min-height:0}
+}
+
+.lv-card{min-height:0;overflow:hidden}
+.lv-riders{min-height:0}
+.lv-top{width:100%}
+@media(min-width:900px){
+ .lv-grid{grid-template-columns:1.75fr 1fr}
+}
+
+/* popup: fixed spot, never over the riders */
+.lv-card{position:relative}
+.lv-pop{position:static;margin:10px 0 0}
+@media(min-width:900px){
+ .lv-pop{position:absolute;top:46px;inset-inline-start:14px;margin:0;max-width:210px;min-width:0}
+}
+
 </style>
 </head>
 <body>
@@ -539,6 +645,32 @@ html[data-theme] .db-rk:first-child .db-rn{background:linear-gradient(#1f3565,#1
   </div>
 
   <!-- admin -->
+  <div id="lineView" class="hidden">
+    <div class="lv-top">
+      <button class="lv-back" id="lvBack" type="button" aria-label="رجوع">›</button>
+      <div class="lv-title"><h2 id="lvName">—</h2><div class="lv-sub" id="lvSub"></div></div>
+      <span class="badge on" id="lvStatus"></span>
+      <div class="lv-sp"></div>
+      <div class="lv-tools">
+        <a class="btn small ghost" id="lvExport" href="#" data-i18n="expOne">Excel</a>
+        <a class="btn small ghost" id="lvPrint" href="#" target="_blank" data-i18n="printSheet">طباعة كشف</a>
+      </div>
+    </div>
+    <div class="lv-grid">
+      <div class="lv-card">
+        <div class="lv-chead"><h3 data-i18n="lvSeats">مقاعد العربية</h3><div class="lv-cap" id="lvCapHead"></div></div>
+        <div id="lvScene"></div>
+        <div class="lv-legend" id="lvLegend"></div>
+        <div class="lv-capbox" id="lvCapBox"></div>
+        <div class="lv-note hidden" id="lvNote"></div>
+      </div>
+      <div class="lv-card">
+        <div class="lv-chead"><h3 data-i18n="lvRegList">المسجلين في الخط</h3><div class="lv-chips" id="lvChips"></div></div>
+        <div class="lv-riders" id="lvRiders"></div>
+        <div class="lv-more hidden" id="lvMore"></div>
+      </div>
+    </div>
+  </div>
   <div id="adminView" class="hidden">
     <div class="stats">
       <div class="stat tap" id="cardLines"><div class="n" id="stLines">0</div><div class="l" data-i18n="sLines">خط نشط</div></div>
@@ -965,8 +1097,12 @@ function show(v){
   $('regView').classList.toggle('hidden', v !== 'reg');
   $('loginView').classList.toggle('hidden', v !== 'login');
   $('adminView').classList.toggle('hidden', v !== 'admin');
+  $('lineView').classList.toggle('hidden', v !== 'line');
+  if (v === 'line') { if (window.LV_TH === undefined) window.LV_TH = document.documentElement.getAttribute('data-theme') || 'light'; document.documentElement.setAttribute('data-theme', 'dark'); }
+  else if (window.LV_TH) { document.documentElement.setAttribute('data-theme', window.LV_TH); window.LV_TH = undefined; }
 }
 $('goLogin').onclick = () => show('login');
+$('lvBack').onclick = () => show('admin');
 $('backToReg').onclick = () => show('reg');
 
 /* ---------- login ---------- */
@@ -1075,6 +1211,360 @@ $('pwBtn').onclick = async () => {
     show(t('pwDone'), true);
   } catch (e) { show(t('pwErr'), false); }
 };
+
+
+/* ---------- line details: 3D seat view ---------- */
+Object.assign(I.ar, {
+  lvDetails:'تفاصيل الخط', lvSeats:'مقاعد العربية', lvRegList:'المسجلين في الخط',
+  lvStopW:'محطة', lvNoTime:'الميعاد مش مسجل', lvCapUnset:'السعة مش محددة',
+  lvCapUnsetHint:'عدد كراسي العربية مش متسجل على الخط ده، فمش ممكن نحسب الزيادة عن السعة. اكتب عدد الكراسي هنا وهيتحفظ على الخط، وأول ما يتحفظ هيظهر شكل المقاعد.',
+  lvCapHint:'اكتب عدد كراسي العربية عشان يظهر شكل المقاعد والزيادة عن السعة.',
+  lvCapSave:'حفظ السعة', lvCapEdit:'تعديل السعة', lvSeatW:'كرسي', lvRiderW:'راكب',
+  lvEmptySeat:'مقعد فاضي', lvSeatedRider:'راكب مسجل', lvStandingW:'واقف',
+  lvOver:'زيادة {n} عن السعة', lvPct:'{n}% من السعة', lvSecTitle:'راكبين الخط ده في ورديات تانية',
+  lvScrollHint:'في مسجلين تانيين تحت، مرّر جوه القائمة',
+  lvShift2:'وردية تانية', lvShift3:'وردية تالتة', lvPrimaryW:'أساسي', lvBack:'رجوع',
+  lvNoRidersW:'لسه مفيش موظفين مسجلين في الخط ده', lvSaved:'اتحفظت السعة ✔', lvBadCap:'اكتب عدد كراسي صحيح',
+  lvFirstSeats:'الرسم بيوضح أول {n} كرسي'
+});
+Object.assign(I.en, {
+  lvDetails:'Line details', lvSeats:'Bus seats', lvRegList:'Registered on the line',
+  lvStopW:'stops', lvNoTime:'No time set', lvCapUnset:'Capacity not set',
+  lvCapUnsetHint:'This line has no seat count yet, so over-capacity cannot be worked out. Enter the seat count here and it is saved on the line; the seat view appears as soon as it is saved.',
+  lvCapHint:'Enter the bus seat count to see the seats and any over-capacity.',
+  lvCapSave:'Save capacity', lvCapEdit:'Edit capacity', lvSeatW:'seats', lvRiderW:'riders',
+  lvEmptySeat:'Empty seat', lvSeatedRider:'Registered rider', lvStandingW:'standing',
+  lvOver:'{n} over capacity', lvPct:'{n}% of capacity', lvSecTitle:'Riders using this line on other shifts',
+  lvScrollHint:'More riders below, scroll inside the list',
+  lvShift2:'Shift 2', lvShift3:'Shift 3', lvPrimaryW:'Primary', lvBack:'Back',
+  lvNoRidersW:'No employees registered on this line yet', lvSaved:'Capacity saved ✔', lvBadCap:'Enter a valid seat count',
+  lvFirstSeats:'The drawing shows the first {n} seats'
+});
+
+let LV_ID = null;
+function lvLine(id){ const L = (ADMIN_DATA && ADMIN_DATA.lines) || []; for (let i = 0; i < L.length; i++) if (L[i].id === id) return L[i]; return null; }
+function lvAll(){ const out = []; ((ADMIN_DATA && ADMIN_DATA.lines) || []).forEach(l => (l.riders || []).forEach(r => out.push(r))); return out; }
+function lvHHMM(v){ const m = String(v == null ? '' : v).match(/^(\d{1,2}):(\d{2})/); return m ? (('0' + m[1]).slice(-2) + ':' + m[2]) : ''; }
+function lvRep(k, n){ return String(t(k)).replace('{n}', n); }
+
+function lvPerson(px, py, sc){
+  return '<g transform="translate(' + px.toFixed(1) + ',' + py.toFixed(1) + ') scale(' + sc.toFixed(3) + ')">' +
+    '<ellipse cx="0" cy="2" rx="24" ry="8" fill="rgba(0,0,0,.5)"/>' +
+    '<path d="M-19,3 C-19,-21 -12,-32 0,-32 C12,-32 19,-21 19,3 Z" fill="url(#lvBody)" stroke="rgba(195,220,255,.5)" stroke-width="1"/>' +
+    '<circle cx="0" cy="-43" r="13" fill="url(#lvHead)"/>' +
+    '<circle cx="-4.2" cy="-47" r="3.8" fill="rgba(255,255,255,.85)"/></g>';
+}
+
+function lvScene(cap, seatIds, standIds){
+  const filled = (seatIds || []).length, over = (standIds || []).length;
+  const W = 1000, H = 620, HOR = 208, F = 1180;
+  const HW = 1.25, CEIL = 2.05, PITCH = 0.95, SWID = 0.42, SDEEP = 0.44, SH = 0.45, BHT = 0.86, HRT = 0.98;
+  const MAXDRAW = 60, MAXSTAND = 10;
+  const rows = Math.max(1, Math.ceil(Math.min(cap, MAXDRAW) / 4));
+  const camX = 0.30, camY = (rows - 1) * PITCH + 2.70, camZ = 1.56;
+  const yFront = -0.95, yBack = camY - 0.55;
+  const seatX = [-1.00, -0.53, 0.53, 1.00];
+  const items = [];
+  const fY = (x0, x1, y, z0, z1) => [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]];
+  const fZ = (x0, x1, y0, y1, z) => [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]];
+  const fX = (x, y0, y1, z0, z1) => [[x, y0, z0], [x, y1, z0], [x, y1, z1], [x, y0, z1]];
+  const depthOf = p => camY - p[1];
+  function add(pts, fill, stroke, sw, bias, dash, attrs){
+    let d = 0;
+    for (let i = 0; i < pts.length; i++) { const dd = depthOf(pts[i]); if (dd < 0.35) return; d += dd; }
+    items.push({ kind: 'p', pts: pts, fill: fill, stroke: stroke, sw: sw || 1, dash: dash || '', attrs: attrs || '', depth: d / pts.length - (bias || 0) });
+  }
+  function dot(c, r, fill, stroke, sw, bias, attrs){
+    const d = depthOf(c); if (d < 0.35) return;
+    items.push({ kind: 'c', c: c, r: r, fill: fill, stroke: stroke, sw: sw || 1, attrs: attrs || '', depth: d - (bias || 0) });
+  }
+
+  /* ---- shell: floor / ceiling / walls / windows, split per row ---- */
+  const edges = [];
+  for (let i = 0; i <= rows + 2; i++) edges.push(i * PITCH - 0.80);
+  edges.push(yBack);
+  for (let i = 0; i < edges.length - 1; i++) {
+    const a = Math.max(edges[i], yFront), b = Math.min(edges[i + 1], yBack);
+    if (b - a < 0.02) continue;
+    add(fZ(-HW, HW, a, b, 0), 'url(#lvFloor)', 'none', 0);
+    add(fZ(-0.32, 0.32, a, b, 0.004), 'rgba(96,146,236,.12)', 'none', 0);
+    add(fZ(-HW, HW, a, b, CEIL), 'url(#lvCeil)', 'none', 0);
+    add(fX(-HW, a, b, 0, CEIL), 'url(#lvWallL)', 'rgba(120,160,240,.16)', 1);
+    add(fX(HW, a, b, 0, CEIL), 'url(#lvWallR)', 'rgba(120,160,240,.16)', 1);
+    if (i < rows + 1) {
+      add(fX(-HW + 0.012, a + 0.10, b - 0.10, 0.98, 1.70), 'url(#lvGlassL)', 'rgba(150,190,255,.32)', 1.1, -0.02);
+      add(fX(HW - 0.012, a + 0.10, b - 0.10, 0.98, 1.70), 'url(#lvGlassR)', 'rgba(150,190,255,.32)', 1.1, -0.02);
+    }
+  }
+  add(fZ(-0.42, -0.28, yFront, yBack, CEIL - 0.022), 'rgba(255,216,150,.30)', 'none', 0, -0.5);
+  add(fZ(0.28, 0.42, yFront, yBack, CEIL - 0.022), 'rgba(255,216,150,.30)', 'none', 0, -0.5);
+
+  /* ---- front: windshield, driver ---- */
+  add(fY(-HW, HW, yFront, 0.06, 1.02), 'url(#lvWindLow)', 'none', 0);
+  add(fY(-HW, HW, yFront, 1.02, CEIL - 0.06), 'url(#lvWind)', 'rgba(170,205,255,.40)', 1.6);
+  add(fY(-1.04, -0.44, yFront + 0.82, 0.52, 1.02), 'url(#lvBody)', 'rgba(190,215,255,.32)', 1, 0.25);
+  dot([-0.74, yFront + 0.80, 1.16], 0.11, 'url(#lvHead)', 'none', 0, 0.3);
+  dot([-0.74, yFront + 0.62, 0.98], 0.18, 'none', 'rgba(200,222,255,.55)', 2.4, 0.35);
+
+  /* ---- seats + riders ---- */
+  const total = Math.min(cap, MAXDRAW);
+  let idx = 0;
+  for (let rr = 0; rr < rows; rr++) {
+    const r = rr;
+    const yb = r * PITCH, rear = yb + SDEEP, front = yb + 0.04;
+    for (let c = 0; c < 4; c++) {
+      if (r * 4 + c >= total) continue;
+      const cx = seatX[c], on = idx < filled;
+      const rid = on ? seatIds[idx] : -1;
+      const RA = rid >= 0 ? ' data-ri="' + rid + '"' : '';
+      const vx = (((idx * 37) % 11) - 5) / 220, vz = (((idx * 53) % 7) - 3) / 95, vr = 0.089 + ((idx * 29) % 5) / 520;
+      idx++;
+      const sFill = on ? 'url(#lvSeatB)' : 'url(#lvSeatE)';
+      const sEdge = on ? 'rgba(150,190,255,.34)' : 'rgba(140,180,255,.30)';
+      /* cushion + its front lip */
+      add(fZ(cx - SWID / 2, cx + SWID / 2, front, rear, SH), on ? 'url(#lvSeatC)' : 'rgba(40,58,92,.95)', on ? 'rgba(150,190,255,.28)' : 'rgba(150,195,255,.42)', on ? 1 : 1.4, 0, on ? '' : '7 5');
+      add(fY(cx - SWID / 2, cx + SWID / 2, front, SH - 0.10, SH), 'rgba(52,84,140,.65)', 'none', 0, 0.01);
+      /* backrest box: rear face, top, two sides */
+      add(fY(cx - SWID / 2, cx + SWID / 2, rear, SH, BHT), sFill, sEdge, 1.1, 0.02, on ? '' : '6 5', RA);
+      add(fZ(cx - SWID / 2, cx + SWID / 2, rear - 0.09, rear, BHT), 'rgba(176,208,255,.42)', 'none', 0, 0.03);
+      add(fX(cx - SWID / 2, rear - 0.09, rear, SH, BHT), 'rgba(24,38,64,.95)', sEdge, 0.8, 0.04);
+      add(fX(cx + SWID / 2, rear - 0.09, rear, SH, BHT), 'rgba(30,46,76,.95)', sEdge, 0.8, 0.04);
+      /* headrest */
+      add(fY(cx - 0.13, cx + 0.13, rear, BHT, HRT), sFill, sEdge, 1, 0.05);
+      add(fZ(cx - 0.13, cx + 0.13, rear - 0.08, rear, HRT), 'rgba(186,214,255,.5)', 'none', 0, 0.06);
+      if (on) {
+        add([[cx - 0.215 + vx, rear - 0.15, 0.80], [cx + 0.215 + vx, rear - 0.15, 0.80], [cx + 0.180 + vx, rear - 0.15, 1.170], [cx + 0.105 + vx, rear - 0.15, 1.245], [cx - 0.105 + vx, rear - 0.15, 1.245], [cx - 0.180 + vx, rear - 0.15, 1.170]], 'url(#lvShirt)', 'rgba(150,190,255,.28)', 0.9, -0.06, '', RA);
+        add([[cx - 0.070 + vx, rear - 0.15, 1.225], [cx + 0.070 + vx, rear - 0.15, 1.225], [cx + 0.060 + vx, rear - 0.15, 1.315], [cx - 0.060 + vx, rear - 0.15, 1.315]], 'rgba(52,84,140,.9)', 'none', 0, -0.05);
+        dot([cx + vx, rear - 0.15, 1.412 + vz], vr, 'url(#lvHead)', 'rgba(255,255,255,.16)', 0.5, 0.24, RA);
+      } else {
+        add(fY(cx - 0.13, cx + 0.13, rear - 0.02, SH + 0.02, SH + 0.08), 'rgba(120,160,240,.20)', 'none', 0, 0.1);
+      }
+    }
+  }
+  /* ---- standing riders when over capacity ---- */
+  for (let k = 0; k < Math.min(over, MAXSTAND); k++) {
+    const sy = Math.max(yFront + 0.9, yBack - 1.95 - k * 0.50);
+    const sx = (k % 2 ? 0.13 : -0.13);
+    add(fZ(sx - 0.21, sx + 0.21, sy - 0.15, sy + 0.15, 0.006), 'rgba(226,36,63,.34)', 'none', 0, 0.3);
+    const sid = standIds && standIds[k] !== undefined ? standIds[k] : -1;
+    const SA = sid >= 0 ? ' data-ri="' + sid + '"' : '';
+    add(fY(sx - 0.185, sx + 0.185, sy, 0.70, 1.36), 'url(#lvShirt)', 'rgba(226,130,150,.45)', 1, 0.12, '', SA);
+    dot([sx, sy, 1.50], 0.105, 'url(#lvHead)', 'rgba(226,130,150,.4)', 0.8, 0.16, SA);
+  }
+
+  items.sort((a, b) => b.depth - a.depth);
+  const f1 = n => n.toFixed(1);
+  const pr = p => { const d = camY - p[1]; return [W / 2 + F * (p[0] - camX) / d, HOR + F * (camZ - p[2]) / d]; };
+  let s = '<svg class="lv-scene" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img">';
+  s += '<defs>' +
+    '<linearGradient id="lvFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1428"/><stop offset="1" stop-color="#17253f"/></linearGradient>' +
+    '<linearGradient id="lvCeil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1b31"/><stop offset="1" stop-color="#1c2a44"/></linearGradient>' +
+    '<linearGradient id="lvWallL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0f1a30"/><stop offset="1" stop-color="#1a2a46"/></linearGradient>' +
+    '<linearGradient id="lvWallR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#0f1a30"/><stop offset="1" stop-color="#1a2a46"/></linearGradient>' +
+    '<linearGradient id="lvGlassL" x1="0" y1="0" x2="1" y2="0.4"><stop offset="0" stop-color="#31507f"/><stop offset="0.6" stop-color="#1b2f52"/><stop offset="1" stop-color="#27405f"/></linearGradient>' +
+    '<linearGradient id="lvGlassR" x1="1" y1="0" x2="0" y2="0.4"><stop offset="0" stop-color="#31507f"/><stop offset="0.6" stop-color="#1b2f52"/><stop offset="1" stop-color="#27405f"/></linearGradient>' +
+    '<linearGradient id="lvWind" x1="0" y1="0" x2="0.15" y2="1"><stop offset="0" stop-color="#3c5c88"/><stop offset="0.45" stop-color="#24405f"/><stop offset="1" stop-color="#17263f"/></linearGradient>' +
+    '<linearGradient id="lvWindLow" x1="0" y1="0" x2="0.1" y2="1"><stop offset="0" stop-color="#1a2c46"/><stop offset="1" stop-color="#0c1524"/></linearGradient>' +
+    '<linearGradient id="lvShirt" x1="0" y1="0" x2="0.25" y2="1"><stop offset="0" stop-color="#40679f"/><stop offset="0.5" stop-color="#24405f"/><stop offset="1" stop-color="#16263f"/></linearGradient>' +
+    '<linearGradient id="lvBody" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#93b4ff"/><stop offset="0.45" stop-color="#3f6ce4"/><stop offset="1" stop-color="#1b3480"/></linearGradient>' +
+    '<linearGradient id="lvSeatB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a5a8e"/><stop offset="1" stop-color="#1e2f4e"/></linearGradient>' +
+    '<linearGradient id="lvSeatC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#44639a"/><stop offset="1" stop-color="#24334f"/></linearGradient>' +
+    '<linearGradient id="lvSeatE" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3a5c"/><stop offset="1" stop-color="#1a2540"/></linearGradient>' +
+    '<radialGradient id="lvHead" cx="0.36" cy="0.28" r="0.82"><stop offset="0" stop-color="#fff6ec"/><stop offset="0.55" stop-color="#eccfb4"/><stop offset="1" stop-color="#bd9a78"/></radialGradient>' +
+    '<radialGradient id="lvVig" cx="0.5" cy="0.5" r="0.78"><stop offset="0.42" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.62"/></radialGradient>' +
+    '</defs>';
+  s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#0a1324" pointer-events="none"/>';
+  items.forEach(it => {
+    if (it.kind === 'c') {
+      const p = pr(it.c), d = camY - it.c[1], r = Math.max(1.2, Math.min(34, F * it.r / d));
+      s += '<circle cx="' + f1(p[0]) + '" cy="' + f1(p[1]) + '" r="' + f1(r) + '" fill="' + it.fill + '"' + (it.stroke !== 'none' ? ' stroke="' + it.stroke + '" stroke-width="' + it.sw + '"' : '') + (it.attrs || '') + '/>';
+    } else {
+      const pts = it.pts.map(pr);
+      s += '<polygon points="' + pts.map(p => f1(p[0]) + ',' + f1(p[1])).join(' ') + '" fill="' + it.fill + '"' + (it.stroke && it.stroke !== 'none' ? ' stroke="' + it.stroke + '" stroke-width="' + it.sw + '" stroke-linejoin="round"' : '') + (it.dash ? ' stroke-dasharray="' + it.dash + '"' : '') + (it.attrs || '') + '/>';
+    }
+  });
+  s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#lvVig)" pointer-events="none"/>';
+  s += '</svg>';
+  return { svg: s, drawn: total, rows: rows };
+}
+
+function lvRowHtml(r, shift, ri){
+  const nm = String(r.name || '');
+  const ini = nm.trim().charAt(0) || '•';
+  const stop = shift === 2 ? (r.stop2 || '') : shift === 3 ? (r.stop3 || '') : (r.stop || '');
+  const tm = shift === 2 ? lvHHMM(r.time2) : shift === 3 ? lvHHMM(r.time3) : lvHHMM(r.time);
+  const chip = shift ? '<span class="lv-chip ' + (shift === 2 ? 's2' : 's3') + '">' + esc(t(shift === 2 ? 'lvShift2' : 'lvShift3')) + '</span>' : '';
+  return '<div class="lv-r" data-ri="' + (ri === undefined ? -1 : ri) + '" data-sh="' + (shift || 0) + '"><div class="lv-av">' + esc(ini) + '</div>' +
+    '<div class="lv-nm">' + esc(nm) + (r.code ? '<span>#' + esc(r.code) + '</span>' : '') + '</div>' +
+    '<div class="lv-st">' + (stop ? esc(stop) : '—') + (chip ? ' ' + chip : '') + '</div>' +
+    '<div class="lv-tm">' + (tm || '—') + '</div></div>';
+}
+
+let LV_RIDERS = [], LV_SEL = -1;
+function lvMark(i){
+  const all = document.querySelectorAll('#lvScene .lv-hi');
+  for (let k = 0; k < all.length; k++) all[k].classList.remove('lv-hi');
+  if (i < 0) return;
+  const els = document.querySelectorAll('#lvScene [data-ri="' + i + '"]');
+  for (let k = 0; k < els.length; k++) els[k].classList.add('lv-hi');
+}
+function lvPopClose(){ const c = document.getElementById('lvPop'); if (c) c.parentNode.removeChild(c); }
+function lvSelect(i){
+  LV_SEL = i;
+  lvMark(i);
+  const rows = document.querySelectorAll('#lvRiders .lv-r.sel');
+  for (let k = 0; k < rows.length; k++) rows[k].classList.remove('sel');
+  const row = document.querySelector('#lvRiders .lv-r[data-ri="' + i + '"]');
+  if (row) row.classList.add('sel');
+  const r = LV_RIDERS[i];
+  const host = document.getElementById('lvScene');
+  if (!r || !host) { lvPopClose(); return; }
+  const card0 = host.closest('.lv-card') || host.parentNode;
+  let card = document.getElementById('lvPop');
+  if (!card) { card = document.createElement('div'); card.id = 'lvPop'; card.className = 'lv-pop'; }
+  if (card.parentNode !== card0) card0.insertBefore(card, host.nextSibling);
+  const cap = +(lvLine(LV_ID) || {}).capacity || 0;
+  const standing = i >= cap;
+  card.innerHTML = '<b>' + esc(String(r.name || '')) + '</b>' +
+    '<div class="k">#' + esc(String(r.code || '—')) + '</div>' +
+    '<div><span class="k">' + esc(t('lvStopW')) + ':</span> ' + esc(String(r.stop || '—')) + '</div>' +
+    '<div><span class="k">' + esc(t('time')) + ':</span> ' + (lvHHMM(r.time) || '—') + '</div>' +
+    (standing ? '<div class="st">' + esc(t('lvStandingW')) + '</div>' : '');
+}
+function lvBindScene(riders){
+  const host = document.getElementById('lvScene');
+  if (!host) return;
+  lvPopClose();
+  host.onclick = ev => {
+    const tgt = ev.target.closest ? ev.target.closest('[data-ri]') : null;
+    if (!tgt) { LV_SEL = -1; lvMark(-1); lvPopClose(); return; }
+    lvSelect(+tgt.getAttribute('data-ri'));
+  };
+  host.onmouseover = ev => {
+    const tgt = ev.target.closest ? ev.target.closest('[data-ri]') : null;
+    if (tgt) lvMark(+tgt.getAttribute('data-ri'));
+  };
+  host.onmouseleave = () => lvMark(LV_SEL);
+  const box = document.getElementById('lvRiders');
+  if (!box) return;
+  box.onmouseover = ev => {
+    const row = ev.target.closest ? ev.target.closest('.lv-r') : null;
+    if (!row) return;
+    const ri = +row.getAttribute('data-ri');
+    if (ri >= 0) lvMark(ri);
+  };
+  box.onmouseleave = () => lvMark(LV_SEL);
+  box.onclick = ev => {
+    const row = ev.target.closest ? ev.target.closest('.lv-r') : null;
+    if (!row) return;
+    const ri = +row.getAttribute('data-ri');
+    if (ri >= 0) lvSelect(ri);
+  };
+}
+
+function renderLineView(){
+  const l = lvLine(LV_ID);
+  if (!l) { show('admin'); return; }
+  const cap = +l.capacity || 0;
+  const riders = (l.riders || []).slice();
+  const all = lvAll();
+  const s2 = all.filter(r => r.line2Id === l.id);
+  const s3 = all.filter(r => r.line3Id === l.id);
+  const stOf = (r, sh) => String((sh === 2 ? r.stop2 : sh === 3 ? r.stop3 : r.stop) || '').trim();
+  const byStop = (a, b, sh) => {
+    const x = stOf(a, sh), y = stOf(b, sh);
+    if (!x !== !y) return x ? -1 : 1;
+    const c = x.localeCompare(y, 'ar');
+    return c !== 0 ? c : String(a.name || '').localeCompare(String(b.name || ''), 'ar');
+  };
+  riders.sort((a, b) => byStop(a, b, 0));
+  s2.sort((a, b) => byStop(a, b, 2));
+  s3.sort((a, b) => byStop(a, b, 3));
+  const stopsN = (l.officialStops && l.officialStops.length) ? l.officialStops.length : (l.stops || []).length;
+  const time = lvHHMM(l.time);
+  $('lvName').textContent = l.name;
+  $('lvSub').textContent = stopsN + ' ' + t('lvStopW') + ' · ' + (time ? t('time') + ' ' + time : t('lvNoTime'));
+  const st = $('lvStatus');
+  st.textContent = l.active ? t('active') : t('suspended');
+  st.className = 'badge ' + (l.active ? 'on' : 'off');
+  $('lvExport').setAttribute('href', '/api/admin/export.xlsx?line=' + encodeURIComponent(l.id));
+  $('lvPrint').setAttribute('href', '/api/admin/line/sheet?id=' + encodeURIComponent(l.id));
+  const over = cap > 0 ? Math.max(0, riders.length - cap) : 0;
+  const head = $('lvCapHead');
+  if (cap > 0) {
+    head.className = 'lv-cap' + (over > 0 ? ' over' : '');
+    head.innerHTML = '<b>' + riders.length + '</b><span>/ ' + cap + ' ' + esc(t('lvRiderW')) + '</span>' + (over > 0 ? '<span class="lv-warn">' + esc(lvRep('lvOver', over)) + '</span>' : '');
+  } else {
+    head.className = 'lv-cap';
+    head.innerHTML = '<b>' + riders.length + '</b><span>' + esc(t('lvRiderW')) + '</span>';
+  }
+  $('lvChips').innerHTML = '<span class="lv-chip"><b>' + riders.length + '</b> ' + esc(t('lvPrimaryW')) + '</span>' +
+    '<span class="lv-chip s2"><b>' + s2.length + '</b> ' + esc(t('lvShift2')) + '</span>' +
+    '<span class="lv-chip s3"><b>' + s3.length + '</b> ' + esc(t('lvShift3')) + '</span>';
+  const sceneBox = $('lvScene');
+  if (cap > 0) {
+    const seatN = Math.min(riders.length, cap);
+    const seatIds = riders.slice(0, seatN).map((r, i) => i);
+    const standIds = riders.slice(seatN).map((r, i) => seatN + i);
+    LV_RIDERS = riders;
+    const out = lvScene(cap, seatIds, standIds);
+    sceneBox.innerHTML = out.svg;
+    lvBindScene(riders);
+    let leg = '<span class="lv-lg1"><i></i>' + esc(t('lvSeatedRider')) + '</span>' +
+      '<span class="lv-lg2"><i></i>' + esc(t('lvEmptySeat')) + '</span>';
+    if (over > 0) leg += '<span class="lv-lg3"><i></i>' + esc(t('lvStandingW')) + ' ' + over + '</span>';
+    leg += '<span>' + esc(lvRep('lvPct', Math.round(riders.length * 100 / cap))) + '</span>';
+    if (cap > 60) leg += '<span>' + esc(lvRep('lvFirstSeats', 60)) + '</span>';
+    $('lvLegend').innerHTML = leg;
+  } else {
+    sceneBox.innerHTML = '';
+    $('lvLegend').innerHTML = '';
+  }
+  $('lvCapBox').innerHTML = '<input id="lvCapIn" inputmode="numeric" autocomplete="off" placeholder="' + esc(t('lvSeatW')) + '" value="' + (cap || '') + '">' +
+    '<button class="btn small" id="lvCapSave" type="button">' + esc(t('lvCapSave')) + '</button>' +
+    '<span class="mut" id="lvCapMsg" style="font-size:11.5px"></span>';
+  $('lvCapSave').onclick = async () => {
+    const v = ($('lvCapIn').value || '').replace(/[^0-9]/g, '');
+    const msg = $('lvCapMsg');
+    if (v && (+v < 1 || +v > 500)) { msg.textContent = t('lvBadCap'); msg.style.color = '#e66'; return; }
+    try {
+      await api('/api/admin/line/update', { id: l.id, capacity: v || '0' });
+      await loadAdmin();
+      renderLineView();
+      const m2 = $('lvCapMsg');
+      if (m2) { m2.textContent = t('lvSaved'); m2.style.color = '#4caf50'; }
+    } catch (e) { msg.textContent = t('pwErr'); msg.style.color = '#e66'; }
+  };
+  const note = $('lvNote');
+  if (cap > 0) { note.className = 'lv-note hidden'; note.innerHTML = ''; }
+  else { note.className = 'lv-note'; note.innerHTML = '<b>' + esc(t('lvCapUnset')) + '</b> — ' + esc(t('lvCapUnsetHint')); }
+  const box = $('lvRiders');
+  if (!riders.length && !s2.length && !s3.length) { box.innerHTML = '<div class="lv-empty">' + esc(t('lvNoRidersW')) + '</div>'; return; }
+  let html = '';
+  riders.forEach((r, i) => { html += lvRowHtml(r, 0, i); });
+  if (s2.length || s3.length) {
+    html += '<div class="lv-sec"><h4>' + esc(t('lvSecTitle')) + '</h4>';
+    s2.forEach(r => { html += lvRowHtml(r, 2, -1); });
+    s3.forEach(r => { html += lvRowHtml(r, 3, -1); });
+    html += '</div>';
+  }
+  box.innerHTML = html;
+  setTimeout(() => {
+    const more = $('lvMore');
+    if (!more) return;
+    const can = box.scrollHeight > box.clientHeight + 6;
+    more.classList.toggle('hidden', !can);
+    more.textContent = can ? t('lvScrollHint') : '';
+    box.classList.toggle('has-more', can);
+  }, 0);
+}
+
+function openLine(id){
+  LV_ID = id;
+  renderLineView();
+  show('line');
+  window.scrollTo(0, 0);
+}
 
 /* ---------- admin ---------- */
 let ADMIN_DATA = null;
@@ -1295,6 +1785,7 @@ function renderAdmin(){
       </div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <span class="count-pill">${pillTxt}</span>
+        <button class="btn small ghost" data-detail type="button">${t('lvDetails')}</button>
         <button class="btn small" data-editline type="button">${t('editLine')}</button>
         <button class="btn small ghost" data-cap type="button">${t('cap')}</button>
         <a class="btn small ghost" href="/api/admin/export.xlsx?line=${l.id}">${t('expOne')}</a>
@@ -1373,6 +1864,7 @@ function renderAdmin(){
         OPEN_STOPS = l.id; await loadAdmin();
       });
     })();
+    card.querySelector('[data-detail]').onclick = () => openLine(l.id);
     card.querySelector('[data-capsave]').onclick = async () => { await api('/api/admin/line/update', { id: l.id, capacity: card.querySelector('.cap-in').value.trim() }); await loadAdmin(); };
     card.querySelector('[data-delline]').onclick = async () => {
       if (!confirm(t('confirmDelLine'))) return;
@@ -1846,4 +2338,4 @@ $('dlPC').onclick = async () => {
 })();
 </script>
 </body>
-</html>
+  </html>
