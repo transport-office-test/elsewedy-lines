@@ -637,6 +637,18 @@ async function handle(req, res) {
     saveSoon();
     return send(res, 200, { ok: true });
   }
+  if (p === '/api/admin/users' && req.method === 'POST') {
+    if (!needAdmin()) return;
+    const b = await readBody(req);
+    const uname = String(clean(b.username, 60) || '').trim().toLowerCase().replace(/\s+/g, '');
+    const pw = String(b.password || '');
+    if (!/^[a-z0-9._-]{3,30}$/.test(uname)) return send(res, 400, { error: 'uname' });
+    if (pw.length < 8 || pw.length > 100) return send(res, 400, { error: 'pwlen' });
+    if (state.users.some(x => String(x.username || '').trim().toLowerCase() === uname)) return send(res, 409, { error: 'exists' });
+    state.users.push({ id: uid('U'), username: uname, passHash: hashPw(pw), role: 'admin', createdAt: new Date().toISOString() });
+    saveSoon();
+    return send(res, 200, { ok: true, username: uname, count: state.users.length });
+  }
   if (p === '/api/admin/companies' && req.method === 'POST') {
     if (!needAdmin()) return;
     const b = await readBody(req);
