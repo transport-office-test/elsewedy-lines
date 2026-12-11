@@ -401,6 +401,7 @@ async function handle(req, res) {
       line: line.name || '', stop: m.stopName || '', time: m.time || '',
       kind: m.kind || 'fixed', stops,
       locked: !!m.selfLocked, editedAt: m.selfEditedAt || '',
+      pending: (function(){ const q = (state.requests || []).find(x => x.riderId === m.id && x.status === 'pending'); return q ? { id: q.id, toLine: q.toLine, toStop: q.toStop, at: q.at } : null; })(),
       stopInList: stops.some(x => normStopKey(x) === normStopKey(m.stopName || ''))
     });
   }
@@ -410,7 +411,14 @@ async function handle(req, res) {
     const m = selfMatch(...selfArgs(b));
     if (m === 'multi' || !m) return send(res, 200, { ok: false, error: m === 'multi' ? 'multi' : 'nf' });
     if (m.selfLocked) return send(res, 200, { ok: false, error: 'locked' });
-    const line = state.lines.find(l => l.id === m.lineId);
+    const curLine = state.lines.find(l => l.id === m.lineId);
+    /* optional line change: the employee moves to another ACTIVE line.
+       the station is always validated against the NEW line's list, never carried over. */
+    let line = curLine;
+    if (b.lineId !== undefined && clean(b.lineId, 40) !== m.lineId) {
+      line = state.lines.find(l => l.id === clean(b.lineId, 40) && l.active);
+      if (!line) return send(res, 400, { ok: false, error: 'line' });
+    }
     if (!line) return send(res, 200, { ok: false, error: 'nf' });
     const off = officialStopsOf(line);
     const list = off.length ? off.slice() : line.stops.map(st => st.name);
@@ -418,17 +426,53 @@ async function handle(req, res) {
     const want = normStopKey(typed);
     const official = list.find(x => normStopKey(x) === want);
     if (!official && typed.length < 2) return send(res, 400, { ok: false, error: 'stopPick' });
+    const lineChanged = !!(curLine && line.id !== curLine.id);
+    /* moving to a line that has an official list: the station must be one of its stops */
+    if (lineChanged && off.length && !official) return send(res, 400, { ok: false, error: 'stopPick' });
     const hit = official || typed;
     const old = String(m.stopName || '');
-    if (normStopKey(old) === normStopKey(hit)) return send(res, 200, { ok: true, unchanged: true, stop: old });
+    const oldLine = curLine ? (curLine.name || '') : '';
+    if (!lineChanged && normStopKey(old) === normStopKey(hit)) return send(res, 200, { ok: true, unchanged: true, stop: old, line: oldLine });
+    if (lineChanged) m.lineId = line.id;
     m.stopName = hit;
     const st = line.stops.find(x => normStopKey(x.name) === normStopKey(hit));
     m.stopId = st ? st.id : '';
     m.selfEditedAt = new Date().toISOString();
     m.selfLocked = true;
-    logAction('\u062a\u0639\u062f\u064a\u0644 \u0646\u0642\u0637\u0629 (\u0627\u0644\u0645\u0648\u0638\u0641)', m, '\u0627\u0644\u0645\u062d\u0637\u0629: \u00ab' + old + '\u00bb \u2190 \u00ab' + hit + '\u00bb');
+    logAction(lineChanged ? 'تعديل خط (الموظف)' : 'تعديل نقطة (الموظف)', m,
+      (lineChanged ? 'الخط: «' + oldLine + '» ← «' + (line.name || '') + '» • ' : '') + 'المحطة: «' + old + '» ← «' + hit + '»');
     saveSoon();
-    return send(res, 200, { ok: true, stop: hit, official: !!official, line: line.name || '', time: m.time || '' });
+    return send(res, 200, { ok: true, stop: hit, official: !!official, line: line.name || '', time: m.time || '', lineChanged });
+  }
+
+  /* ---- employee change request: after the one free edit is used ---- */
+  if (p === '/api/public/my-request' && req.method === 'POST') {
+    if (!selfAllowed(req)) return send(res, 429, { error: 'rate' });
+    const b = await readBody(req);
+    const m = selfMatch(...selfArgs(b));
+    if (m === 'multi' || !m) return send(res, 200, { ok: false, error: m === 'multi' ? 'multi' : 'nf' });
+    if (!m.selfLocked) return send(res, 200, { ok: false, error: 'notlocked' });
+    const line = state.lines.find(l => l.id === clean(b.lineId, 40) && l.active);
+    if (!line) return send(res, 400, { ok: false, error: 'line' });
+    const off = officialStopsOf(line);
+    const typed = cleanName(b.stop);
+    const official = off.find(x => normStopKey(x) === normStopKey(typed));
+    if (!official && typed.length < 2) return send(res, 400, { ok: false, error: 'stopPick' });
+    if (off.length && !official) return send(res, 400, { ok: false, error: 'stopPick' });
+    const hit = official || typed;
+    if (!Array.isArray(state.requests)) state.requests = [];
+    /* one pending request per rider: the newest replaces the older one */
+    state.requests = state.requests.filter(q => !(q.riderId === m.id && q.status === 'pending'));
+    const curLine = state.lines.find(l => l.id === m.lineId) || {};
+    state.requests.push({
+      id: uid('RQ'), at: new Date().toISOString(), status: 'pending',
+      riderId: m.id, name: m.name || '', code: m.code || '',
+      fromLineId: m.lineId || '', fromLine: curLine.name || '', fromStop: m.stopName || '',
+      toLineId: line.id, toLine: line.name || '', toStop: hit, official: !!official
+    });
+    if (state.requests.length > 300) state.requests.splice(0, state.requests.length - 300);
+    saveSoon();
+    return send(res, 200, { ok: true, pending: true, toLine: line.name || '', toStop: hit });
   }
 
   if (p === '/api/public/register' && req.method === 'POST') {
@@ -758,6 +802,49 @@ async function handle(req, res) {
     if (!needAdmin()) return;
     const items = (state.log || []).slice().sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 200);
     return send(res, 200, { items });
+  }
+
+  if (p === '/api/admin/requests') {
+    if (!needAdmin()) return;
+    const items = (state.requests || []).filter(q => q.status === 'pending')
+      .sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    return send(res, 200, { items });
+  }
+
+  if (p === '/api/admin/request/accept' && req.method === 'POST') {
+    if (!needWrite()) return;
+    const b = await readBody(req);
+    const q = (state.requests || []).find(x => x.id === clean(b.id, 40) && x.status === 'pending');
+    if (!q) return send(res, 404, { error: 'nf' });
+    const r = state.riders.find(x => x.id === q.riderId);
+    if (!r || r.deletedAt) return send(res, 404, { error: 'nf' });
+    const line = state.lines.find(l => l.id === q.toLineId);
+    if (!line) return send(res, 400, { error: 'line' });
+    const oldLine = (state.lines.find(l => l.id === r.lineId) || {}).name || '';
+    const oldStop = r.stopName || '';
+    const moved = r.lineId !== line.id;
+    r.lineId = line.id;
+    r.stopName = q.toStop;
+    const st = line.stops.find(x => normStopKey(x.name) === normStopKey(q.toStop));
+    r.stopId = st ? st.id : '';
+    q.status = 'approved'; q.decidedAt = new Date().toISOString(); q.decidedBy = (user && user.username) || '';
+    logAction('تعديل خط (الموظف)', r,
+      (moved ? 'الخط: «' + oldLine + '» ← «' + (line.name || '') + '» • ' : '') + 'المحطة: «' + oldStop + '» ← «' + q.toStop + '» • بموافقة المسؤول');
+    saveSoon();
+    return send(res, 200, { ok: true, line: line.name || '', stop: q.toStop });
+  }
+
+  if (p === '/api/admin/request/reject' && req.method === 'POST') {
+    if (!needWrite()) return;
+    const b = await readBody(req);
+    const q = (state.requests || []).find(x => x.id === clean(b.id, 40) && x.status === 'pending');
+    if (!q) return send(res, 404, { error: 'nf' });
+    q.status = 'rejected'; q.decidedAt = new Date().toISOString(); q.decidedBy = (user && user.username) || '';
+    const r = state.riders.find(x => x.id === q.riderId) || {};
+    logAction('رفض طلب تعديل (المسؤول)', r,
+      'الخط: «' + (q.fromLine || '') + '» ← «' + (q.toLine || '') + '» • المحطة: «' + (q.fromStop || '') + '» ← «' + (q.toStop || '') + '»');
+    saveSoon();
+    return send(res, 200, { ok: true });
   }
 
   if (p === '/api/admin/log.csv') {
