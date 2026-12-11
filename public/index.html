@@ -900,6 +900,45 @@ html[data-view="login"] header.brand svg.elogo-wide,html[data-view="login"] head
   #mdGoReg,#selfCard{transition:none!important}
 }
 </style>
+<style id="blk-line">/* ===== v9: خانة «خط السير» — نوار عند الاختيار + القائمة تفتح جوه الخانة ===== */
+#regFormCard .dd{position:relative!important}
+#regFormCard .dd-field{
+  min-height:48px!important;border-radius:12px!important;
+  border:1px solid rgba(255,255,255,.10)!important;
+  background:linear-gradient(180deg,#0d1320,#0a0e16)!important;
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.55)!important;
+  transition:border-color .18s ease,box-shadow .18s ease,border-radius .12s ease!important}
+#regFormCard .dd-field.has-val{
+  border-color:rgba(240,74,92,.55)!important;
+  background:radial-gradient(120% 140% at 100% 0%,rgba(240,74,92,.15),transparent 62%),linear-gradient(180deg,#131a26,#0b1018)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 0 26px -6px rgba(240,74,92,.55)!important;
+  color:#FFE6E9!important;font-weight:700!important}
+#regFormCard .dd-field.has-val .dd-arrow{color:#F0828F!important}
+#regFormCard .dd-field.open{
+  outline:0!important;border-color:rgba(240,74,92,.55)!important;border-radius:12px 12px 0 0!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 0 26px -6px rgba(240,74,92,.5)!important}
+#regFormCard .dd-field.open .dd-arrow{transform:rotate(180deg)!important;transition:transform .18s ease!important}
+#regFormCard .dd-panel{
+  position:static!important;margin-top:-1px!important;
+  border:1px solid rgba(240,74,92,.55)!important;border-top:1px solid rgba(240,74,92,.26)!important;
+  border-radius:0 0 12px 12px!important;
+  background:linear-gradient(180deg,#0e141f,#0a0e16)!important;
+  box-shadow:0 18px 40px -18px rgba(0,0,0,.9)!important;padding:10px!important;
+  animation:ddOpen .2s ease both}
+@keyframes ddOpen{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+#regFormCard .dd-panel .search{border-radius:9px!important;min-height:42px!important;border-color:rgba(255,255,255,.12)!important}
+#regFormCard .line-list{max-height:240px!important;border:0!important;border-radius:0!important;background:none!important;margin:2px 0 0!important}
+#regFormCard .line-opt{padding:12px 10px!important;border-radius:0!important;font-size:14px!important;cursor:pointer;
+  border-bottom:1px solid rgba(255,255,255,.05)!important}
+#regFormCard .line-opt:last-child{border-bottom:0!important}
+#regFormCard .line-opt:hover{background:rgba(255,255,255,.05)!important;border-radius:8px!important}
+#regFormCard .line-opt.on{background:rgba(240,74,92,.14)!important;color:#FFE1E5!important;font-weight:700!important;
+  border-radius:8px!important;box-shadow:inset 0 0 0 1px rgba(240,74,92,.35)!important;border-bottom-color:transparent!important}
+@media (prefers-reduced-motion:reduce){#regFormCard .dd-panel{animation:none!important}}
+#regFormCard .dd-panel .search:focus,#regFormCard .dd-panel .search:focus-visible{
+  border-color:rgba(255,255,255,.22)!important;outline:0!important;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.55)!important}
+</style>
 </head>
 <body>
 <div class="wrap">
