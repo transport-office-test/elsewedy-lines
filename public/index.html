@@ -1315,6 +1315,45 @@ html[data-view="admin"] #linesList .line-head{align-items:flex-start!important}
 html[data-view="admin"] #linesList .line-head .badge{width:auto!important;flex:0 0 auto!important;align-self:flex-start!important}
 html[data-view="login"] #loginView{min-height:calc(100vh - 210px)!important}
 </style>
+<style id="preview-add-1">
+/* ---- per-line share link + full line editor (preview) ---- */
+.pv-toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(14px);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 16px;font-size:13px;font-weight:700;color:var(--ink);box-shadow:0 14px 34px rgba(3,10,30,.35);z-index:90;opacity:0;pointer-events:none;transition:.2s;max-width:92vw;text-align:center;direction:ltr;word-break:break-all}
+.pv-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.pv-modal .modal-card{max-width:560px;padding:16px}
+.pv-grid{display:flex;flex-direction:column;gap:10px}
+.pv-lbl{font-weight:800;font-size:13px;color:var(--ink);margin-bottom:-4px}
+.pv-2{display:flex;gap:10px}
+.pv-2>div{flex:1;display:flex;flex-direction:column;gap:6px}
+.pv-chips{display:flex;flex-wrap:wrap;gap:6px;background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:46px}
+.pv-chip{display:inline-flex;align-items:center;gap:7px;background:var(--page);border:1px solid var(--line);border-radius:20px;padding:5px 11px;font-size:12.5px;font-weight:700;color:var(--ink)}
+.pv-chip b{cursor:pointer;color:#e0525f;font-size:14px;line-height:1}
+.pv-add{display:flex;gap:8px}
+.pv-add input{flex:1}
+.pv-actions{display:flex;gap:8px;margin-top:6px}
+.pv-actions .btn{flex:1}
+.pv-err{color:#e0525f;font-size:12.5px;font-weight:800}
+.pv-warn{background:rgba(200,16,46,.16);border:1px solid rgba(224,82,95,.55);border-radius:12px;padding:12px;font-size:13.5px;font-weight:800;color:#FFD9DE}
+.pv-count{font-size:13px;color:var(--ink2);margin-top:2px}
+.pv-note{font-size:12px;color:var(--ink2);line-height:1.7}
+.pv-del{background:#c8102e;border-color:#c8102e;color:#fff}
+.pv-sharebar{display:flex;align-items:center;gap:8px;background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:10px;direction:ltr}
+.pv-sharebar code{flex:1;font-size:12px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:inherit;direction:ltr;text-align:left}
+/* ---- palette fixes: dark ceramic modal chrome + chips ---- */
+.pv-modal .modal-card{background:#0E1218!important;border:1px solid rgba(255,255,255,.10)!important}
+.pv-modal .modal-head{margin:-16px -16px 12px!important;padding:14px 16px!important;background:linear-gradient(180deg,#1B2029 0%,#10151C 100%)!important;border-bottom:1px solid rgba(200,16,46,.55)!important;border-radius:16px 16px 0 0!important}
+.pv-modal .modal-head h2{color:#ECEEF3!important;font-size:15px!important;font-weight:800!important;letter-spacing:.1px}
+.pv-modal .modal-head .pv-x{background:#0B0F16!important;border:1px solid rgba(255,255,255,.14)!important;color:#ECEEF3!important}
+.pv-modal .pv-lbl{color:#C9CFDA!important}
+.pv-modal .pv-chips{background:#0B0F16!important;border:1px solid rgba(255,255,255,.10)!important;border-radius:12px!important}
+.pv-modal .pv-chip{background:#181E28!important;border:1px solid rgba(255,255,255,.13)!important;color:#ECEEF3!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.pv-modal .pv-chip b{color:#FF6B7A!important}
+.pv-modal .pv-sharebar{background:#0B0F16!important;border-color:rgba(255,255,255,.10)!important}
+.pv-modal .pv-sharebar code{color:#AAB6D3!important}
+.pv-modal input,.pv-modal select{background:#0B0F16!important;border:1px solid rgba(255,255,255,.12)!important;color:#ECEEF3!important}
+.pv-modal input::placeholder{color:#5C6675!important}
+.pv-modal .pv-count,.pv-modal .pv-note{color:#98A1B0!important}
+</style>
+
 </head>
 <body>
 <div class="wrap">
@@ -2937,7 +2976,7 @@ function nlStopRow(v){
   d.querySelector('button').onclick = () => d.remove();
   return d;
 }
-$('addLineHead').onclick = () => $('addLineBody').classList.toggle('hidden');
+/* replaced by preview line modal */
 $('nlAddStop').onclick = () => $('nlStops').appendChild(nlStopRow());
 $('nlStops').appendChild(nlStopRow());
 $('nlSave').onclick = async () => {
@@ -3644,5 +3683,215 @@ html[data-view="admin"] .count-pill{
   box-shadow:inset 0 1px 0 rgba(255,255,255,.10)!important;
   font-family:'Noto Kufi Arabic',sans-serif!important;font-size:11px!important;font-weight:700!important}
 </style>
+<script id="preview-add-js">
+/* ===== preview additions: per-line share link, full line editor, add/delete with rider move ===== */
+(function(){
+  'use strict';
+  var BASE = (location.protocol === 'file:') ? 'https://elsewedy-lines.onrender.com' : location.origin;
+  function E(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function toast(msg){
+    var t = document.getElementById('pvToast');
+    if(!t){ t=document.createElement('div'); t.id='pvToast'; t.className='pv-toast'; document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add('on');
+    clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('on'); }, 2800);
+  }
+  function shareUrl(line){ return BASE + '/?line=' + line.id; }
+  function copyText(txt){
+    return new Promise(function(res){
+      if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){res(true);}, function(){res(false);}); }
+      else res(false);
+    }).then(function(ok){
+      if(ok) return true;
+      try{ var ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); return true; }catch(e){ return false; }
+    });
+  }
+  function shell(title){
+    var bg = document.createElement('div'); bg.className='modal-bg pv-modal';
+    bg.innerHTML = '<div class="modal-card"><div class="modal-head"><h2>'+E(title)+'</h2><button class="icon-btn pv-x" type="button">\u2715</button></div><div class="modal-list pv-body"></div></div>';
+    bg.addEventListener('click', function(e){ if(e.target===bg) bg.remove(); });
+    bg.querySelector('.pv-x').onclick = function(){ bg.remove(); };
+    document.body.appendChild(bg);
+    return { bg: bg, body: bg.querySelector('.pv-body') };
+  }
+
+  /* ---------- full line editor (edit + add) ---------- */
+  function openLineModal(line){
+    var isNew = !line;
+    var stops = line ? (line.officialStops || []).slice() : [];
+    var m = shell(isNew ? 'إضافة خط جديد' : 'تعديل الخط');
+    m.body.innerHTML =
+      '<div class="pv-grid">'+
+        '<label class="pv-lbl">اسم الخط</label>'+
+        '<input class="pv-name" maxlength="120" value="'+E(line?line.name:'')+'" placeholder="مثال: العاشر الإدارية - بقاء">'+
+        '<div class="pv-2">'+
+          '<div><label class="pv-lbl">ميعاد القيام</label><input class="pv-time" inputmode="numeric" value="'+E(line?(line.time||'').slice(0,5):'')+'" placeholder="06:10"></div>'+
+          '<div><label class="pv-lbl">السعة (كراسي)</label><input class="pv-cap" inputmode="numeric" value="'+E(line&&line.capacity?line.capacity:'')+'" placeholder="0 = بدون حد"></div>'+
+        '</div>'+
+        '<label class="pv-lbl">اسم السائق</label>'+
+        '<input class="pv-drv" maxlength="120" value="'+E(line?line.driver||'':'')+'" placeholder="اسم السائق (اختياري)">'+
+        '<label class="pv-lbl">المحطات (<span class="pv-sc">'+stops.length+'</span>)</label>'+
+        '<div class="pv-chips"></div>'+
+        '<div class="pv-add"><input class="pv-stnew" placeholder="اسم المحطة الجديدة"><button class="btn small pv-stadd" type="button">إضافة</button></div>'+
+        '<div class="pv-err hidden"></div>'+
+        '<div class="pv-actions"><button class="btn pv-save" type="button">'+(isNew?'إنشاء الخط':'حفظ التعديلات')+'</button><button class="btn small ghost pv-cancel" type="button">إلغاء</button></div>'+
+      '</div>';
+    var chips = m.body.querySelector('.pv-chips'), sc = m.body.querySelector('.pv-sc');
+    function drawChips(){
+      chips.innerHTML = stops.length ? stops.map(function(s,i){ return '<span class="pv-chip">'+E(s)+' <b data-i="'+i+'">\u2715</b></span>'; }).join('')
+        : '<span class="pv-note">مفيش محطات — أضف محطة واحدة على الأقل.</span>';
+      sc.textContent = stops.length;
+      chips.querySelectorAll('b[data-i]').forEach(function(b){ b.onclick = function(){ stops.splice(+b.dataset.i,1); drawChips(); }; });
+    }
+    drawChips();
+    m.body.querySelector('.pv-stadd').onclick = function(){
+      var inp = m.body.querySelector('.pv-stnew'), v = inp.value.trim();
+      if(v.length < 2) return;
+      if(!stops.some(function(x){ return x === v; })) stops.push(v);
+      inp.value=''; drawChips();
+    };
+    m.body.querySelector('.pv-stnew').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); m.body.querySelector('.pv-stadd').click(); } });
+    m.body.querySelector('.pv-cancel').onclick = function(){ m.bg.remove(); };
+    m.body.querySelector('.pv-save').onclick = async function(){
+      var err = m.body.querySelector('.pv-err'); err.classList.add('hidden');
+      var name = m.body.querySelector('.pv-name').value.trim();
+      var time = m.body.querySelector('.pv-time').value.trim();
+      var cap  = m.body.querySelector('.pv-cap').value.trim();
+      var drv  = m.body.querySelector('.pv-drv').value.trim();
+      var show = function(msg){ err.textContent = msg; err.classList.remove('hidden'); };
+      if(name.length < 2) return show('اسم الخط لازم يكون حرفين على الأقل.');
+      if(ADMIN_DATA.lines.some(function(x){ return (!line || x.id!==line.id) && String(x.name).trim()===name; })) return show('فيه خط بنفس الاسم بالفعل.');
+      if(stops.length < 1) return show('أضف محطة واحدة على الأقل.');
+      if(time && !/^([01]?\d|2[0-3]):[0-5]\d$/.test(time)) return show('الميعاد لازم يكون بالشكل 06:10.');
+      this.disabled = true;
+      try{
+        if(isNew){
+          var j = await api('/api/admin/line/add', { name: name, stops: stops });
+          if(j && j.id) await api('/api/admin/line/update', { id: j.id, time: time, capacity: cap, driver: drv });
+        } else {
+          await api('/api/admin/line/update', { id: line.id, name: name, time: time, capacity: cap, driver: drv });
+          var cur = line.officialStops || [];
+          var jobs = [];
+          cur.forEach(function(s){ if(stops.indexOf(s) < 0) jobs.push(api('/api/admin/line/stops', { lineId: line.id, op:'remove', name: s })); });
+          stops.forEach(function(s){ if(cur.indexOf(s) < 0) jobs.push(api('/api/admin/line/stops', { lineId: line.id, op:'add', name: s })); });
+          await Promise.all(jobs);
+        }
+        m.bg.remove();
+        await loadAdmin();
+        toast(isNew ? 'تم إنشاء الخط' : 'تم حفظ التعديلات');
+      }catch(e){ this.disabled = false; show('مش عارف أحفظ التعديل — جرّب تاني.'); }
+    };
+  }
+
+  /* ---------- delete with rider move ---------- */
+  function openDeleteModal(line){
+    var n = line.riders.length;
+    var others = ADMIN_DATA.lines.filter(function(l){ return l.id !== line.id; });
+    var m = shell('حذف الخط');
+    var opts = others.map(function(l){ return '<option value="'+E(l.id)+'">'+E(l.name)+' ('+l.riders.length+')</option>'; }).join('');
+    m.body.innerHTML =
+      '<div class="pv-grid">'+
+        '<div class="pv-warn">هتحذف الخط \u00ab'+E(line.name)+'\u00bb نهائيًا.</div>'+
+        (n ? '<div class="pv-count"><b>'+n+'</b> موظف مسجل على الخط ده.</div>'+
+             '<label class="pv-lbl">هينقلوا على أنهي خط؟</label>'+
+             '<select class="pv-target">'+opts+'</select>'+
+             '<div class="pv-note">هيتنقلوا بنفس بياناتهم (الاسم والكود والشركة) على أول محطة في الخط الجديد، وبعدها الخط يتحذف. العملية تتسجل في سجل العمليات.</div>'
+           : '<div class="pv-count">مفيش موظفين على الخط، ينفع يتحذف على طول.</div>')+
+        '<div class="pv-actions">'+
+          '<button class="btn pv-del pv-go" type="button">'+(n ? 'انقل '+n+' موظف واحذف الخط' : 'تأكيد الحذف')+'</button>'+
+          '<button class="btn small ghost pv-cancel" type="button">إلغاء</button>'+
+        '</div>'+
+        '<div class="pv-err hidden"></div>'+
+      '</div>';
+    m.body.querySelector('.pv-cancel').onclick = function(){ m.bg.remove(); };
+    m.body.querySelector('.pv-go').onclick = async function(){
+      var btn = this; btn.disabled = true;
+      var err = m.body.querySelector('.pv-err');
+      try{
+        if(n){
+          var target = m.body.querySelector('.pv-target').value;
+          for(var i=0;i<line.riders.length;i++){
+            await api('/api/admin/rider/update', { id: line.riders[i].id, lineId: target });
+          }
+        }
+        await api('/api/admin/line/delete', { id: line.id });
+        m.bg.remove(); await loadAdmin();
+        toast('تم حذف الخط' + (n ? ' ونقل '+n+' موظف' : ''));
+      }catch(e){ btn.disabled = false; err.textContent = 'حصلت مشكلة أثناء الحذف — مفيش تغيير اتحفظ، جرّب تاني.'; err.classList.remove('hidden'); }
+    };
+  }
+
+  /* ---------- card decoration: share link + editor buttons ---------- */
+  function decorateCards(){
+    var box = document.getElementById('linesList'); if(!box || typeof ADMIN_DATA === 'undefined' || !ADMIN_DATA) return;
+    box.querySelectorAll('.card').forEach(function(card){
+      if(card.getAttribute('data-pv') === '1') return;
+      var nmEl = card.querySelector('.nm'); if(!nmEl) return;
+      var line = (ADMIN_DATA.lines||[]).filter(function(l){ return l.name === nmEl.textContent; })[0];
+      if(!line) return;
+      card.setAttribute('data-pv','1');
+      var row = card.querySelector('.line-head > div:last-child') || card.querySelector('.line-head');
+      var eb = card.querySelector('[data-editline]');
+      if(eb){ eb.textContent = 'تعديل الخط'; eb.onclick = function(ev){ ev.stopPropagation(); openLineModal(line); }; }
+      var db = card.querySelector('[data-delline]');
+      if(db){ db.onclick = function(ev){ ev.stopPropagation(); openDeleteModal(line); }; }
+      var sb = document.createElement('button');
+      sb.type='button'; sb.className='btn small ghost'; sb.setAttribute('data-share',''); sb.textContent='نسخ لينك التسجيل';
+      sb.onclick = function(ev){
+        ev.stopPropagation();
+        var url = shareUrl(line);
+        copyText(url).then(function(){ toast('اتنسخ: ' + url); });
+      };
+      if(row) row.appendChild(sb);
+      var bar = document.createElement('div');
+      bar.className = 'pv-sharebar hidden';
+      bar.innerHTML = '<code>'+E(shareUrl(line))+'</code><button class="btn small" type="button">نسخ</button>';
+      bar.querySelector('button').onclick = function(ev){ ev.stopPropagation(); copyText(shareUrl(line)).then(function(){ toast('اتنسخ: ' + shareUrl(line)); }); };
+      var head = card.querySelector('.line-head');
+      if(head) head.parentNode.insertBefore(bar, head.nextSibling);
+      sb.addEventListener('dblclick', function(){ bar.classList.toggle('hidden'); });
+    });
+  }
+  var _renderAdmin = renderAdmin;
+  renderAdmin = function(){ _renderAdmin.apply(this, arguments); try{ decorateCards(); }catch(e){} };
+
+  /* ---------- add-line card in the toolbar opens the full editor ---------- */
+  function hookAdd(){
+    var ah = document.getElementById('addLineHead');
+    if(ah && !ah.getAttribute('data-pvaddline')){
+      ah.setAttribute('data-pvaddline','1');
+      ah.onclick = function(ev){ ev.stopPropagation(); openLineModal(null); };
+    }
+  }
+  setTimeout(hookAdd, 60);
+  document.addEventListener('DOMContentLoaded', hookAdd);
+
+  /* ---------- add-line button in the toolbar ---------- */
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-pvaddline]');
+    if(b){ e.preventDefault(); openLineModal(null); }
+  }, true);
+
+  /* ---------- deep link: ?line=<id> preselects the line on the registration form ---------- */
+  function deepLink(){
+    var id = null;
+    try{ id = new URLSearchParams(location.search).get('line'); }catch(e){}
+    if(!id || !LINES || !LINES.length) return;
+    var l = LINES.filter(function(x){ return x.id === id; })[0];
+    if(!l) return;
+    try{ dd1.setId(l.id); }catch(e){}
+    document.documentElement.classList.add('form-open');
+    setTimeout(function(){
+      var f = document.getElementById('regFormCard');
+      if(f) f.scrollIntoView({ block:'start' });
+      toast('الخط متحدد: ' + l.name);
+    }, 200);
+  }
+  var _loadPublic = loadPublic;
+  loadPublic = async function(){ var r = await _loadPublic.apply(this, arguments); deepLink(); return r; };
+  var tries = 0;
+  var t = setInterval(function(){ if(LINES && LINES.length){ clearInterval(t); deepLink(); } else if(++tries > 40){ clearInterval(t); } }, 250);
+})();
+</script>
+
 </body>
           </html>
