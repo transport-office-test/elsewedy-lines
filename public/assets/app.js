@@ -1464,7 +1464,11 @@ $('empSearch').addEventListener('keydown', e => { if (e.key === 'Enter') { e.pre
     if (me.user) { document.body.classList.toggle('is-viewer', me.user.role === 'viewer'); await bootAdmin(); return; }
   } catch (e) {}
   show('reg');
-  loadPublic().catch(() => {});
+  document.addEventListener('click', function(ev){
+    var t = ev.target && ev.target.closest ? ev.target.closest('#mdGoReg') : null;
+    if (t && !LINES.length) loadPublic().catch(function(){});
+  }, true);
+  if (!document.getElementById('regFormCard').classList.contains('hidden')) loadPublic().catch(function(){});
 })();
 /* PWA: register the install-only service worker (no caching, network always) */
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -2087,4 +2091,73 @@ $('dlPC').onclick = async () => {
   loadPublic = async function(){ var r = await _loadPublic.apply(this, arguments); deepLink(); return r; };
   var tries = 0;
   var t = setInterval(function(){ if(LINES && LINES.length){ clearInterval(t); deepLink(); } else if(++tries > 40){ clearInterval(t); } }, 250);
+})();
+
+;
+
+/* ===== seating panel: «الممر» (flat seat chart, selected rider marked in place) ===== */
+(function(){
+  var V = 'B';
+  var NS='http://www.w3.org/2000/svg';
+  function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+  function txt(x,y,s,size,fill,anchor,weight){
+    var t=el('text',{x:x,y:y,'text-anchor':anchor||'middle','font-size':size,fill:fill,
+      'font-family':"'Noto Kufi Arabic','Segoe UI',Tahoma,sans-serif",'font-weight':weight||400});
+    t.textContent=s; return t;
+  }
+  function fig(cx, cy, s, cls, ri){
+    var g = el('g', {'class':'seatfig '+cls, 'data-ri': (ri===undefined||ri<0?'':ri)});
+    g.appendChild(el('circle',{cx:cx, cy:cy-s*0.60, r:s*0.40,'class':'fig-head'}));
+    var w=s*0.74, top=cy-s*0.12, h=s*0.66, r=s*0.28;
+    g.appendChild(el('path',{'d':'M '+(cx-w)+' '+(top+h)+' L '+(cx-w)+' '+(top+r)+' Q '+(cx-w)+' '+top+' '+(cx-w+r)+' '+top+
+      ' L '+(cx+w-r)+' '+top+' Q '+(cx+w)+' '+top+' '+(cx+w)+' '+(top+r)+' L '+(cx+w)+' '+(top+h)+' Z','class':'fig-body'}));
+    return g;
+  }
+  function nameOf(rid){
+    try { if (rid>=0 && typeof LV_RIDERS!=='undefined' && LV_RIDERS[rid]) return String(LV_RIDERS[rid].name||''); } catch(e){}
+    return '';
+  }
+  window.lvScene = function(cap, seatIds, standIds){
+    var W=1000;
+    var filled=(seatIds||[]).length;
+    var total=Math.max(Math.min(cap||0,60), Math.ceil(filled/4)*4, 8);
+    var rows=Math.max(2, Math.ceil(total/4));
+    var pitch = V==='C' ? 96 : 88;
+    var H = 150 + rows*pitch + 56;
+    var svg=el('svg',{'class':'lv-scene bm-'+V,'viewBox':'0 0 '+W+' '+H,'xmlns':NS,'role':'img'});
+    // shell
+    svg.appendChild(el('rect',{x:24,y:18,width:W-48,height:H-36,rx:34,fill:'rgba(255,255,255,.015)',stroke:'rgba(255,255,255,.10)','stroke-width':2}));
+    svg.appendChild(el('path',{'d':'M 120 20 L 880 20 L 830 92 L 170 92 Z',fill:'rgba(150,190,255,.05)',stroke:'rgba(255,255,255,.09)','stroke-width':1.4}));
+    svg.appendChild(fig(110, 66, 40, 'fig-driver', -1));
+    svg.appendChild(txt(880, 62, 'مقدمة الأتوبيس', 15, 'rgba(255,255,255,.28)', 'end'));
+    // aisle (centre)
+    var aisleX = W/2, aisleW = V==='C' ? 150 : 190;
+    svg.appendChild(el('rect',{x:aisleX-aisleW/2,y:112,width:aisleW,height:H-152,rx:16,fill:'rgba(255,255,255,.012)',stroke:'rgba(255,255,255,.05)','stroke-width':1}));
+    var colX = V==='C' ? [190, 380, 620, 810] : [236, 392, 608, 764];
+    var y0=132, sW = V==='C' ? 182 : 138, sH= V==='C' ? 84 : 68;
+    for (var r=0;r<rows;r++){
+      for (var c=0;c<4;c++){
+        var idx=r*4+c; if(idx>=total) continue;
+        var cx=colX[c], cy=y0+r*pitch+sH/2;
+        var on=idx<filled, rid = on ? (seatIds[idx]!==undefined?seatIds[idx]:-1) : -1;
+        var g = el('g',{'class':'seat'+(on?' on':' empty')});
+        g.appendChild(el('rect',{'class':'seat-tile',x:cx-sW/2,y:cy-sH/2,width:sW,height:sH,rx:14,
+          fill: on?'rgba(255,255,255,.05)':'rgba(255,255,255,.012)',
+          stroke: on?'rgba(255,255,255,.10)':'rgba(255,255,255,.06)','stroke-width':1.4,
+          'stroke-dasharray': on?'':'6 6'}));
+        if(on){
+          if (V==='C'){
+            g.appendChild(fig(cx, cy-12, 34, 'fig-on', rid));
+            var nm = nameOf(rid);
+            var short = nm.length>14 ? nm.slice(0,14)+'…' : nm;
+            var nmEl=txt(cx, cy+26, short, 19, 'rgba(238,243,255,.94)', 'middle', 700); nmEl.setAttribute('textLength', String(sW-18)); nmEl.setAttribute('lengthAdjust','spacingAndGlyphs'); g.appendChild(nmEl);
+          } else {
+            g.appendChild(fig(cx, cy+2, 38, 'fig-on', rid));
+          }
+        }
+        svg.appendChild(g);
+      }
+    }
+    return {svg: new XMLSerializer().serializeToString(svg), drawn: total, rows: rows};
+  };
 })();
