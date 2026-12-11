@@ -1143,6 +1143,178 @@ html[data-view="reg"] .dl-legacy{display:none!important}
   html[data-view="reg"] .msr-qr-url{font-size:11px!important}
 }
 </style>
+
+<style id="admin-1">
+/* ===== admin + login: same language as the public page ===== */
+html[data-view="login"] body,html[data-view="admin"] body{
+  background:
+    radial-gradient(760px 440px at 50% -8%,rgba(214,26,52,.22),transparent 70%) fixed,
+    radial-gradient(130% 76% at 50% 34%,rgba(0,0,0,0) 38%,rgba(0,0,0,.62) 100%) fixed,
+    linear-gradient(180deg,#0a090c 0%,#07060a 55%,#050407 100%) fixed!important;
+  color:#f6f7f9!important;
+  font-family:'Noto Kufi Arabic','Segoe UI',Tahoma,sans-serif!important}
+html[data-view="login"] body::after,html[data-view="admin"] body::after{
+  content:"";position:fixed;left:0;right:0;bottom:0;height:52vh;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(48% 62% at 50% 104%,rgba(226,33,58,.22),transparent 72%),
+    linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.055) 100%);
+  clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);
+  -webkit-mask-image:linear-gradient(0deg,#000 30%,transparent 100%);
+  mask-image:linear-gradient(0deg,#000 30%,transparent 100%)}
+html[data-view="login"] .wrap,html[data-view="admin"] .wrap{position:relative;z-index:1}
+
+/* header: the same Elsewedy bar as the public page */
+html[data-view="admin"] header.brand{
+  display:grid!important;grid-template-columns:36px 1fr 36px;align-items:center;gap:10px;
+  margin:10px!important;padding:12px!important;height:auto!important;border-radius:16px!important;
+  background:
+    radial-gradient(130% 170% at 50% -75%,rgba(237,28,36,.24),rgba(237,28,36,0) 56%),
+    linear-gradient(180deg,#131926 0%,#0A0E14 100%)!important;
+  border:1px solid rgba(255,255,255,.10)!important;
+  box-shadow:0 24px 50px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.10),inset 0 -2px 0 rgba(0,0,0,.55)!important}
+html[data-view="admin"] header.brand .ttl{grid-column:2;grid-row:1;justify-self:center;
+  position:static!important;transform:none!important;display:block!important}
+html[data-view="admin"] header.brand .ttl>div{display:none!important}
+html[data-view="admin"] header.brand .elogo-w{background:none!important;padding:0!important;
+  border-radius:0!important;display:block!important;border:0!important;box-shadow:none!important}
+html[data-view="admin"] header.brand img.elogo{display:none!important}
+html[data-view="admin"] header.brand svg.elogo-wide{display:block!important}
+html[data-view="admin"] header.brand svg.elogo{height:22px;width:auto;color:#F6F8FB;
+  filter:drop-shadow(0 2px 0 rgba(0,0,0,.9)) drop-shadow(0 7px 14px rgba(0,0,0,.6))}
+html[data-view="admin"] .chip-row{display:contents!important}
+html[data-view="admin"] #langBtn{grid-column:3;grid-row:1;justify-self:start;position:static!important;transform:none!important}
+html[data-view="admin"] #refreshBtn{grid-column:1;grid-row:1;justify-self:end;position:static!important;transform:none!important}
+html[data-view="admin"] #themeBtn{display:none!important}
+html[data-view="admin"] .icon-btn{width:36px;height:36px;padding:0;display:grid;place-items:center;
+  border-radius:12px;border:1px solid rgba(255,255,255,.14);border-bottom-color:rgba(0,0,0,.65);
+  background:linear-gradient(180deg,#2A3549 0%,#1A2231 52%,#0D131D 100%);
+  box-shadow:0 6px 14px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 4px rgba(0,0,0,.55);
+  color:#DEE4EE;font-size:11px;font-weight:700;line-height:1}
+@media(min-width:760px){
+  html[data-view="admin"] header.brand{grid-template-columns:40px 1fr 40px;padding:14px!important;margin:14px 16px 16px!important;border-radius:18px!important}
+  html[data-view="admin"] .icon-btn{width:40px;height:40px;border-radius:13px}
+  html[data-view="admin"] header.brand svg.elogo{height:28px}}
+
+/* cards: the same ceramic panel */
+html[data-view="login"] .card,html[data-view="admin"] .card{
+  background:linear-gradient(168deg,#221f2a 0%,#17151e 46%,#0e0d14 100%)!important;
+  border:1px solid rgba(255,255,255,.055)!important;border-radius:18px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.11),inset 0 -1px 0 rgba(0,0,0,.75),
+    0 26px 38px -18px rgba(0,0,0,.9),0 8px 16px rgba(0,0,0,.45)!important;
+  color:#eef1f6!important;padding:16px 15px!important}
+html[data-theme] #linesList>.card{border-top:1px solid rgba(255,90,110,.20)!important}
+html[data-view="login"] .card h2,html[data-view="admin"] .card h2{
+  font-family:'Noto Kufi Arabic',sans-serif!important;font-size:16px!important;font-weight:700!important;
+  color:#fff!important;letter-spacing:-.015em!important;margin:0 0 6px!important}
+html[data-view="admin"] .mut,html[data-view="login"] .mut{color:#98a1b0!important;font-size:11.5px!important}
+html[data-view="admin"] .line-head .nm{font-family:'Noto Kufi Arabic',sans-serif!important;font-size:14.5px!important;
+  font-weight:700!important;color:#fff!important;letter-spacing:-.01em!important}
+html[data-view="admin"] label,html[data-view="login"] label{font-family:'Noto Kufi Arabic',sans-serif!important;
+  font-size:11px!important;font-weight:600!important;color:#8d95a4!important;margin:12px 0 5px!important}
+
+/* inputs */
+html[data-view="admin"] input,html[data-view="admin"] select,html[data-view="admin"] .search,
+html[data-view="login"] input,html[data-view="login"] select{
+  background:#0d1117!important;border:1px solid #232b38!important;border-radius:12px!important;
+  color:#eceef3!important;font-family:'Noto Kufi Arabic',sans-serif!important;font-size:13px!important;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.55)!important}
+html[data-view="admin"] input::placeholder,html[data-view="login"] input::placeholder{color:#5c6675!important}
+html[data-view="admin"] input:focus,html[data-view="admin"] select:focus,
+html[data-view="login"] input:focus,html[data-view="login"] select:focus{
+  outline:1px solid #e23a4e!important;outline-offset:0!important;border-color:#e23a4e!important}
+
+/* buttons */
+html[data-view="admin"] .btn,html[data-view="login"] .btn{
+  font-family:'Noto Kufi Arabic',sans-serif!important;font-weight:700!important;font-size:13px!important;
+  border-radius:14px!important;border:0!important;color:#fff!important;
+  background:linear-gradient(180deg,#ef465a 0%,#c8102e 46%,#8b0c1b 100%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -3px 7px rgba(0,0,0,.45),
+    0 14px 24px -14px rgba(200,16,46,.95),0 4px 10px rgba(0,0,0,.5)!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.35)!important}
+html[data-view="admin"] .btn.ghost{
+  background:linear-gradient(180deg,#2a2533 0%,#191622 100%)!important;
+  border:1px solid rgba(255,255,255,.10)!important;color:#e6e9f0!important;text-shadow:none!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 18px -12px rgba(0,0,0,.95)!important}
+html[data-view="admin"] .btn.danger{
+  background:linear-gradient(180deg,#3a1420 0%,#250a12 100%)!important;
+  border:1px solid rgba(255,90,110,.35)!important;color:#ff9aa5!important;text-shadow:none!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important}
+html[data-view="admin"] .btn.small,html[data-view="login"] .btn.small{border-radius:12px!important;font-size:11.5px!important}
+
+/* stat tiles */
+html[data-view="admin"] .stats{gap:12px!important}
+html[data-view="admin"] .stat{
+  background:linear-gradient(168deg,#241f2b 0%,#16141d 60%,#0e0d14 100%)!important;
+  border:1px solid rgba(255,255,255,.06)!important;border-radius:18px!important;padding:16px 14px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 20px 32px -20px rgba(0,0,0,.95)!important}
+html[data-view="admin"] .stat .n{font-family:'Segoe UI',Tahoma,sans-serif!important;font-size:30px!important;
+  font-weight:700!important;color:#fff!important;letter-spacing:-.02em!important;
+  text-shadow:0 0 24px rgba(226,33,58,.55)!important}
+html[data-view="admin"] .stat .l{font-family:'Noto Kufi Arabic',sans-serif!important;font-size:11px!important;color:#9aa3b2!important}
+
+/* badges + misc */
+html[data-view="admin"] .badge{background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.09)!important;
+  color:#9aa3b2!important;border-radius:999px!important;font-family:'Noto Kufi Arabic',sans-serif!important;font-size:10.5px!important}
+html[data-view="admin"] .badge.on{background:rgba(226,33,58,.16)!important;border-color:rgba(255,90,110,.38)!important;color:#ffb3bc!important}
+html[data-view="admin"] .err,html[data-view="login"] .err{background:#2a1114!important;border:1px solid #4a2129!important;
+  color:#f0828f!important;border-radius:12px!important}
+html[data-view="admin"] .ok-box{background:#0f1f17!important;border:1px solid #1e4433!important;border-radius:12px!important}
+html[data-view="admin"] .login-link,html[data-view="login"] .login-link{color:#8d95a4!important;
+  font-family:'Noto Kufi Arabic',sans-serif!important}
+
+/* modals */
+html[data-view="admin"] .modal-bg{background:rgba(4,4,7,.74)!important;backdrop-filter:blur(6px)}
+html[data-view="admin"] .modal-card{
+  background:linear-gradient(168deg,#221f2a 0%,#15131c 100%)!important;
+  border:1px solid rgba(255,255,255,.08)!important;border-radius:20px!important;
+  box-shadow:0 40px 90px -30px rgba(0,0,0,1),inset 0 1px 0 rgba(255,255,255,.10)!important}
+html[data-view="admin"] .modal-head h2{font-family:'Noto Kufi Arabic',sans-serif!important;color:#fff!important}
+
+/* login card */
+html[data-view="login"] .lgn-card{max-width:420px!important;margin:24px auto 0!important;
+  padding:22px 20px!important;border-radius:22px!important}
+html[data-view="login"] .lgn-line{height:3px!important;border-radius:99px!important;margin:10px 0 14px!important;
+  background:linear-gradient(90deg,rgba(226,58,78,0) 0%,#e23a4e 50%,rgba(226,58,78,0) 100%)!important}
+html[data-view="login"] .lgn-card h2{font-size:20px!important}
+
+/* --- pass 2 fixes: toolbar chips, badges, login centering --- */
+html[data-view="admin"] .tools-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px!important;margin:10px 0 14px!important}
+html[data-view="admin"] .tools-row>*{width:100%!important;min-width:0}
+html[data-view="admin"] .tools-row .tchip{
+  display:inline-flex!important;align-items:center;justify-content:center;text-align:center;min-height:44px;
+  border:1px solid rgba(255,255,255,.10)!important;border-bottom-color:rgba(0,0,0,.72)!important;
+  background:linear-gradient(180deg,#282331 0%,#1a1722 55%,#0e0d14 100%)!important;color:#e7eaf1!important;
+  border-radius:14px!important;font-family:'Noto Kufi Arabic',sans-serif!important;font-size:12.5px!important;
+  font-weight:700!important;padding:10px 12px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 12px 20px -16px rgba(0,0,0,.95)!important}
+html[data-view="admin"] .tools-row .tchip.on{
+  background:linear-gradient(180deg,#ef465a 0%,#c8102e 52%,#8b0c1b 100%)!important;color:#fff!important;
+  border-color:rgba(255,255,255,.22)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.40),inset 0 -3px 7px rgba(0,0,0,.45),0 12px 22px -14px rgba(200,16,46,.9)!important}
+@media(min-width:760px){html[data-view="admin"] .tools-row{grid-template-columns:repeat(4,minmax(0,1fr))}}
+html[data-view="admin"] select option{background:#0d1117;color:#eef1f6}
+html[data-view="admin"] #linesList .line-head .badge{width:auto!important;flex:0 0 auto!important;display:inline-block!important;padding:3px 11px!important}
+@media(max-width:700px){
+  html[data-view="admin"] #linesList .line-head{align-items:flex-start!important;gap:8px!important}
+  html[data-view="admin"] #linesList .line-head .nm{min-height:0!important}
+}
+html[data-view="login"] #loginView{display:flex!important;flex-direction:column;align-items:center;justify-content:center;
+  min-height:calc(100vh - 140px);padding:12px 0 24px}
+html[data-view="login"] #loginView .lgn-card{margin:0 auto!important;width:100%!important}
+
+/* --- pass 3: toolbar grid at every width, badge shrink, footer clearance --- */
+html[data-view="admin"] #adminView>div[style*="flex-wrap"]{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px!important;margin-bottom:12px!important}
+html[data-view="admin"] #adminView>div[style*="flex-wrap"]>*{width:100%!important;min-width:0;
+  min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-align:center;margin:0!important}
+html[data-view="admin"] #admSearch{grid-column:1/-1!important;order:-3!important}
+@media(min-width:760px){
+  html[data-view="admin"] #adminView>div[style*="flex-wrap"]{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px!important}
+}
+html[data-view="admin"] #linesList .line-head{align-items:flex-start!important}
+html[data-view="admin"] #linesList .line-head .badge{width:auto!important;flex:0 0 auto!important;align-self:flex-start!important}
+html[data-view="login"] #loginView{min-height:calc(100vh - 210px)!important}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -3393,5 +3565,75 @@ $('dlPC').onclick = async () => {
 })();
 
 </script>
+<style id="reg-1">
+/* ===== employee registration form: same language as the landing page ===== */
+html[data-view="reg"] #regFormCard,html[data-view="reg"] #doneCard{
+  background:linear-gradient(168deg,#221f2a 0%,#17151e 46%,#0e0d14 100%)!important;
+  border:1px solid rgba(255,255,255,.055)!important;border-radius:20px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.11),inset 0 -1px 0 rgba(0,0,0,.75),
+    0 26px 38px -18px rgba(0,0,0,.9),0 8px 16px rgba(0,0,0,.45)!important;
+  color:#eef1f6!important;padding:18px 16px 20px!important}
+html[data-view="reg"] #regFormCard h2{font-family:'Noto Kufi Arabic',sans-serif!important;font-size:17px!important;
+  font-weight:700!important;color:#fff!important;margin:0 0 6px!important;letter-spacing:-.015em!important}
+html[data-view="reg"] #regFormCard .mut{color:#98a1b0!important;font-size:11.5px!important;line-height:1.75!important}
+html[data-view="reg"] #regFormCard .md-sec{margin:20px 0 4px!important;gap:9px!important}
+html[data-view="reg"] #regFormCard .md-sec em{
+  font-style:normal!important;font-family:'Segoe UI',Tahoma,sans-serif!important;font-size:10.5px!important;font-weight:700!important;
+  color:#ffb3bc!important;background:linear-gradient(180deg,#3a1420,#250a12)!important;
+  border:1px solid rgba(255,90,110,.35)!important;border-radius:9px!important;padding:3px 8px!important;line-height:1!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important}
+html[data-view="reg"] #regFormCard .md-sec b{font-size:12.5px!important;color:#eef1f6!important;letter-spacing:-.01em!important}
+html[data-view="reg"] #regFormCard .md-sec s{background:linear-gradient(90deg,rgba(255,255,255,.16),rgba(255,255,255,0))!important}
+html[data-view="reg"] #regFormCard label{
+  font-family:'Noto Kufi Arabic',sans-serif!important;font-size:11px!important;font-weight:600!important;
+  color:#8d95a4!important;margin:13px 0 5px!important;display:block!important}
+html[data-view="reg"] #regFormCard input,html[data-view="reg"] #regFormCard select{
+  background:#0d1117!important;border:1px solid #232b38!important;border-radius:13px!important;
+  color:#eceef3!important;font-family:'Noto Kufi Arabic',sans-serif!important;font-size:13.5px!important;
+  min-height:48px!important;box-shadow:inset 0 2px 8px rgba(0,0,0,.55)!important}
+html[data-view="reg"] #regFormCard input::placeholder{color:#5c6675!important}
+html[data-view="reg"] #regFormCard input:focus,html[data-view="reg"] #regFormCard select:focus{
+  outline:0!important;border-color:#e23a4e!important;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.55),0 0 0 3px rgba(226,58,78,.16)!important}
+html[data-view="reg"] #regFormCard select option{background:#0d1117;color:#eceef3}
+html[data-view="reg"] #regFormCard .dd-field{
+  min-height:48px!important;border-radius:13px!important;border:1px solid #232b38!important;
+  background:#0d1117!important;color:#8d95a4!important;box-shadow:inset 0 2px 8px rgba(0,0,0,.55)!important;
+  font-family:'Noto Kufi Arabic',sans-serif!important;font-size:13.5px!important}
+html[data-view="reg"] #regFormCard .dd-field.has-val{
+  border-color:rgba(226,58,78,.55)!important;color:#ffe6e9!important;
+  background:radial-gradient(120% 140% at 100% 0%,rgba(226,58,78,.14),transparent 62%),#0d1117!important;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.5),0 0 22px -8px rgba(226,58,78,.5)!important}
+html[data-view="reg"] #regFormCard .dd-field.open{
+  border-radius:13px 13px 0 0!important;outline:0!important;border-color:rgba(226,58,78,.55)!important;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.5),0 0 22px -8px rgba(226,58,78,.5)!important}
+html[data-view="reg"] #regFormCard .dd-panel{
+  background:linear-gradient(168deg,#221f2a 0%,#141220 100%)!important;
+  border:1px solid rgba(226,58,78,.45)!important;border-top:1px solid rgba(226,58,78,.22)!important;
+  border-radius:0 0 14px 14px!important;box-shadow:0 26px 50px -22px rgba(0,0,0,.95)!important}
+html[data-view="reg"] #regFormCard .line-opt{font-family:'Noto Kufi Arabic',sans-serif!important;color:#dfe3ea!important}
+html[data-view="reg"] #regFormCard .line-opt.on{background:rgba(226,58,78,.16)!important;color:#ffe1e5!important}
+html[data-view="reg"] #regFormCard .kind-row{gap:10px!important}
+html[data-view="reg"] #regFormCard .kind-row .opt{
+  border-radius:13px!important;border:1px solid rgba(255,255,255,.10)!important;border-bottom-color:rgba(0,0,0,.7)!important;
+  background:linear-gradient(180deg,#282331 0%,#1a1722 55%,#0e0d14 100%)!important;color:#e7eaf1!important;
+  font-family:'Noto Kufi Arabic',sans-serif!important;font-size:13px!important;font-weight:700!important;
+  padding:13px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 10px 18px -16px rgba(0,0,0,.95)!important}
+html[data-view="reg"] #regFormCard .kind-row .opt.on{
+  background:linear-gradient(180deg,#ef465a 0%,#c8102e 52%,#8b0c1b 100%)!important;color:#fff!important;
+  border-color:rgba(255,255,255,.22)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.40),inset 0 -3px 7px rgba(0,0,0,.45),0 12px 22px -14px rgba(200,16,46,.9)!important}
+html[data-view="reg"] #regFormCard .kind-note{
+  background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.07)!important;
+  border-radius:13px!important;color:#9aa3b2!important;font-size:11.5px!important;font-weight:600!important;padding:10px 12px!important}
+html[data-view="reg"] #regFormCard #regBtn{
+  min-height:52px!important;border-radius:15px!important;font-family:'Noto Kufi Arabic',sans-serif!important;
+  font-size:15px!important;font-weight:700!important;color:#fff!important;border:0!important;
+  background:linear-gradient(180deg,#ef465a 0%,#c8102e 46%,#8b0c1b 100%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -3px 7px rgba(0,0,0,.45),
+    0 16px 28px -14px rgba(200,16,46,.95),0 4px 10px rgba(0,0,0,.5)!important}
+html[data-view="reg"] #doneCard .ok-box{background:#0f1f17!important;border:1px solid #1e4433!important;border-radius:14px!important}
+html[data-view="reg"] #regErr.err{background:#2a1114!important;border:1px solid #4a2129!important;color:#f0828f!important;border-radius:13px!important}
+</style>
 </body>
           </html>
