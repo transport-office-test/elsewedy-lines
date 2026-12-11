@@ -3760,7 +3760,7 @@ html[data-view="admin"] .count-pill{
       var show = function(msg){ err.textContent = msg; err.classList.remove('hidden'); };
       if(name.length < 2) return show('اسم الخط لازم يكون حرفين على الأقل.');
       if(ADMIN_DATA.lines.some(function(x){ return (!line || x.id!==line.id) && String(x.name).trim()===name; })) return show('فيه خط بنفس الاسم بالفعل.');
-      if(stops.length < 1) return show('أضف محطة واحدة على الأقل.');
+      if(isNew && stops.length < 1) return show('أضف محطة واحدة على الأقل.');
       if(time && !/^([01]?\d|2[0-3]):[0-5]\d$/.test(time)) return show('الميعاد لازم يكون بالشكل 06:10.');
       this.disabled = true;
       try{
