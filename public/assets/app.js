@@ -2161,3 +2161,209 @@ $('dlPC').onclick = async () => {
     return {svg: new XMLSerializer().serializeToString(svg), drawn: total, rows: rows};
   };
 })();
+
+;
+
+/* ===== rider detail: A = full-page profile, B = organised sheet ===== */
+(function(){
+  function L(ar, en){ try { return (lang === 'en') ? en : ar; } catch(e){ return ar; } }
+  var SAVE_Y = 0, R_EL = null, PAGE = null, SHEET = null;
+
+  function variant(){
+    try { var p = new URLSearchParams(location.search).get('rdv'); return (p === 'A' || p === 'a') ? 'A' : 'B'; } catch(e){ return 'B'; }
+  }
+  function initials(n){
+    var s = String(n || '').trim();
+    if(!s) return '•';
+    var parts = s.split(/\s+/);
+    return (parts[0].charAt(0) + (parts[1] ? parts[1].charAt(0) : '')).slice(0,2);
+  }
+  function val(v, mono){
+    var empty = (v === undefined || v === null || String(v).trim() === '');
+    return '<span class="v' + (empty ? ' empty' : '') + (mono ? ' mono' : '') + '">'
+      + (empty ? L('مش مسجل','not recorded') : esc(String(v))) + '</span>';
+  }
+  function pRow(k, v, mono){
+    return '<div class="rdp-row"><span class="k">' + esc(k) + '</span>' + val(v, mono) + '</div>';
+  }
+  function sCell(k, v, mono, wide){
+    var empty = (v === undefined || v === null || String(v).trim() === '');
+    return '<div class="rds-cell' + (wide ? ' wide' : '') + '"><span>' + esc(k) + '</span><b class="'
+      + (empty ? 'empty' : '') + (mono ? ' mono' : '') + '">'
+      + (empty ? L('مش مسجل','not recorded') : esc(String(v))) + '</b></div>';
+  }
+  function lineOf(r){ try { return lvLine(r.lineId) || {}; } catch(e){ return {}; } }
+  function timeOf(v){ return lvHHMM(v) || v; }
+
+  /* ---------- shared actions ---------- */
+  function doEdit(){
+    var r = R_EL; close(); if(r) openEdit(r);
+  }
+  function doDelete(){
+    var r = R_EL; if(!r) return;
+    if(!confirm(t('confirmDel'))) return;
+    api('/api/admin/rider/delete', { id: r.id }).then(function(){ close(); return loadAdmin(); }).catch(function(){});
+  }
+
+  /* ---------- A: full page ---------- */
+  function buildPage(){
+    if(PAGE) return;
+    PAGE = document.createElement('div');
+    PAGE.className = 'rdp hidden';
+    PAGE.id = 'rdPage';
+    PAGE.innerHTML = '<div class="rdp-bar">'
+      + '<button class="rdp-back" type="button" id="rdpBack">\u203A</button>'
+      + '<h2>' + L('بيانات الموظف','Employee details') + '</h2></div>'
+      + '<div class="rdp-body" id="rdpBody"></div>'
+      + '<div class="rdp-actions">'
+      + '<button class="btn rd-edit" type="button" id="rdpEdit">' + L('تعديل','Edit') + '</button>'
+      + '<button class="btn rd-del" type="button" id="rdpDel">' + L('مسح','Delete') + '</button></div>';
+    document.body.appendChild(PAGE);
+    document.getElementById('rdpBack').onclick = close;
+    document.getElementById('rdpEdit').onclick = doEdit;
+    document.getElementById('rdpDel').onclick = doDelete;
+  }
+  function renderPage(r){
+    buildPage();
+    var line = lineOf(r);
+    var h = '<div class="rdp-hero"><div class="rdp-av">' + esc(initials(r.name)) + '</div>'
+      + '<div class="rdp-id"><h1>' + (r.name ? esc(r.name) : L('من غير اسم','no name')) + '</h1>'
+      + '<div class="sub"><b>#' + (r.code ? esc(r.code) : '—') + '</b>'
+      + (r.company ? ' • ' + esc(r.company) : '') + '</div></div></div>';
+
+    h += '<div class="rdp-card"><h3>' + L('بيانات أساسية','Basics') + '</h3>';
+    h += pRow(L('الاسم','Name'), r.name);
+    h += pRow(L('الكود','Code'), r.code, true);
+    h += pRow(L('الشركة','Company'), r.company);
+    h += pRow(L('القسم','Department'), r.department);
+    h += pRow(L('نوع الراكب','Rider type'), r.rtype === 'external' ? L('من خارج الشركة','external') : L('موظف بالسويدي','Elsewedy employee'));
+    h += pRow(L('نوع التسجيل','Registration kind'), r.kind === 'flex' ? t('kFlex') : t('kFixed'));
+    h += '</div>';
+
+    h += '<div class="rdp-card"><h3>' + L('الخط','Line') + '</h3>';
+    h += pRow(L('الخط','Line'), line.name || '');
+    h += pRow(L('محطة الركوب','Boarding stop'), r.stop);
+    h += pRow(L('ميعاد الركوب','Boarding time'), timeOf(r.time));
+    h += pRow(L('ترتيب المحطة في الخط','Stop position'), (r.stopPos !== undefined && r.stopPos !== null && +r.stopPos !== 999) ? r.stopPos : '');
+    h += '</div>';
+
+    h += '<div class="rdp-card"><h3>' + L('الورديات','Shifts') + '</h3>';
+    h += pRow(L('الوردية التانية — الخط','Second shift — line'), r.line2);
+    h += pRow(L('الوردية التانية — المحطة','Second shift — stop'), r.stop2);
+    h += pRow(L('الوردية التانية — الميعاد','Second shift — time'), timeOf(r.time2));
+    h += pRow(L('الوردية التالتة — الخط','Third shift — line'), r.line3);
+    h += pRow(L('الوردية التالتة — المحطة','Third shift — stop'), r.stop3);
+    h += pRow(L('الوردية التالتة — الميعاد','Third shift — time'), timeOf(r.time3));
+    h += '</div>';
+
+    h += '<div class="rdp-card"><h3>' + L('بيانات التسجيل','Record') + '</h3>';
+    h += pRow(L('تاريخ التسجيل','Registered at'), r.createdAt ? fmtAt(r.createdAt) : '');
+    h += pRow(L('رقم التسجيل','Record id'), r.id, true);
+    h += pRow(L('مقفول بعد تعديل الموظف','Locked after employee edit'), r.selfLocked ? L('أيوه','yes') : L('لأ','no'));
+    h += pRow(L('تاريخ تعديل الموظف','Employee edit date'), r.selfEditedAt ? fmtAt(r.selfEditedAt) : '');
+    h += '</div>';
+    document.getElementById('rdpBody').innerHTML = h;
+    PAGE.classList.remove('hidden');
+    PAGE.scrollTop = 0;
+  }
+
+  /* ---------- B: organised sheet ---------- */
+  function buildSheet(){
+    if(SHEET) return;
+    SHEET = document.createElement('div');
+    SHEET.className = 'modal-bg hidden';
+    SHEET.id = 'rdsModal';
+    SHEET.innerHTML = '<div class="modal-card rds-card">'
+      + '<div class="modal-head"><h2>' + L('بيانات الموظف','Employee details') + '</h2>'
+      + '<button class="icon-btn" type="button" id="rdsClose">\u2715</button></div>'
+      + '<div class="modal-list" id="rdsBody"></div>'
+      + '<div class="rds-actions">'
+      + '<button class="btn rd-edit" type="button" id="rdsEdit">' + L('تعديل','Edit') + '</button>'
+      + '<button class="btn rd-del" type="button" id="rdsDel">' + L('مسح','Delete') + '</button></div></div>';
+    document.body.appendChild(SHEET);
+    SHEET.addEventListener('click', function(e){ if(e.target === SHEET) close(); });
+    document.getElementById('rdsClose').onclick = close;
+    document.getElementById('rdsEdit').onclick = doEdit;
+    document.getElementById('rdsDel').onclick = doDelete;
+  }
+  function chip(txt, mut){
+    var empty = (txt === undefined || txt === null || String(txt).trim() === '');
+    return '<span class="rds-chip' + (empty || mut ? ' mut' : '') + '">'
+      + (empty ? L('مش مسجل','not recorded') : esc(String(txt))) + '</span>';
+  }
+  function renderSheet(r){
+    buildSheet();
+    var line = lineOf(r);
+    var h = '<div class="rds-sum"><div class="rds-av">' + esc(initials(r.name)) + '</div>'
+      + '<div class="rds-id"><b>' + (r.name ? esc(r.name) : L('من غير اسم','no name')) + '</b>'
+      + '<span>#' + (r.code ? esc(r.code) : '—') + (r.company ? ' • ' + esc(r.company) : '') + '</span></div></div>';
+
+    h += '<div class="rds-chips">'
+      + chip(line.name || L('الخط مش مسجل','line not recorded'))
+      + chip(r.stop) + chip(timeOf(r.time)) + '</div>';
+
+    h += '<div class="rds-sec">' + L('بيانات أساسية','Basics') + '</div><div class="rds-grid">';
+    h += sCell(L('الشركة','Company'), r.company);
+    h += sCell(L('القسم','Department'), r.department);
+    h += sCell(L('نوع الراكب','Rider type'), r.rtype === 'external' ? L('من خارج الشركة','external') : L('موظف بالسويدي','Elsewedy employee'));
+    h += sCell(L('نوع التسجيل','Kind'), r.kind === 'flex' ? t('kFlex') : t('kFixed'));
+    h += '</div>';
+
+    h += '<div class="rds-sec">' + L('الخط','Line') + '</div><div class="rds-grid">';
+    h += sCell(L('الخط','Line'), line.name || '', false, true);
+    h += sCell(L('محطة الركوب','Boarding stop'), r.stop);
+    h += sCell(L('ميعاد الركوب','Boarding time'), timeOf(r.time));
+    h += sCell(L('ترتيب المحطة في الخط','Stop position'), (r.stopPos !== undefined && r.stopPos !== null && +r.stopPos !== 999) ? r.stopPos : '', false, true);
+    h += '</div>';
+
+    h += '<div class="rds-sec">' + L('الورديات','Shifts') + '</div><div class="rds-grid">';
+    h += sCell(L('الوردية التانية — الخط','Shift 2 line'), r.line2);
+    h += sCell(L('الوردية التانية — المحطة','Shift 2 stop'), r.stop2);
+    h += sCell(L('الوردية التانية — الميعاد','Shift 2 time'), timeOf(r.time2));
+    h += sCell(L('الوردية التالتة — الخط','Shift 3 line'), r.line3);
+    h += sCell(L('الوردية التالتة — المحطة','Shift 3 stop'), r.stop3);
+    h += sCell(L('الوردية التالتة — الميعاد','Shift 3 time'), timeOf(r.time3));
+    h += '</div>';
+
+    h += '<div class="rds-sec">' + L('بيانات التسجيل','Record') + '</div><div class="rds-grid">';
+    h += sCell(L('تاريخ التسجيل','Registered at'), r.createdAt ? fmtAt(r.createdAt) : '');
+    h += sCell(L('رقم التسجيل','Record id'), r.id, true);
+    h += sCell(L('مقفول بعد تعديل الموظف','Locked'), r.selfLocked ? L('أيوه','yes') : L('لأ','no'));
+    h += sCell(L('تاريخ تعديل الموظف','Employee edit date'), r.selfEditedAt ? fmtAt(r.selfEditedAt) : '');
+    h += '</div>';
+
+    document.getElementById('rdsBody').innerHTML = h;
+    SHEET.classList.remove('hidden');
+    document.getElementById('rdsBody').scrollTop = 0;
+  }
+
+  function open(r){
+    R_EL = r;
+    if(variant() === 'B') renderSheet(r); else renderPage(r);
+  }
+  function close(){
+    var was = false;
+    if(PAGE && !PAGE.classList.contains('hidden')){ PAGE.classList.add('hidden'); was = true; }
+    if(SHEET && !SHEET.classList.contains('hidden')){ SHEET.classList.add('hidden'); was = true; }
+    R_EL = null;
+    if(was){ try { window.scrollTo(0, SAVE_Y); } catch(e){} }
+  }
+
+  var _lvBindScene = lvBindScene;
+  lvBindScene = function(riders){
+    _lvBindScene.apply(this, arguments);
+    var box = document.getElementById('lvRiders');
+    if(!box) return;
+    box.onclick = function(ev){
+      var el = ev.target && ev.target.closest ? ev.target.closest('.lv-r') : null;
+      if(!el) return;
+      var ri = +el.getAttribute('data-ri');
+      if(!(ri >= 0)) return;
+      var r = (typeof LV_RIDERS !== 'undefined' && LV_RIDERS[ri]) ? LV_RIDERS[ri] : null;
+      if(!r) return;
+      try { lvSelect(ri); } catch(e){}
+      SAVE_Y = window.scrollY || window.pageYOffset || 0;
+      open(r);
+    };
+  };
+})();

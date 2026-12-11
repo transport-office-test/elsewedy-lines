@@ -1465,6 +1465,74 @@ html[data-view="line"] .lv-note{font-size:11.5px!important;color:#98A1B0!importa
 
 
 
+/* ===== rider detail: two layouts (A full page, B sheet) ===== */
+html[data-view="line"] .lv-r{cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;
+  transition:background .12s ease,transform .12s ease}
+html[data-view="line"] .lv-r:active{background:rgba(255,255,255,.075);transform:scale(.994)}
+
+/* shared action buttons: the employee-card language */
+.rd-edit{background:linear-gradient(180deg,#EF465A 0%,#C8102E 46%,#8B0C1B 100%)!important;border:0!important;color:#fff!important;
+  border-radius:12px!important;font-weight:700!important;font-size:13px!important;font-family:'Noto Kufi Arabic',sans-serif!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -3px 7px rgba(0,0,0,.45),0 14px 24px -14px rgba(200,16,46,.95),0 4px 10px rgba(0,0,0,.5)!important}
+.rd-del{background:linear-gradient(180deg,#3A1420 0%,#250A12 100%)!important;border:1px solid rgba(255,90,110,.35)!important;
+  color:#FF9AA5!important;border-radius:12px!important;font-weight:700!important;font-size:13px!important;
+  font-family:'Noto Kufi Arabic',sans-serif!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important}
+
+/* ---------- A: full page profile ---------- */
+.rdp{position:fixed;inset:0;z-index:70;background:#081028;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
+.rdp-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:12px 14px;
+  background:rgba(8,16,40,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border-bottom:1px solid rgba(255,255,255,.07)}
+.rdp-bar h2{margin:0;font-size:15px;color:#EEF2FA;font-weight:800}
+.rdp-back{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  color:#EEF2FA;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.rdp-body{padding:14px 14px 96px}
+.rdp-hero{display:flex;align-items:center;gap:14px;margin:4px 0 18px}
+.rdp-av{width:64px;height:64px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:26px;font-weight:800;color:#fff;background:linear-gradient(180deg,#2C4A8A 0%,#16294D 100%);
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 18px -10px rgba(0,0,0,.8)}
+.rdp-id{min-width:0}
+.rdp-id h1{margin:0;font-size:20px;line-height:1.35;color:#fff;font-weight:800;word-break:break-word}
+.rdp-id .sub{margin-top:4px;font-size:12.5px;color:#9FB0D0}
+.rdp-id .sub b{color:#EEF2FA;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;display:inline-block}
+.rdp-card{background:var(--card,#12224a);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:14px;margin-bottom:12px}
+.rdp-card h3{margin:0 0 4px;font-size:12px;color:#8EA2C6;font-weight:700;letter-spacing:.2px}
+.rdp-row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:9px 0;
+  border-bottom:1px solid rgba(255,255,255,.055);font-size:13px}
+.rdp-row:last-child{border-bottom:0;padding-bottom:0}
+.rdp-row .k{color:#98A1B0;flex:none}
+.rdp-row .v{color:#EEF3FF;font-weight:600;text-align:end;word-break:break-word;min-width:0}
+.rdp-row .v.empty{color:#6F7A8C;font-weight:400}
+.rdp-row .v.mono{font-variant-numeric:tabular-nums;direction:ltr;text-align:end}
+.rdp-actions{position:fixed;inset-inline:0;bottom:0;z-index:3;display:flex;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(8,16,40,0) 0%,rgba(8,16,40,.96) 32%)}
+.rdp-actions .btn{flex:1;padding:11px 12px}
+
+/* ---------- B: organised sheet ---------- */
+.rds-card{max-height:90vh}
+.rds-sum{display:flex;align-items:center;gap:12px;padding:2px 0 12px;border-bottom:1px solid rgba(255,255,255,.08)}
+.rds-av{width:46px;height:46px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:19px;font-weight:800;color:#fff;background:linear-gradient(180deg,#2C4A8A 0%,#16294D 100%);border:1px solid rgba(255,255,255,.14)}
+.rds-id{min-width:0;flex:1}
+.rds-id b{display:block;font-size:15.5px;color:#fff;font-weight:800;line-height:1.3}
+.rds-id span{font-size:12px;color:#9FB0D0;font-variant-numeric:tabular-nums}
+.rds-chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.rds-chip{font-size:11.5px;color:#D6E0F5;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.10);
+  border-radius:999px;padding:5px 10px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.rds-chip.mut{color:#8290AA}
+.rds-sec{margin:14px 0 6px;font-size:11px;color:#8EA2C6;font-weight:700}
+.rds-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rds-cell{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:9px 10px;min-width:0}
+.rds-cell span{display:block;font-size:10.5px;color:#8EA2C6;margin-bottom:3px}
+.rds-cell b{display:block;font-size:12.5px;color:#EEF3FF;font-weight:700;word-break:break-word;line-height:1.45}
+.rds-cell b.empty{color:#6F7A8C;font-weight:400}
+.rds-cell b.mono{font-variant-numeric:tabular-nums;direction:ltr}
+.rds-cell.wide{grid-column:1 / -1}
+.rds-actions{display:flex;gap:8px;padding-top:10px;margin-top:10px;border-top:1px solid rgba(255,255,255,.07)}
+.rds-actions .btn{flex:1;padding:10px 12px}
+
+
 /* ===== employee registration form: same language as the landing page ===== */
 html[data-view="reg"] #regFormCard,html[data-view="reg"] #doneCard{
   background:linear-gradient(168deg,#221f2a 0%,#17151e 46%,#0e0d14 100%)!important;
