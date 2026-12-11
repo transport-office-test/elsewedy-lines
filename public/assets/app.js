@@ -2142,9 +2142,9 @@ $('dlPC').onclick = async () => {
         var on=idx<filled, rid = on ? (seatIds[idx]!==undefined?seatIds[idx]:-1) : -1;
         var g = el('g',{'class':'seat'+(on?' on':' empty')});
         g.appendChild(el('rect',{'class':'seat-tile',x:cx-sW/2,y:cy-sH/2,width:sW,height:sH,rx:14,
-          fill: on?'rgba(255,255,255,.05)':'rgba(255,255,255,.012)',
-          stroke: on?'rgba(255,255,255,.10)':'rgba(255,255,255,.06)','stroke-width':1.4,
-          'stroke-dasharray': on?'':'6 6'}));
+          fill: on?'rgba(104,148,232,.22)':'rgba(255,255,255,.038)',
+          stroke: on?'rgba(150,192,255,.62)':'rgba(150,182,236,.32)','stroke-width': on?1.8:1.6,
+          'stroke-dasharray': on?'':'7 5'}));
         if(on){
           if (V==='C'){
             g.appendChild(fig(cx, cy-12, 34, 'fig-on', rid));
