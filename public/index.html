@@ -1352,6 +1352,12 @@ html[data-view="login"] #loginView{min-height:calc(100vh - 210px)!important}
 .pv-modal input,.pv-modal select{background:#0B0F16!important;border:1px solid rgba(255,255,255,.12)!important;color:#ECEEF3!important}
 .pv-modal input::placeholder{color:#5C6675!important}
 .pv-modal .pv-count,.pv-modal .pv-note{color:#98A1B0!important}
+.pv-modal .pv-sep{height:1px;background:rgba(255,255,255,.09);margin:16px 0 12px}
+.pv-modal .pv-danger{display:flex;flex-direction:column;gap:8px;border:1px solid rgba(200,16,46,.35);background:rgba(200,16,46,.06);border-radius:12px;padding:12px}
+.pv-modal .pv-dn{font-size:11.5px;font-weight:800;letter-spacing:.3px;color:#FF8A95}
+.pv-modal .pv-delbtn{background:transparent!important;background-image:none!important;box-shadow:none!important;border:1.5px solid rgba(200,16,46,.85)!important;color:#FF8A95!important;font-weight:800!important;border-radius:12px!important;padding:11px!important;width:100%}
+.pv-modal .pv-delbtn:hover{background:rgba(200,16,46,.16)!important}
+.pv-modal .pv-dh{font-size:11.5px;color:#8E97A6;line-height:1.6}
 </style>
 
 </head>
@@ -3734,6 +3740,7 @@ html[data-view="admin"] .count-pill{
         '<div class="pv-add"><input class="pv-stnew" placeholder="اسم المحطة الجديدة"><button class="btn small pv-stadd" type="button">إضافة</button></div>'+
         '<div class="pv-err hidden"></div>'+
         '<div class="pv-actions"><button class="btn pv-save" type="button">'+(isNew?'إنشاء الخط':'حفظ التعديلات')+'</button><button class="btn small ghost pv-cancel" type="button">إلغاء</button></div>'+
+        (isNew ? '' : '<div class="pv-sep"></div><div class="pv-danger"><div class="pv-dn">منطقة الخطر</div><button class="btn pv-delbtn" type="button">\u062d\u0630\u0641 \u0627\u0644\u062e\u0637</button><div class="pv-dh">هيسألك تأكيد، ولو عليه موظفين هيسألك تنقلهم على أنهي خط الأول.</div></div>')+
       '</div>';
     var chips = m.body.querySelector('.pv-chips'), sc = m.body.querySelector('.pv-sc');
     function drawChips(){
@@ -3751,6 +3758,14 @@ html[data-view="admin"] .count-pill{
     };
     m.body.querySelector('.pv-stnew').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); m.body.querySelector('.pv-stadd').click(); } });
     m.body.querySelector('.pv-cancel').onclick = function(){ m.bg.remove(); };
+    var delBtn = m.body.querySelector('.pv-delbtn');
+    if(delBtn){
+      var S = function(k,v){ delBtn.style.setProperty(k,v,'important'); };
+      S('background','transparent'); S('background-image','none'); S('box-shadow','none');
+      S('border','1.5px solid rgba(200,16,46,.85)'); S('color','#FF8A95');
+      S('font-weight','800'); S('border-radius','12px'); S('padding','11px'); S('width','100%'); S('font-size','14px');
+      delBtn.onclick = function(){ m.bg.remove(); openDeleteModal(line); };
+    }
     m.body.querySelector('.pv-save').onclick = async function(){
       var err = m.body.querySelector('.pv-err'); err.classList.add('hidden');
       var name = m.body.querySelector('.pv-name').value.trim();
@@ -3834,6 +3849,17 @@ html[data-view="admin"] .count-pill{
       if(eb){ eb.textContent = 'تعديل الخط'; eb.onclick = function(ev){ ev.stopPropagation(); openLineModal(line); }; }
       var db = card.querySelector('[data-delline]');
       if(db){ db.onclick = function(ev){ ev.stopPropagation(); openDeleteModal(line); }; }
+      var tg = card.querySelector('[data-tg]');
+      if(tg && !card.querySelector('[data-pvdel]')){
+        var kb = document.createElement('button');
+        kb.type='button'; kb.className='btn small ghost'; kb.setAttribute('data-pvdel','');
+        kb.textContent = '\u062d\u0630\u0641 \u0627\u0644\u062e\u0637';
+        var K = function(k,v){ kb.style.setProperty(k,v,'important'); };
+        K('background','transparent'); K('background-image','none'); K('box-shadow','none');
+        K('border','1.5px solid rgba(200,16,46,.75)'); K('color','#FF8A95'); K('font-weight','800');
+        kb.onclick = function(ev){ ev.stopPropagation(); openDeleteModal(line); };
+        tg.parentNode.insertBefore(kb, tg.nextSibling);
+      }
       var sb = document.createElement('button');
       sb.type='button'; sb.className='btn small ghost'; sb.setAttribute('data-share',''); sb.textContent='نسخ لينك التسجيل';
       sb.onclick = function(ev){
