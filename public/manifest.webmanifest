@@ -3,8 +3,8 @@
   "short_name": "خطوط السير",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a1630",
-  "theme_color": "#0a1630",
+  "background_color": "#0A0C11",
+  "theme_color": "#0A0C11",
   "dir": "rtl",
   "lang": "ar",
   "icons": [
