@@ -1014,7 +1014,16 @@ async function handle(req, res) {
   let fp = p === '/' ? '/index.html' : p;
   const file = path.join(__dirname, 'public', path.normalize(fp).replace(/^(\.\.[/\\])+/, ''));
   if (file.startsWith(path.join(__dirname, 'public')) && fs.existsSync(file) && fs.statSync(file).isFile()) {
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+    const st = fs.statSync(file);
+    const etag = '"' + st.size.toString(16) + '-' + Math.floor(st.mtimeMs).toString(16) + '"';
+    const isAsset = fp.indexOf('/assets/') === 0;
+    const hdrs = {
+      'Content-Type': MIME[path.extname(file)] || 'application/octet-stream',
+      'Cache-Control': isAsset ? 'public, max-age=31536000, immutable' : 'no-cache',
+      'ETag': etag
+    };
+    if (req.headers['if-none-match'] === etag) { res.writeHead(304, hdrs); return res.end(); }
+    res.writeHead(200, hdrs);
     return fs.createReadStream(file).pipe(res);
   }
   send(res, 404, { error: 'nf' });
