@@ -407,7 +407,7 @@ $('pwBtn').onclick = async () => {
 
 /* ---------- line details: 3D seat view ---------- */
 Object.assign(I.ar, {
-  lvDetails:'تفاصيل الخط', lvSeats:'مقاعد العربية', lvRegList:'المسجلين في الخط',
+  lvDetails:'تفاصيل الخط', lvSeats:'مقاعد العربية', lvRegList:'المسجلين في الخط', lCar:'نوع العربية', lTrip:'الحالة', lTripNone:'—',
   lvStopW:'محطة', lvNoTime:'الميعاد مش مسجل', lvCapUnset:'السعة مش محددة',
   lvCapUnsetHint:'النسبة والزيادة مش بيتحسبوا لأن عدد كراسي العربية مش متسجل على الخط ده.',
   lvCapHint:'عدد كراسي العربية بيتسجل من الخانة اللي تحت.',
@@ -420,7 +420,7 @@ Object.assign(I.ar, {
   lvFirstSeats:'الرسم بيوضح أول {n} كرسي'
 });
 Object.assign(I.en, {
-  lvDetails:'Line details', lvSeats:'Bus seats', lvRegList:'Registered on the line',
+  lvDetails:'Line details', lvSeats:'Bus seats', lvRegList:'Registered on the line', lCar:'Vehicle type', lTrip:'Status', lTripNone:'—',
   lvStopW:'stops', lvNoTime:'No time set', lvCapUnset:'Capacity not set',
   lvCapUnsetHint:'This line has no seat count yet, so over-capacity cannot be worked out. Enter the seat count here and it is saved on the line; the seat view appears as soon as it is saved.',
   lvCapHint:'Enter the bus seat count to see the seats and any over-capacity.',
@@ -690,7 +690,9 @@ function renderLineView(){
   const stopsN = (l.officialStops && l.officialStops.length) ? l.officialStops.length : (l.stops || []).length;
   const time = lvHHMM(l.time);
   $('lvName').textContent = l.name;
-  $('lvSub').textContent = stopsN + ' ' + t('lvStopW') + ' · ' + (time ? t('time') + ' ' + time : t('lvNoTime'));
+  const _lv = lvLine(LV_ID) || {};
+  $('lvSub').textContent = stopsN + ' ' + t('lvStopW') + ' · ' + (time ? t('time') + ' ' + time : t('lvNoTime'))
+    + (_lv.carType ? ' · ' + _lv.carType : '') + (_lv.tripStatus ? ' · ' + _lv.tripStatus : '');
   const st = $('lvStatus');
   st.textContent = l.active ? t('active') : t('suspended');
   st.className = 'badge ' + (l.active ? 'on' : 'off');
@@ -990,6 +992,10 @@ function renderAdmin(){
     card.innerHTML = `<div class="line-head">
       <div><span class="nm">${esc(l.name)}</span> ${badge}${warn}
         <div class="mut">${l.stops.length} ${t('stop')}</div>
+        <div class="lm-chips">
+          <span class="lm-chip">${t('lCar')}: <b>${l.carType ? esc(l.carType) : t('lTripNone')}</b></span>
+          <span class="lm-chip${l.tripStatus === 'ورادى' ? ' lm-w' : (l.tripStatus === 'بقاء' ? ' lm-b' : '')}">${t('lTrip')}: <b>${l.tripStatus ? esc(l.tripStatus) : t('lTripNone')}</b></span>
+        </div>
       </div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <span class="count-pill">${pillTxt}</span>
@@ -1010,6 +1016,19 @@ function renderAdmin(){
         <input class="le-name" maxlength="120" value="${esc(l.name)}">
         <label style="font-weight:700">${t('cap')}</label>
         <input class="le-cap" inputmode="numeric" placeholder="${t('capPh')}" value="${cap || ''}">
+        <label style="font-weight:700">${t('lCar')}</label>
+        <select class="le-car">
+          <option value=""${l.carType ? '' : ' selected'}>${t('lTripNone')}</option>
+          <option value="ميكروباص"${l.carType === 'ميكروباص' ? ' selected' : ''}>ميكروباص</option>
+          <option value="ميني باص"${l.carType === 'ميني باص' ? ' selected' : ''}>ميني باص</option>
+          <option value="ملاكى"${l.carType === 'ملاكى' ? ' selected' : ''}>ملاكى</option>
+        </select>
+        <label style="font-weight:700">${t('lTrip')}</label>
+        <select class="le-trip">
+          <option value=""${l.tripStatus ? '' : ' selected'}>${t('lTripNone')}</option>
+          <option value="بقاء"${l.tripStatus === 'بقاء' ? ' selected' : ''}>بقاء</option>
+          <option value="ورادى"${l.tripStatus === 'ورادى' ? ' selected' : ''}>ورادى</option>
+        </select>
         <div class="mut" style="font-size:12px">${t('lineEditHint')}</div>
         <div class="le-err hidden" style="color:#e66;font-weight:700"></div>
         <div style="display:flex;gap:8px"><button class="btn small" data-lesave type="button">${t('lineEditSave')}</button><button class="btn small ghost" data-lecancel type="button">${t('lineEditCancel')}</button></div>
@@ -1039,7 +1058,7 @@ function renderAdmin(){
         const name = eb.querySelector('.le-name').value.trim();
         if (name.length < 2) return er(t('errLineName'));
         if (ADMIN_DATA.lines.some(x => x.id !== l.id && normQ(x.name) === normQ(name))) return er(t('errLineDup'));
-        const body = { id: l.id, name, capacity: eb.querySelector('.le-cap').value.trim() };
+        const body = { id: l.id, name, capacity: eb.querySelector('.le-cap').value.trim(), carType: eb.querySelector('.le-car').value, tripStatus: eb.querySelector('.le-trip').value };
         try { await api('/api/admin/line/update', body); await loadAdmin(); }
         catch (e) { er(t('pwErr')); }
       };

@@ -1610,3 +1610,15 @@ html[data-view="admin"] .count-pill{
   color:#e7eaf1!important;border-radius:10px!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.10)!important;
   font-family:'Noto Kufi Arabic',sans-serif!important;font-size:11px!important;font-weight:700!important}
+
+/* line meta chips: vehicle type + trip status */
+.lm-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.lm-chip{display:inline-flex;gap:4px;align-items:center;font-size:11.5px;padding:3px 9px;border-radius:9px;
+  background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);color:#b9c2d4}
+.lm-chip b{font-weight:700;color:#e8ecf5}
+.lm-chip.lm-b{background:rgba(46,160,90,.14);border-color:rgba(46,160,90,.35)}
+.lm-chip.lm-b b{color:#7ee2a8}
+.lm-chip.lm-w{background:rgba(224,162,82,.14);border-color:rgba(224,162,82,.35)}
+.lm-chip.lm-w b{color:#f0c07a}
+.le-car,.le-trip{width:100%;padding:9px 10px;border-radius:10px;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.1);color:#e8ecf5;font-family:'Noto Kufi Arabic',sans-serif;font-size:13px}

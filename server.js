@@ -572,6 +572,7 @@ async function handle(req, res) {
     if (!needAdmin()) return;
     const out = state.lines.slice().sort((a, b) => a.position - b.position).map(l => ({
       id: l.id, name: l.name, time: l.time, driver: l.driver, driverId: l.driverId, active: l.active, capacity: l.capacity || 0,
+      carType: l.carType || '', tripStatus: l.tripStatus || '',
       stops: l.stops.map(s => ({ id: s.id, name: s.name })), officialStops: officialStopsOf(l),
       riders: state.riders.filter(r => !r.deletedAt && r.lineId === l.id).map(r => {
         const st = l.stops.find(s => s.id === r.stopId);
@@ -729,7 +730,7 @@ async function handle(req, res) {
     if (state.lines.some(l => String(l.name).trim() === name)) return send(res, 409, { error: 'dup' });
     const stops = (Array.isArray(b.stops) ? b.stops : []).map(x => cleanName(x)).filter(x => x.length >= 2).slice(0, 60);
     const pos = state.lines.reduce((m, l) => Math.max(m, l.position || 0), -1) + 1;
-    const line = { id: uid('L'), name, time: '', price: '', driver: '', driverId: '', active: true, position: pos, capacity: 0, stops: stops.map((sn, j) => ({ id: uid('S'), name: sn, position: j })), officialStops: stops.slice() };
+    const line = { id: uid('L'), name, time: '', price: '', driver: '', driverId: '', carType: '', tripStatus: '', active: true, position: pos, capacity: 0, stops: stops.map((sn, j) => ({ id: uid('S'), name: sn, position: j })), officialStops: stops.slice() };
     state.lines.push(line); saveSoon();
     logAction('إضافة خط', { name: '', code: '', lineId: line.id }, stops.length + ' محطة');
     return send(res, 200, { ok: true, id: line.id });
@@ -766,6 +767,8 @@ async function handle(req, res) {
     if (b.price !== undefined) l.price = clean(b.price, 20);
     if (b.driver !== undefined) l.driver = clean(b.driver, 120);
     if (b.driverId !== undefined) l.driverId = clean(b.driverId, 40);
+    if (b.carType !== undefined) l.carType = clean(b.carType, 40);
+    if (b.tripStatus !== undefined) l.tripStatus = clean(b.tripStatus, 40);
     if (b.capacity !== undefined) { const c = parseInt(String(b.capacity).replace(/[^0-9]/g, ''), 10); l.capacity = (Number.isFinite(c) && c > 0 && c <= 500) ? c : 0; }
     saveSoon();
     return send(res, 200, { ok: true });
