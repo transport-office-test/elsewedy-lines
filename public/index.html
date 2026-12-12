@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="build" content="__BUILD__">
 <meta name="theme-color" content="#0A0C11">
 <link rel="manifest" href="/manifest.webmanifest?v=3">
 <link rel="icon" href="/icon.svg?v=3" type="image/svg+xml">
@@ -457,5 +458,46 @@
 
 
 
+
+<script>
+/* build freshness: a deploy must reach an already-open page by itself */
+(function(){
+  var m = document.querySelector('meta[name="build"]');
+  var B = m ? m.content : '';
+  if (!B || B.indexOf('__') === 0) return;
+  function busy(){
+    var a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value) return true;
+    if (document.querySelector('.modal-bg:not(.hidden), dialog[open], .rds:not(.hidden), .rdp:not(.hidden), #editView:not(.hidden)')) return true;
+    var r = document.getElementById('regView');
+    if (r && !r.classList.contains('hidden')) return true;
+    return false;
+  }
+  function bar(){
+    if (document.getElementById('updBar')) return;
+    var b = document.createElement('div');
+    b.id = 'updBar';
+    b.textContent = 'فيه نسخة جديدة — اضغط للتحديث';
+    b.onclick = function(){ location.reload(); };
+    b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:14px;z-index:99999;background:linear-gradient(180deg,#EF465A,#C8102E);color:#fff;font-family:"Noto Kufi Arabic",sans-serif;font-size:13px;font-weight:700;padding:11px 14px;border-radius:12px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.55);cursor:pointer';
+    document.body.appendChild(b);
+  }
+  var reloading = false;
+  function check(){
+    if (reloading || document.hidden) return;
+    fetch('/api/version', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){
+      if (!j || !j.build || j.build === B) return;
+      if (busy()) { bar(); return; }
+      reloading = true; location.reload();
+    }).catch(function(){});
+  }
+  window.addEventListener('pageshow', check);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) check(); });
+  setInterval(check, 600000);
+  setTimeout(check, 2500);
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); }).catch(function(){}); }
+  if (window.caches && caches.keys) { caches.keys().then(function(ks){ ks.forEach(function(k){ caches.delete(k); }); }).catch(function(){}); }
+})();
+</script>
 </body>
           </html>

@@ -10,6 +10,19 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
+/* ---- build id: changes whenever index.html or a shipped asset changes ---- */
+const PUBLIC_DIR = path.join(__dirname, 'public');
+function computeBuild(){
+  try {
+    const h = crypto.createHash('sha1');
+    ['index.html', 'assets/app.js', 'assets/app.css'].forEach(function(f){
+      try { h.update(fs.readFileSync(path.join(PUBLIC_DIR, f))); } catch (e) {}
+    });
+    return h.digest('hex').slice(0, 10);
+  } catch (e) { return 'dev'; }
+}
+const BUILD = computeBuild();
+
 const PORT = process.env.PORT || 8080;
 const DATA_FILE = path.join(__dirname, 'data.json');
 const SEED_FILE = path.join(__dirname, 'seed-lines.json');
@@ -1010,16 +1023,38 @@ async function handle(req, res) {
     }]));
   }
 
+  if (p === '/api/version') return send(res, 200, { build: BUILD });
+
   // static
   let fp = p === '/' ? '/index.html' : p;
-  const file = path.join(__dirname, 'public', path.normalize(fp).replace(/^(\.\.[/\\])+/, ''));
-  if (file.startsWith(path.join(__dirname, 'public')) && fs.existsSync(file) && fs.statSync(file).isFile()) {
+  const file = path.join(PUBLIC_DIR, path.normalize(fp).replace(/^(\.\.[/\\])+/, ''));
+  if (file.startsWith(PUBLIC_DIR) && fs.existsSync(file) && fs.statSync(file).isFile()) {
     const st = fs.statSync(file);
-    const etag = '"' + st.size.toString(16) + '-' + Math.floor(st.mtimeMs).toString(16) + '"';
+    const ext = path.extname(file);
+    const ct = MIME[ext] || 'application/octet-stream';
     const isAsset = fp.indexOf('/assets/') === 0;
+    // HTML and other entry documents: never stored, never 304 — a deploy always reaches the client.
+    const TEXTISH = ['.html', '.htm', '.js', '.json', '.webmanifest', '.txt', '.xml', '.svg', '.css'];
+    if (!isAsset) {
+      const noStore = {
+        'Content-Type': ct,
+        'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+        'Pragma': 'no-cache',
+        'Expires': '0'
+      };
+      if (TEXTISH.indexOf(ext) >= 0) {
+        let body = fs.readFileSync(file, 'utf8');
+        if (body.indexOf('__BUILD__') >= 0) body = body.split('__BUILD__').join(BUILD);
+        res.writeHead(200, noStore);
+        return res.end(body);
+      }
+      res.writeHead(200, noStore);
+      return fs.createReadStream(file).pipe(res);
+    }
+    const etag = '"' + st.size.toString(16) + '-' + Math.floor(st.mtimeMs).toString(16) + '"';
     const hdrs = {
-      'Content-Type': MIME[path.extname(file)] || 'application/octet-stream',
-      'Cache-Control': isAsset ? 'public, max-age=31536000, immutable' : 'no-cache',
+      'Content-Type': ct,
+      'Cache-Control': 'public, max-age=31536000, immutable',
       'ETag': etag
     };
     if (req.headers['if-none-match'] === etag) { res.writeHead(304, hdrs); return res.end(); }
