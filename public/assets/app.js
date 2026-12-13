@@ -966,10 +966,60 @@ function renderLineSearch(box, lines){
   if (lines.length === 1) showDetail(lines[0], false); else showList();
   box.appendChild(panel);
 }
+let CAT = null; /* null = home, or a category key */
+const CAT_ORDER = { 'بقاء': 0, 'ورادى': 1, '': 2 };
+function catOf(l){ if (l.shared) return 'shared'; return l.carType || 'none'; }
+function catCounts(){
+  const m = {};
+  ['ميكروباص','ميني باص','ملاكى','shared','none'].forEach(k => m[k] = {b:0,w:0,n:0});
+  ADMIN_DATA.lines.forEach(l => { const c = catOf(l); const e = m[c] || (m[c] = {b:0,w:0,n:0}); e.n++; if (l.tripStatus === 'بقاء') e.b++; else if (l.tripStatus === 'ورادى') e.w++; });
+  return m;
+}
+function renderCatHome(){
+  const home = $('catHome'); if (!home) return;
+  home.classList.remove('hidden');
+  const m = catCounts();
+  const ic = k => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + k + '</svg>';
+  const van = '<rect x="3" y="8" width="14" height="7" rx="1.6"/><path d="M17 10.5h3l2 3.2V15h-5z"/><circle cx="7" cy="16.6" r="1.7"/><circle cx="16" cy="16.6" r="1.7"/>';
+  const bus = '<rect x="4" y="5" width="16" height="11" rx="2.2"/><path d="M4 11.2h16"/><circle cx="8" cy="17.6" r="1.7"/><circle cx="16" cy="17.6" r="1.7"/>';
+  const car = '<path d="M3 15.2l1.7-4.4a2 2 0 0 1 1.9-1.3h10.8a2 2 0 0 1 1.9 1.3L21 15.2"/><path d="M3 15.2h18V18h-2.2"/><path d="M5.2 18H3v-2.8"/><circle cx="7.6" cy="18" r="1.6"/><circle cx="16.4" cy="18" r="1.6"/>';
+  const two = '<circle cx="9.2" cy="12" r="4.2"/><circle cx="14.8" cy="12" r="4.2"/>';
+  const row = (key, title, icon) => {
+    const e = m[key] || {b:0,w:0,n:0};
+    const sub = key === 'shared' ? 'النوع والحالة مش محددين' : (e.b + ' بقاء · ' + e.w + ' ورداى');
+    return '<button class="cat-row" type="button" data-cat="' + key + '">' +
+      '<span class="cat-ic">' + icon + '</span>' +
+      '<span class="cat-t"><b>' + title + '</b><small>' + sub + '</small></span>' +
+      '<span class="cat-n">' + e.n + ' خط</span><span class="cat-ch">&#8249;</span></button>';
+  };
+  home.innerHTML = '<div class="cat-title">أقسام الخطوط</div>' +
+    row('ميكروباص', 'ميكروباص', ic(van)) + row('ميني باص', 'ميني باص', ic(bus)) +
+    row('ملاكى', 'ملاكى', ic(car)) + row('shared', 'شركة مشتركة', ic(two)) +
+    ((m['none'] && m['none'].n) ? ('<button class="cat-row" type="button" data-cat="none"><span class="cat-ic">' + ic('<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.2v.2"/>') + '</span><span class="cat-t"><b>بدون تصنيف</b><small>من غير نوع عربية أو حالة</small></span><span class="cat-n">' + m['none'].n + ' خط</span><span class="cat-ch">&#8249;</span></button>') : '') +
+    '<button class="cat-all" type="button" data-cat="all">عرض كل الخطوط (' + ADMIN_DATA.lines.length + ')</button>';
+  home.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { CAT = b.dataset.cat; renderAdmin(); window.scrollTo(0, 0); });
+}
+function renderCatHead(){
+  const head = $('catHead'); if (!head) return;
+  const key = CAT;
+  if (!key || key === 'all') { head.classList.add('hidden'); return; }
+  const m = catCounts(); const e = m[key] || {b:0,w:0,n:0};
+  const title = key === 'shared' ? 'شركة مشتركة' : (key === 'none' ? 'بدون تصنيف' : key);
+  const stats = key === 'shared'
+    ? '<span class="cat-chip"><b>&mdash;</b><span>بقاء</span></span><span class="cat-chip"><b>&mdash;</b><span>ورادى</span></span>'
+    : '<span class="cat-chip"><b>' + e.b + '</b><span>بقاء</span></span><span class="cat-chip"><b>' + e.w + '</b><span>ورادى</span></span>';
+  head.classList.remove('hidden');
+  head.innerHTML = '<div class="cat-head-top"><button class="cat-back" type="button" id="catBack">&#8249; رجوع</button>' +
+    '<span class="cat-head-t">' + title + '</span></div>' +
+    '<div class="cat-chips"><span class="cat-chip hi"><b>' + e.n + '</b><span>خط</span></span>' + stats + '</div>';
+  const back = head.querySelector('#catBack');
+  if (back) back.onclick = () => { CAT = null; renderAdmin(); window.scrollTo(0, 0); };
+}
 function renderAdmin(){
   const q = ($('admSearch').value || '').trim();
   const nq = normQ(q);
-  const lines = ADMIN_DATA.lines.filter(l => !nq || normQ(l.name).includes(nq));
+  const catLines = ADMIN_DATA.lines.filter(l => !CAT || CAT === 'all' || catOf(l) === CAT);
+  const lines = catLines.filter(l => !nq || normQ(l.name).includes(nq));
   const counts = {};
   ADMIN_DATA.lines.forEach(l => l.riders.forEach(r => { if (r.code && r.company !== 'بروفيشنال') (counts[r.code] = counts[r.code] || []).push(r.name); }));
   $('dupWarn').innerHTML = Object.keys(counts).filter(c => counts[c].length > 1).map(c => `<div class="dup-warn">\u26a0 ${t('dupWarn')}: \u00ab${esc(c)}\u00bb ${counts[c].map(esc).join(', ')}</div>`).join('');
@@ -979,8 +1029,24 @@ function renderAdmin(){
   $('stToday').textContent = ADMIN_DATA.lines.reduce((n, l) => n + l.riders.filter(r => new Date(r.createdAt).toDateString() === today).length, 0);
   renderStats();
   const box = $('linesList'); box.innerHTML = '';
+  if (!nq && CAT === null) { ['companiesCard','addLineHead','statsHead','pwNew'].forEach(function(id){ const el = $(id); const card = el && el.closest('.card'); if (card) card.classList.remove('hidden'); });
+    var _tr = document.querySelector('.tools-row'), _tp = document.getElementById('toolPanel');
+    if (_tr) _tr.classList.remove('hidden'); if (_tp) _tp.classList.remove('hidden'); renderCatHome(); const h0 = $('catHead'); if (h0) h0.classList.add('hidden'); return; }
+  const homeEl = $('catHome'); if (homeEl) homeEl.classList.add('hidden');
+  if (!nq) renderCatHead();
   if (nq) { renderLineSearch(box, lines); return; }
+  ['companiesCard','addLineHead','statsHead','pwNew'].forEach(function(id){ const el = $(id); const card = el && el.closest('.card'); if (card) card.classList.toggle('hidden', !!CAT); });
+  var _tr = document.querySelector('.tools-row'), _tp = document.getElementById('toolPanel');
+  if (_tr) _tr.classList.toggle('hidden', !!CAT); if (_tp) _tp.classList.toggle('hidden', !!CAT);
+  if (CAT && CAT !== 'all') lines.sort((a,b) => (CAT_ORDER[a.tripStatus || ''] || 0) - (CAT_ORDER[b.tripStatus || ''] || 0) || String(a.name).localeCompare(String(b.name), 'ar'));
+  let curG = null;
   lines.forEach(l => {
+    if (CAT && CAT !== 'all') {
+      const gk = l.tripStatus === 'ورادى' ? 'ورادى' : (l.tripStatus === 'بقاء' ? 'بقاء' : 'بدون حالة');
+      if (gk !== curG) { curG = gk; const h = document.createElement('div'); h.className = 'cat-g';
+        const nn = lines.filter(x => (x.tripStatus === 'ورادى' ? 'ورادى' : (x.tripStatus === 'بقاء' ? 'بقاء' : 'بدون حالة')) === gk).length;
+        h.innerHTML = '<span>' + gk + '</span><b>' + nn + ' خط</b>'; box.appendChild(h); }
+    }
     const card = document.createElement('div'); card.className = 'card';
     const badge = l.active ? `<span class="badge on">${t('active')}</span>` : `<span class="badge off">${t('suspended')}</span>`;
     const cap = +l.capacity || 0;
