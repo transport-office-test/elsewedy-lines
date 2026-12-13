@@ -1627,3 +1627,43 @@ html[data-view="admin"] .count-pill{
 .lm-chip.lm-s b{color:#c9c0ff}
 .le-shared{width:100%;padding:9px 10px;border-radius:10px;background:rgba(255,255,255,.05);
   border:1px solid rgba(255,255,255,.1);color:#e8ecf5;font-family:'Noto Kufi Arabic',sans-serif;font-size:13px}
+
+/* ---- category screens (admin) ---- */
+.cat-title{font-family:'Noto Kufi Arabic',sans-serif;font-size:11.5px;font-weight:700;color:#9aa3b2;margin:4px 4px 9px}
+.cat-row{display:flex;align-items:center;gap:13px;width:100%;padding:15px 16px;margin-bottom:9px;
+  background:linear-gradient(168deg,#221f2a 0%,#17151e 46%,#0e0d14 100%);
+  border:1px solid rgba(255,255,255,.055);border-radius:18px;color:inherit;font-family:inherit;text-align:start;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.11),0 12px 30px rgba(0,0,0,.35);cursor:pointer}
+.cat-row:active{transform:scale(.995)}
+.cat-ic{width:46px;height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:#0d0b12;
+  color:#F0828F;display:grid;place-items:center;flex:none}
+.cat-t{flex:1;min-width:0}
+.cat-t b{display:block;font-family:'Noto Kufi Arabic',sans-serif;font-weight:700;font-size:15px;color:#fff;letter-spacing:-.01em}
+.cat-t small{display:block;font-size:10.5px;color:#9aa3b2;margin-top:4px}
+.cat-n{font-family:'Segoe UI',Tahoma,sans-serif;font-size:12.5px;font-weight:700;color:#e8ebf1;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:999px;padding:4px 11px;white-space:nowrap}
+.cat-ch{color:#4E5765;font-size:16px}
+.cat-all{display:block;width:100%;margin:2px 0 14px;padding:11px;border-radius:14px;cursor:pointer;
+  background:linear-gradient(180deg,#2a2533 0%,#191622 100%);border:1px solid rgba(255,255,255,.10);
+  color:#e6e9f0;font-family:'Noto Kufi Arabic',sans-serif;font-weight:700;font-size:12.5px}
+.cat-head-top{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
+.cat-back{width:auto;padding:8px 12px;border-radius:12px;cursor:pointer;border:1px solid rgba(255,255,255,.14);
+  background:linear-gradient(180deg,#2A3549 0%,#1A2231 52%,#0D131D 100%);color:#e6e9f0;
+  font-family:'Noto Kufi Arabic',sans-serif;font-weight:700;font-size:12px}
+.cat-head-t{font-family:'Noto Kufi Arabic',sans-serif;font-weight:700;font-size:17px;color:#fff;letter-spacing:-.01em}
+.cat-chips{display:flex;gap:8px;margin-bottom:12px}
+.cat-chip{flex:1;background:linear-gradient(168deg,#241f2b 0%,#16141d 60%,#0e0d14 100%);
+  border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:12px 8px;text-align:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}
+.cat-chip b{display:block;font-family:'Segoe UI',Tahoma,sans-serif;font-size:24px;font-weight:700;color:#fff;
+  text-shadow:0 0 24px rgba(226,33,58,.55);line-height:1}
+.cat-chip span{display:block;font-family:'Noto Kufi Arabic',sans-serif;font-size:10.5px;color:#9aa3b2;margin-top:5px}
+.cat-chip.hi b{color:#ffb3bc}
+.cat-g{display:flex;align-items:baseline;justify-content:space-between;margin:14px 4px 8px;
+  font-family:'Noto Kufi Arabic',sans-serif}
+.cat-g span{font-size:12.5px;font-weight:700;color:#F2F4F8}
+.cat-g b{font-size:10px;font-weight:600;color:#7C8798}
+.tools-row.hidden{display:none!important}
+#toolPanel.hidden{display:none!important}
+html[data-view="admin"] .tools-row.hidden{display:none!important}
+html[data-view="admin"] #toolPanel.hidden{display:none!important}
