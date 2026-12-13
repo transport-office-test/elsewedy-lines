@@ -969,6 +969,8 @@ function renderLineSearch(box, lines){
 let CAT = null; /* null = home, or a category key */
 const CAT_ORDER = { 'بقاء': 0, 'ورادى': 1, '': 2 };
 function catOf(l){ if (l.shared) return 'shared'; return l.carType || 'none'; }
+function isCarLine(l){ return catOf(l) === 'ملاكى'; }
+function busTotal(){ return ADMIN_DATA.lines.filter(l => !isCarLine(l)); }
 function catCounts(){
   const m = {};
   ['ميكروباص','ميني باص','ملاكى','shared','none'].forEach(k => m[k] = {b:0,w:0,n:0});
@@ -992,11 +994,16 @@ function renderCatHome(){
       '<span class="cat-t"><b>' + title + '</b><small>' + sub + '</small></span>' +
       '<span class="cat-n">' + e.n + ' خط</span><span class="cat-ch">&#8249;</span></button>';
   };
-  home.innerHTML = '<div class="cat-title">أقسام الخطوط</div>' +
+  const bt = busTotal();
+  home.innerHTML = '<div class="cat-tot">' +
+      '<div class="ct"><b>' + bt.length + '</b><span>إجمالي الخطوط</span></div>' +
+      '<button class="ct ct-car" type="button" data-cat="ملاكى"><b>' + ((m['ملاكى'] || { n: 0 }).n) + '</b><span>الملاكي</span><i class="ct-ch">&#8249;</i></button>' +
+    '</div>' +
+    '<div class="cat-title">أقسام الخطوط</div>' +
     row('ميكروباص', 'ميكروباص', ic(van)) + row('ميني باص', 'ميني باص', ic(bus)) +
-    row('ملاكى', 'ملاكى', ic(car)) + row('shared', 'شركة مشتركة', ic(two)) +
+    row('shared', 'شركة مشتركة', ic(two)) +
     ((m['none'] && m['none'].n) ? ('<button class="cat-row" type="button" data-cat="none"><span class="cat-ic">' + ic('<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.2v.2"/>') + '</span><span class="cat-t"><b>بدون تصنيف</b><small>من غير نوع عربية أو حالة</small></span><span class="cat-n">' + m['none'].n + ' خط</span><span class="cat-ch">&#8249;</span></button>') : '') +
-    '<button class="cat-all" type="button" data-cat="all">عرض كل الخطوط (' + ADMIN_DATA.lines.length + ')</button>';
+    '<button class="cat-all" type="button" data-cat="all">عرض كل الخطوط (' + bt.length + ')</button>';
   home.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { CAT = b.dataset.cat; renderAdmin(); window.scrollTo(0, 0); });
 }
 function renderCatHead(){
@@ -1004,7 +1011,7 @@ function renderCatHead(){
   const key = CAT;
   if (!key || key === 'all') { head.classList.add('hidden'); return; }
   const m = catCounts(); const e = m[key] || {b:0,w:0,n:0};
-  const title = key === 'shared' ? 'شركة مشتركة' : (key === 'none' ? 'بدون تصنيف' : key);
+  const title = key === 'shared' ? 'شركة مشتركة' : (key === 'none' ? 'بدون تصنيف' : (key === 'ملاكى' ? 'الملاكي' : key));
   const stats = key === 'shared'
     ? '<span class="cat-chip"><b>&mdash;</b><span>بقاء</span></span><span class="cat-chip"><b>&mdash;</b><span>ورادى</span></span>'
     : '<span class="cat-chip"><b>' + e.b + '</b><span>بقاء</span></span><span class="cat-chip"><b>' + e.w + '</b><span>ورادى</span></span>';
@@ -1018,13 +1025,13 @@ function renderCatHead(){
 function renderAdmin(){
   const q = ($('admSearch').value || '').trim();
   const nq = normQ(q);
-  const catLines = ADMIN_DATA.lines.filter(l => !CAT || CAT === 'all' || catOf(l) === CAT);
+  const catLines = ADMIN_DATA.lines.filter(l => CAT ? (CAT === 'all' ? !isCarLine(l) : catOf(l) === CAT) : true);
   const lines = catLines.filter(l => !nq || normQ(l.name).includes(nq));
   const counts = {};
   ADMIN_DATA.lines.forEach(l => l.riders.forEach(r => { if (r.code && r.company !== 'بروفيشنال') (counts[r.code] = counts[r.code] || []).push(r.name); }));
   $('dupWarn').innerHTML = Object.keys(counts).filter(c => counts[c].length > 1).map(c => `<div class="dup-warn">\u26a0 ${t('dupWarn')}: \u00ab${esc(c)}\u00bb ${counts[c].map(esc).join(', ')}</div>`).join('');
   const today = new Date().toDateString();
-  $('stLines').textContent = ADMIN_DATA.lines.filter(l => l.active).length;
+  $('stLines').textContent = busTotal().filter(l => l.active).length;
   $('stRiders').textContent = ADMIN_DATA.lines.reduce((n, l) => n + l.riders.length, 0);
   $('stToday').textContent = ADMIN_DATA.lines.reduce((n, l) => n + l.riders.filter(r => new Date(r.createdAt).toDateString() === today).length, 0);
   renderStats();
@@ -1235,10 +1242,11 @@ function renderStats(){
   let total = 0;
   ADMIN_DATA.lines.forEach(l => l.riders.forEach(r => { const c = r.company || '\u2014'; comp[c] = (comp[c] || 0) + 1; total++; }));
   $('statsTotal').textContent = `${total} ${t('riders')}`;
-  const activeLines = ADMIN_DATA.lines.filter(l => l.active).length;
+  const activeLines = busTotal().filter(l => l.active).length;
   const today = new Date().toDateString();
   const todayN = ADMIN_DATA.lines.reduce((n, l) => n + l.riders.filter(r => new Date(r.createdAt).toDateString() === today).length, 0);
-  const avg = ADMIN_DATA.lines.length ? Math.round(total / ADMIN_DATA.lines.length * 10) / 10 : 0;
+  const busN = busTotal().length;
+  const avg = busN ? Math.round(total / busN * 10) / 10 : 0;
   $('dbKpis').innerHTML = [[activeLines, t('sLines')], [total, t('sRiders')], [todayN, t('sToday')], [avg, t('stAvg')]]
     .map(x => `<div class="db-kpi"><div class="n">${x[0]}</div><div class="l">${x[1]}</div></div>`).join('');
   drawDonut(comp, total);
