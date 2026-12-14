@@ -1055,7 +1055,7 @@ function renderAdmin(){
         const nn = lines.filter(x => (x.tripStatus === 'ورادى' ? 'ورادى' : (x.tripStatus === 'بقاء' ? 'بقاء' : 'بدون حالة')) === gk).length;
         h.innerHTML = '<span>' + gk + '</span><b>' + nn + ' خط</b>'; box.appendChild(h); }
     }
-    const card = document.createElement('div'); card.className = 'card';
+    const card = document.createElement('div'); card.className = 'card lcard';
     const badge = l.active ? `<span class="badge on">${t('active')}</span>` : `<span class="badge off">${t('suspended')}</span>`;
     const cap = +l.capacity || 0;
     let warn = '', pillTxt = `${l.riders.length} ${t('riders')}`;
