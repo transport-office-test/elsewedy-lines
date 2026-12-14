@@ -236,9 +236,10 @@ function calc(data, mm){
     (l.riders||[]).forEach(function(x){
       if (x.createdAt && new Date(x.createdAt) >= midnight) newToday++;
     });
-    var list = (l.officialStops && l.officialStops.length) ? l.officialStops : (l.stops||[]).map(function(x){ return x.name; });
-    if (!list.length) noStops++;
-    list.forEach(function(n){ var k = String(n||'').trim(); if (k) stopsSet[k] = 1; });
+    var reg = (l.stops||[]).map(function(x){ return x.name; });
+    var off = l.officialStops || [];
+    if (!reg.length && !off.length) noStops++;
+    reg.concat(off).forEach(function(n){ var k = String(n||'').trim(); if (k) stopsSet[k] = 1; });
   });
   var carN = (byCat['ملاكي']||{n:0}).n;
   var top = lines.slice().sort(function(a,b){ return (b.riders||[]).length - (a.riders||[]).length; }).slice(0,6)
