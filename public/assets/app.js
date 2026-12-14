@@ -1046,7 +1046,8 @@ function renderAdmin(){
   var _tr = document.querySelector('.tools-row'), _tp = document.getElementById('toolPanel');
   if (_tr) _tr.classList.toggle('hidden', !!CAT); if (_tp) _tp.classList.toggle('hidden', !!CAT);
   if (CAT && CAT !== 'all') lines.sort((a,b) => (CAT_ORDER[a.tripStatus || ''] || 0) - (CAT_ORDER[b.tripStatus || ''] || 0) || String(a.name).localeCompare(String(b.name), 'ar'));
-  let curG = null;
+  let curG = null, _rk = 0;
+  window.LS_MAX = Math.max(1, lines.reduce((m,x)=>Math.max(m,x.riders.length),0));
   lines.forEach(l => {
     if (CAT && CAT !== 'all') {
       const gk = l.tripStatus === 'ورادى' ? 'ورادى' : (l.tripStatus === 'بقاء' ? 'بقاء' : 'بدون حالة');
@@ -1063,24 +1064,25 @@ function renderAdmin(){
       if (l.riders.length >= cap) warn = ` <span class="badge off">${t('capFull')}</span>`;
       else if (l.riders.length >= cap * 0.8) warn = ` <span class="badge warn">${t('capNear')}</span>`;
     }
-    card.innerHTML = `<div class="line-head">
-      <div><span class="nm">${esc(l.name)}</span> ${badge}${warn}
-        <div class="mut">${l.stops.length} ${t('stop')}</div>
-        <div class="lm-chips">${l.shared
-          ? `<span class="lm-chip lm-s">${t('lShared')}</span>`
-          : `<span class="lm-chip">${t('lCar')}: <b>${l.carType ? esc(l.carType) : t('lTripNone')}</b></span>
-             <span class="lm-chip${l.tripStatus === 'ورادى' ? ' lm-w' : (l.tripStatus === 'بقاء' ? ' lm-b' : '')}">${t('lTrip')}: <b>${l.tripStatus ? esc(l.tripStatus) : t('lTripNone')}</b></span>`}
-        </div>
-      </div>
-      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-        <span class="count-pill">${pillTxt}</span>
+    const _cols = Object.keys(l.riders.reduce(function(m,r){var c=r.company||'—';m[c]=(m[c]||0)+1;return m;},{})).length;
+    const _mix = (function(){var m={};l.riders.forEach(function(r){var c=r.company||'—';m[c]=(m[c]||0)+1;});return Object.keys(m).map(function(k){return [k,m[k]];}).sort(function(a,b){return b[1]-a[1];});})();
+    const _dots = _mix.slice(0,3).map(function(c){return '<i style="background:'+(LS_COL[c[0]]||'#8fa0b8')+'"></i>';}).join('') + (_mix.length>3?'<em dir="ltr">+'+(_mix.length-3)+'</em>':'');
+    const _w = Math.min(1, l.riders.length / (window.LS_MAX||1));
+    card.innerHTML = `<button class="lc-main" type="button" aria-label="${esc(l.name)}">
+        <span class="lc-top"><span class="lc-rk num">${(++_rk<10?'0':'')+_rk}</span><span class="lc-name">${esc(l.name)}</span>${badge}${warn}</span>
+        <span class="lc-mid"><span class="lc-stw"><b class="num">${l.stops.length}</b><span>${t('stop')}</span></span>${l.tripStatus?'<span class="lc-tag">'+esc(l.tripStatus)+'</span>':''}<span class="lc-dots">${_dots}</span></span>
+        <span class="lc-bot"><span class="lc-cnt num"><b>${l.riders.length}</b><span>${t('riders')}</span></span><span class="lc-bar"><i style="--w:${_w.toFixed(4)}"></i></span></span>
+        <span class="lc-chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span>
+      </button>
+      <div class="lc-foot"><button class="btn small ghost" data-tools type="button">أدوات الخط</button>${cap>0?'<span class="lc-cap-pill">'+pillTxt+'</span>':''}</div>
+      <div class="lc-tools hidden">
         <button class="btn small" data-editline type="button">${t('editLine')}</button>
         <button class="btn small ghost" data-cap type="button">${t('cap')}</button>
         <a class="btn small ghost" href="/api/admin/export.xlsx?line=${l.id}">${t('expOne')}</a>
         <a class="btn small ghost" href="/api/admin/line/sheet?id=${l.id}" target="_blank">${t('printSheet')}</a>
         <button class="btn small ghost" data-stops type="button">${t('lineStopsBtn')}</button>
         <button class="btn small ${l.active ? 'danger' : ''}" data-tg type="button">${l.active ? t('suspend') : t('activate')}</button>
-      </div></div>
+      </div>
       <div class="cap-box hidden" style="margin-top:10px;display:flex;gap:8px;align-items:center">
         <input class="cap-in" inputmode="numeric" placeholder="${t('capPh')}" style="flex:1" value="${cap || ''}">
         <button class="btn small" data-capsave type="button">${t('capSave')}</button>
@@ -1121,12 +1123,8 @@ function renderAdmin(){
       </div>
       <div class="riders-box hidden"></div>`;
     const ridersBox = card.querySelector('.riders-box');
-    card.querySelector('.line-head').addEventListener('click', e => {
-      if (e.target.closest('a,button')) return;
-      ridersBox.classList.toggle('hidden');
-      card.classList.toggle('is-open', !ridersBox.classList.contains('hidden'));
-      if (!ridersBox.dataset.done) { ridersBox.dataset.done = 1; renderRiders(ridersBox, l); }
-    });
+    card.querySelector('.lc-main').addEventListener('click', () => openLineSheet(l));
+    card.querySelector('[data-tools]').addEventListener('click', () => card.querySelector('.lc-tools').classList.toggle('hidden'));
     card.querySelector('[data-tg]').onclick = async () => { await api('/api/admin/line/toggle', { id: l.id }); await loadAdmin(); };
     (function(){
       const eb = card.querySelector('.line-edit');
@@ -1173,7 +1171,7 @@ function renderAdmin(){
     const det = document.createElement('button');
     det.type = 'button'; det.className = 'btn small ghost'; det.setAttribute('data-detail', ''); det.textContent = t('lvDetails');
     det.onclick = ev => { ev.stopPropagation(); openLine(l.id); };
-    (card.querySelector('.line-head') || card).appendChild(det);
+    (card.querySelector('.lc-foot') || card).appendChild(det);
     card.querySelector('[data-capsave]').onclick = async () => { await api('/api/admin/line/update', { id: l.id, capacity: card.querySelector('.cap-in').value.trim() }); await loadAdmin(); };
     card.querySelector('[data-delline]').onclick = async () => {
       if (!confirm(t('confirmDelLine'))) return;
@@ -2467,3 +2465,74 @@ $('dlPC').onclick = async () => {
     };
   };
 })();
+
+/* ---------- line cards: sheet (2026-12-14) ---------- */
+var LS_COL={'إيجيتك':'#4d7fd6','الألمونيوم':'#e0526b','بروفيشنال':'#E8A632','العربيه الكابلات':'#3f9c86',
+ 'الاسلاك':'#5f8ed0','المتحدة للصناعات':'#b07a3c','الهندسية':'#a273b5','بيدي وير':'#7fa3c0','العالمية':'#3f9fa8'};
+function lsHH(v){ var m=String(v==null?'':v).match(/^(\d{1,2}):(\d{2})/); return m?(('0'+m[1]).slice(-2)+':'+m[2]):''; }
+function lsBuild(){
+  if (document.getElementById('lsSheet')) return;
+  var d=document.createElement('div'); d.id='lsSheet';
+  d.innerHTML='<div class="ls-scrim" data-ls-close></div>'+
+    '<div class="ls-panel" role="dialog" aria-modal="true">'+
+      '<div class="ls-hd">'+
+        '<button class="ls-back" type="button" data-ls-close aria-label="رجوع"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>'+
+        '<div class="ls-t"><h2 id="lsName"></h2><div class="ls-meta" id="lsMeta"></div></div>'+
+        '<span class="ls-adm">الإدارة</span>'+
+      '</div>'+
+      '<div class="ls-body" id="lsBody"></div>'+
+    '</div>';
+  document.body.appendChild(d);
+  d.addEventListener('click',function(e){ if(e.target.closest('[data-ls-close]')) lsClose(); });
+}
+function lsDetailHTML(l){
+  var rs=l.riders||[], g={}, order=[];
+  rs.forEach(function(r){ var s=r.stop||'بدون محطة'; if(!g[s]){g[s]=[];order.push(s);} g[s].push(r); });
+  var cm={}; rs.forEach(function(r){var c=r.company||'—'; cm[c]=(cm[c]||0)+1;});
+  var cs=Object.keys(cm).map(function(k){return [k,cm[k]];}).sort(function(a,b){return b[1]-a[1];});
+  var h='<div class="ls-stats">'+
+    '<div><b class="num">'+rs.length+'</b><span>مسجل</span></div>'+
+    '<div><b class="num">'+l.stops.length+'</b><span>محطة على الخط</span></div>'+
+    '<div><b class="num">'+order.length+'</b><span>محطة فيها مسجلين</span></div>'+
+    '<div><b class="num">'+(lsHH(l.time)||'—')+'</b><span>ميعاد الخط</span></div>'+
+    '</div>';
+  if(cs.length) h+='<div class="ls-comps">'+cs.map(function(c){
+    return '<div><i style="background:'+(LS_COL[c[0]]||'#8fa0b8')+'"></i>'+esc(c[0])+'<b class="num">'+c[1]+'</b></div>';}).join('')+'</div>';
+  h+='<div class="ls-pl"><div class="ls-plh"><span>المسجلين على الخط</span><b class="num">'+rs.length+'</b></div>';
+  if(!rs.length) h+='<div class="ls-empty">'+t('noRiders')+'</div>';
+  var j=0;
+  order.forEach(function(s){
+    h+='<div class="ls-grp"><span>'+esc(s)+'</span><b class="num">'+g[s].length+'</b></div>';
+    h+=g[s].map(function(r){
+      var times=[r.time,r.time2,r.time3].map(lsHH).filter(Boolean), uniq=[];
+      times.forEach(function(x){ if(uniq.indexOf(x)<0) uniq.push(x); });
+      var sub=[r.department||'', r.kind==='flex'?t('kFlex'):t('kFixed')].filter(Boolean).join(' · ');
+      return '<div class="ls-per" style="--j:'+(j>18?18:j++)+'">'+
+        '<span class="ls-code num">'+(r.code?esc(r.code):'—')+'</span>'+
+        '<span class="ls-pn">'+esc(r.name)+'</span>'+
+        '<span class="ls-pc"><i style="background:'+(LS_COL[r.company]||'#8fa0b8')+'"></i>'+esc(r.company||'—')+'</span>'+
+        '<span class="ls-ps">'+esc(sub)+'</span>'+
+        '<span class="ls-tm num">'+(uniq.length?uniq.join(' · '):'—')+'</span>'+
+        '</div>';
+    }).join('');
+  });
+  h+='</div>';
+  h+='<div class="ls-foot"><button class="btn small" type="button" id="lsFull">الجدول الكامل والتعديل</button></div>';
+  return h;
+}
+function openLineSheet(l){
+  lsBuild();
+  var sh=document.getElementById('lsSheet');
+  document.getElementById('lsName').textContent=l.name;
+  document.getElementById('lsMeta').textContent=[l.stops.length+' محطة', l.time?('ميعاد '+lsHH(l.time)):'', l.carType||'', l.tripStatus||''].filter(Boolean).join(' · ');
+  document.getElementById('lsBody').innerHTML=lsDetailHTML(l);
+  sh.classList.add('on'); document.body.style.overflow='hidden';
+  document.getElementById('lsBody').scrollTop=0;
+  var b=document.getElementById('lsFull');
+  if(b) b.onclick=function(){ var id=l.id; lsClose(); openLine(id); };
+}
+function lsClose(){
+  var sh=document.getElementById('lsSheet'); if(!sh) return;
+  sh.classList.remove('on'); document.body.style.overflow='';
+}
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') lsClose(); });
