@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080a10">
+<title>غرفة التحكم — خطوط السير</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#05080f;color:#fff;font-family:'Noto Kufi Arabic','Segoe UI',Tahoma,sans-serif;
+  direction:rtl;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+body:before{content:'';position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(900px 520px at 82% -6%,rgba(48,92,190,.42),transparent 68%),
+             radial-gradient(700px 520px at 6% 104%,rgba(226,33,58,.26),transparent 70%);}
+.num{font-family:'Segoe UI',Tahoma,sans-serif;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.wrap{position:relative;max-width:420px;margin:0 auto;padding:0 15px 26px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:13px 15px 9px;position:relative}
+.logo{font-family:'Segoe UI',Tahoma,sans-serif;font-weight:700;font-size:11.5px;letter-spacing:.18em}
+.swoosh{height:3px;width:66px;border-radius:0 0 40px 40px;background:#ed1c24;margin-top:4px}
+.live{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:700;color:#ffb3bc;
+  border:1px solid rgba(226,33,58,.38);background:rgba(226,33,58,.12);border-radius:999px;padding:5px 10px}
+.dot{width:6px;height:6px;border-radius:50%;background:#ff2d4b;box-shadow:0 0 0 0 rgba(255,45,75,.7);
+  animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,45,75,.6)}70%{box-shadow:0 0 0 9px rgba(255,45,75,0)}100%{box-shadow:0 0 0 0 rgba(255,45,75,0)}}
+h1{font-size:23px;font-weight:700;letter-spacing:-.02em;margin:2px 0 0}
+.sub{font-size:11px;color:#8b97ad;margin-top:6px;line-height:1.7}
+.panel{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+  border:1px solid rgba(255,255,255,.09);border-radius:20px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 24px 40px -28px rgba(0,0,0,.9);overflow:hidden}
+.hero{margin-top:14px;padding:0 0 6px}
+.hero .cap{position:absolute;top:14px;right:16px;font-size:10px;color:#8b97ad;letter-spacing:.04em}
+.hero .big{position:absolute;top:34px;right:16px}
+.hero .big b{display:block;font-size:34px;line-height:1;color:#fff;text-shadow:0 0 26px rgba(255,45,75,.55)}
+.hero .big span{display:block;font-size:10px;color:#ffb3bc;margin-top:7px;font-weight:700}
+.hchips{position:absolute;bottom:14px;right:16px;display:flex;gap:7px}
+.hchips span{font-size:9.5px;color:#c3ccdb;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);
+  border-radius:999px;padding:5px 10px}
+.hchips b{color:#fff;font-size:11px}
+.bus{animation:bob 3.4s ease-in-out infinite;transform-origin:50% 70%}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.kpi{padding:12px 6px;text-align:center}
+.kpi b{display:block;font-size:19px;color:#fff;line-height:1}
+.kpi span{display:block;font-size:8.5px;color:#8b97ad;margin-top:6px;font-weight:700}
+.kpi.hi{border-color:rgba(226,33,58,.36)}
+.kpi.hi b{color:#ffb3bc}
+.sect{margin-top:16px;padding:15px 15px 17px}
+.sh{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.sh i{width:3px;height:14px;border-radius:2px;background:#e0243f;box-shadow:0 0 12px rgba(226,33,58,.9)}
+.sh b{font-size:12px;font-weight:700}
+.sh span{margin-inline-start:auto;font-size:9.5px;color:#7f8a9e}
+.barrow{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+.bl{width:74px;font-size:10.5px;color:#c3ccdb;flex:none}
+.btrack{flex:1;height:9px;border-radius:6px;background:rgba(255,255,255,.055);overflow:hidden;display:flex}
+.btrack i{display:block;height:100%;flex:none;transform-origin:right;animation:grow 1.1s cubic-bezier(.2,.8,.2,1) both}
+.btrack i:last-child{border-radius:6px 0 0 6px}
+.btrack i.am{background:linear-gradient(90deg,#E8A632,#c98a1f)}
+.blegend{display:flex;gap:14px;margin-top:4px;font-size:9.5px;color:#7f8a9e}
+.blegend span{display:flex;align-items:center;gap:5px}
+.blegend i{width:8px;height:8px;border-radius:2px;background:#e0243f;display:block}
+.blegend i.am{background:#E8A632}
+.hstats{display:none}
+.wgrid{display:block}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.bn{width:26px;text-align:left;font-size:12px;color:#fff;flex:none}
+.donutwrap{display:flex;align-items:center;gap:16px}
+.legend{flex:1}
+.lg{display:flex;align-items:center;gap:8px;margin-bottom:9px;font-size:10.5px;color:#c3ccdb}
+.lg i{width:9px;height:9px;border-radius:3px;flex:none}
+.lg b{margin-inline-start:auto;color:#fff;font-size:11.5px}
+.dn{font-family:'Segoe UI',Tahoma,sans-serif;font-weight:700;font-size:20px;fill:#fff}
+.dl{font-family:'Noto Kufi Arabic',sans-serif;font-size:9px;fill:#7f8a9e}
+.vchart{display:flex;align-items:flex-end;gap:8px;height:150px}
+.vbar{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%}
+.vbar b{font-size:10px;color:#fff}
+.vcol{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.vcol i{display:block;width:100%;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#ff5a72,#a5112a);
+  box-shadow:0 0 18px -6px rgba(255,45,75,.9);animation:grow2 1.2s cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom}
+@keyframes grow2{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.vlbl{font-size:8px;color:#7f8a9e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48px}
+.wrow{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid rgba(255,255,255,.07)}
+.wrow:first-of-type{border-top:0}
+.wic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:none;
+  background:rgba(226,33,58,.14);border:1px solid rgba(226,33,58,.32);color:#ffb3bc}
+.wrow b{font-size:11.5px;font-weight:700;display:block}
+.wrow small{font-size:9.5px;color:#7f8a9e;display:block;margin-top:3px}
+.wrow .num{margin-inline-start:auto;font-size:13px;color:#fff}
+.ticker{margin-top:14px;display:flex;align-items:center;gap:8px;font-size:9.5px;color:#7f8a9e;
+  border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:9px 12px;background:rgba(255,255,255,.025)}
+.ticker b{color:#ffb3bc;font-weight:700}
+.noanim *{animation:none!important;transition:none!important}
+@media(min-width:900px){
+  .top{max-width:1240px;margin:0 auto;padding:18px 26px 10px}
+  .wrap{max-width:1240px;padding:0 26px 34px}
+  h1{font-size:33px}
+  .sub{font-size:13px;margin-top:8px}
+  .panel{border-radius:22px}
+  .hero{height:430px}
+  .hero .cap{top:28px;right:32px;font-size:13px}
+  .hero .big{top:58px;right:32px}
+  .hero .big b{font-size:72px}
+  .hero .big span{font-size:14px;margin-top:10px}
+  .hchips{bottom:34px;right:32px;gap:9px}
+  .hchips span{font-size:11.5px;padding:7px 14px}
+  .hchips b{font-size:13px}
+  .hero .bus{position:absolute;left:26px;bottom:6px}
+  .hero .bus svg{width:640px;height:auto}
+  .kpis{grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+  .kpi{padding:18px 10px}
+  .kpi b{font-size:30px}
+  .kpi span{font-size:11px;margin-top:8px}
+  .grid{display:grid;grid-template-columns:1.15fr .85fr 1.2fr;gap:14px;margin-top:16px;align-items:stretch}
+  .hstats{display:block;position:absolute;left:660px;top:104px;width:320px}
+  .hs{display:flex;align-items:center;gap:10px;padding:13px 0;border-top:1px solid rgba(255,255,255,.07)}
+  .hs:first-child{border-top:0}
+  .hs i{width:9px;height:9px;border-radius:3px;flex:none}
+  .hs span{font-size:13px;color:#c3ccdb}
+  .hs b{margin-inline-start:auto;font-size:22px;color:#fff}
+  .wgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .wgrid .wrow{border-top:0;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);
+    border-radius:14px;padding:16px;flex-wrap:wrap;gap:10px}
+  .wgrid .wrow .wic{order:1}
+  .wgrid .wrow .num{order:2;margin-inline-start:auto;font-size:24px}
+  .wgrid .wrow>span:nth-child(2){order:3;flex:0 0 100%}
+  .wgrid .wrow b{font-size:13.5px}
+  .grid .sect{margin-top:0}
+  .sect{padding:18px 18px 20px}
+  .sh b{font-size:14px}
+  .bl{width:92px;font-size:12.5px}
+  .bn{font-size:14px;width:32px}
+  .btrack{height:11px}
+  .vchart{height:196px}
+  .vbar b{font-size:12px}
+  .vlbl{font-size:9.5px;max-width:62px}
+  .lg{font-size:12.5px}
+  .lg b{font-size:14px}
+  .donutwrap{gap:22px}
+  .wrow{padding:15px 0}
+  .wrow b{font-size:13.5px}
+  .wrow small{font-size:11px}
+  .wrow .num{font-size:17px}
+  .wic{width:36px;height:36px}
+  .ticker{font-size:11.5px;padding:11px 15px}
+}
+
+.top .back{font-size:10.5px;color:#9aa3b2;text-decoration:none;border:1px solid rgba(255,255,255,.10);
+  border-radius:999px;padding:5px 11px;margin-inline-end:8px;white-space:nowrap}
+.top .back:hover{color:#fff;border-color:rgba(255,255,255,.24)}
+.top .row{display:flex;align-items:center;gap:8px}
+.login{max-width:360px;margin:60px auto;padding:22px 18px}
+.login h2{font-size:16px;font-weight:700;margin-bottom:6px}
+.login p{font-size:11px;color:#8b97ad;line-height:1.8;margin-bottom:14px}
+.login input{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);
+  border-radius:12px;padding:11px 12px;color:#fff;font:inherit;font-size:13px;margin-bottom:10px}
+.login button{width:100%;background:linear-gradient(180deg,#e0243f,#a5112a);border:0;border-radius:12px;
+  padding:12px;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.login .err{color:#ffb3bc;font-size:11px;min-height:16px;margin-bottom:6px}
+.hidden{display:none!important}
+.errbox{margin-top:40px;text-align:center;font-size:12px;color:#8b97ad}
+.errbox button{margin-top:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);
+  color:#fff;border-radius:10px;padding:9px 16px;font:inherit;cursor:pointer}
+</style></head><body>
+<div class="top">
+  <div class="brand"><div class="logo">ELSEWEDY ELECTRIC</div><div class="swoosh"></div></div>
+  <div class="row"><a class="back" href="/">رجوع للإدارة</a>
+    <div class="live"><span class="dot"></span><span>مباشر</span><span class="num" id="clock">--:--</span></div></div>
+</div>
+<div class="wrap">
+  <h1>غرفة التحكم</h1>
+  <div class="sub">أسطول نقل الموظفين — كل الأرقام بتتحدّث لحظة بلحظة</div>
+  <div id="login" class="panel login hidden">
+    <h2>دخول الإدارة</h2>
+    <p>الصفحة دي للأدمن بس. سجّل بنفس بيانات دخولك على الموقع.</p>
+    <div class="err" id="lErr"></div>
+    <form id="lForm">
+      <input id="lUser" placeholder="اسم المستخدم" autocomplete="username">
+      <input id="lPass" type="password" placeholder="كلمة المرور" autocomplete="current-password">
+      <button type="submit">دخول</button>
+    </form>
+  </div>
+  <div id="app"></div>
+</div>
+<template id="busTpl"><svg viewBox="0 0 390 300" width="390" height="300" xmlns="http://www.w3.org/2000/svg"><defs>
+<linearGradient id="side" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#ff4d63"/><stop offset="0.45" stop-color="#e0243f"/><stop offset="1" stop-color="#8d0f21"/>
+</linearGradient>
+<linearGradient id="front" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#ff6b7d"/><stop offset="0.6" stop-color="#c2182f"/><stop offset="1" stop-color="#6f0a19"/>
+</linearGradient>
+<linearGradient id="roof" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#ff8794"/><stop offset="1" stop-color="#b8162c"/>
+</linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#2b4a6e"/><stop offset="0.5" stop-color="#0d1b2e"/><stop offset="1" stop-color="#050b15"/>
+</linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+  <stop offset="0" stop-color="#ff2d4b" stop-opacity="0.55"/><stop offset="1" stop-color="#ff2d4b" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="head" cx="0.5" cy="0.5" r="0.5">
+  <stop offset="0" stop-color="#ffd479" stop-opacity="0.95"/><stop offset="1" stop-color="#ffd479" stop-opacity="0"/>
+</radialGradient>
+<filter id="blur"><feGaussianBlur stdDeviation="7"/></filter>
+</defs><g><line x1="172.5" y1="97.0" x2="33.9" y2="177.0" stroke="rgba(120,160,255,.10)" stroke-width="1"/><line x1="191.5" y1="108.0" x2="53.0" y2="188.0" stroke="rgba(120,160,255,.10)" stroke-width="1"/><line x1="210.6" y1="119.0" x2="72.0" y2="199.0" stroke="rgba(120,160,255,.10)" stroke-width="1"/><line x1="229.6" y1="130.0" x2="91.1" y2="210.0" stroke="rgba(120,160,255,.10)" stroke-width="1"/><line x1="248.7" y1="141.0" x2="110.1" y2="221.0" stroke="rgba(120,160,255,.10)" stroke-width="1"/><line x1="267.7" y1="152.0" x2="129.2" y2="232.0" stroke="rgba(120,160,255,.10)" stroke-width="1"/><line x1="286.8" y1="163.0" x2="148.2" y2="243.0" stroke="rgba(120,160,255,.10)" stroke-width="1"/><line x1="305.8" y1="174.0" x2="167.3" y2="254.0" stroke="rgba(120,160,255,.10)" stroke-width="1"/><line x1="324.9" y1="185.0" x2="186.3" y2="265.0" stroke="rgba(120,160,255,.10)" stroke-width="1"/><line x1="344.0" y1="196.0" x2="205.4" y2="276.0" stroke="rgba(120,160,255,.10)" stroke-width="1"/><line x1="363.0" y1="207.0" x2="224.4" y2="287.0" stroke="rgba(120,160,255,.10)" stroke-width="1"/><line x1="382.1" y1="218.0" x2="243.5" y2="298.0" stroke="rgba(120,160,255,.10)" stroke-width="1"/><line x1="198.5" y1="108.0" x2="389.0" y2="218.0" stroke="rgba(120,160,255,.10)" stroke-width="1"/><line x1="179.4" y1="119.0" x2="369.9" y2="229.0" stroke="rgba(120,160,255,.10)" stroke-width="1"/><line x1="160.4" y1="130.0" x2="350.9" y2="240.0" stroke="rgba(120,160,255,.10)" stroke-width="1"/><line x1="141.3" y1="141.0" x2="331.8" y2="251.0" stroke="rgba(120,160,255,.10)" stroke-width="1"/><line x1="122.3" y1="152.0" x2="312.8" y2="262.0" stroke="rgba(120,160,255,.10)" stroke-width="1"/><line x1="103.2" y1="163.0" x2="293.7" y2="273.0" stroke="rgba(120,160,255,.10)" stroke-width="1"/><line x1="84.2" y1="174.0" x2="274.7" y2="284.0" stroke="rgba(120,160,255,.10)" stroke-width="1"/><line x1="65.1" y1="185.0" x2="255.6" y2="295.0" stroke="rgba(120,160,255,.10)" stroke-width="1"/><line x1="46.0" y1="196.0" x2="236.6" y2="306.0" stroke="rgba(120,160,255,.10)" stroke-width="1"/></g><ellipse cx="231" cy="199" rx="150" ry="46" fill="url(#glow)"/><ellipse cx="231" cy="197" rx="96" ry="20" fill="#000" opacity="0.55" filter="url(#blur)"/><polygon points="156.90,172.00 267.74,236.00 267.74,182.00 156.90,118.00" fill="url(#side)" /><polygon points="195.00,96.00 305.85,160.00 267.74,182.00 156.90,118.00" fill="url(#roof)" /><polygon points="305.85,214.00 267.74,236.00 267.74,182.00 305.85,160.00" fill="url(#front)" /><polygon points="165.21,151.20 180.80,160.20 180.80,142.20 165.21,133.20" fill="url(#glass)" stroke="rgba(255,255,255,.10)" stroke-width="0.7" /><polygon points="165.90,137.80 179.76,145.80 179.76,142.40 165.90,134.40" fill="rgba(150,210,255,.16)" /><polygon points="185.13,162.70 200.72,171.70 200.72,153.70 185.13,144.70" fill="url(#glass)" stroke="rgba(255,255,255,.10)" stroke-width="0.7" /><polygon points="185.82,149.30 199.68,157.30 199.68,153.90 185.82,145.90" fill="rgba(150,210,255,.16)" /><polygon points="205.05,174.20 220.63,183.20 220.63,165.20 205.05,156.20" fill="url(#glass)" stroke="rgba(255,255,255,.10)" stroke-width="0.7" /><polygon points="205.74,160.80 219.59,168.80 219.59,165.40 205.74,157.40" fill="rgba(150,210,255,.16)" /><polygon points="224.96,185.70 240.55,194.70 240.55,176.70 224.96,167.70" fill="url(#glass)" stroke="rgba(255,255,255,.10)" stroke-width="0.7" /><polygon points="225.66,172.30 239.51,180.30 239.51,176.90 225.66,168.90" fill="rgba(150,210,255,.16)" /><polygon points="244.88,197.20 260.47,206.20 260.47,188.20 244.88,179.20" fill="url(#glass)" stroke="rgba(255,255,255,.10)" stroke-width="0.7" /><polygon points="245.57,183.80 259.43,191.80 259.43,188.40 245.57,180.40" fill="rgba(150,210,255,.16)" /><polygon points="302.73,190.20 271.55,208.20 271.55,190.20 302.73,172.20" fill="url(#glass)" stroke="rgba(255,255,255,.10)" stroke-width="0.7" /><polygon points="156.38,155.30 267.22,219.30 267.22,215.30 156.38,151.30" fill="rgba(10,10,14,.55)" /><ellipse cx="177.7" cy="179.0" rx="11" ry="12" fill="#0a0d13" stroke="rgba(255,255,255,.10)"/><ellipse cx="177.7" cy="179.0" rx="4.6" ry="5.2" fill="#2a3140"/><ellipse cx="243.5" cy="217.0" rx="11" ry="12" fill="#0a0d13" stroke="rgba(255,255,255,.10)"/><ellipse cx="243.5" cy="217.0" rx="4.6" ry="5.2" fill="#2a3140"/><ellipse cx="276.4" cy="220.0" rx="16" ry="10" fill="url(#head)"/><ellipse cx="276.4" cy="220.0" rx="4" ry="3" fill="#ffe6a8"/></svg></template>
+<script>
+'use strict';
+var AR = function(n){ return Number(n||0).toLocaleString('ar-EG'); };
+var firstPaint = true, timer = null;
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+var CANON = { 'ملاكى':'ملاكي', 'ملاكي':'ملاكي', 'ميكروباص':'ميكروباص', 'ميني باص':'ميني باص' };
+function catOf(l){ if (l.shared) return 'shared'; var t = CANON[l.carType] || l.carType || ''; return t || 'none'; }
+function statOf(l){ return l.tripStatus === 'بقاء' ? 'بقاء' : (l.tripStatus === 'ورادى' ? 'وردى' : 'none'); }
+
+var CATS = [
+  { k:'ميكروباص', label:'ميكروباص', col:'#ff2d4b' },
+  { k:'ميني باص', label:'ميني باص', col:'#ff7d8e' },
+  { k:'ملاكي', label:'ملاكي', col:'#6f8cff' },
+  { k:'shared', label:'شركة مشتركة', col:'#4fd3a0' },
+  { k:'none', label:'بدون تصنيف', col:'#7f8a9e' }
+];
+
+function calc(data, mm){
+  var lines = (data && data.lines) || [];
+  var byCat = {}, byStat = { 'بقاء':0, 'وردى':0, 'none':0 };
+  var rid = 0, stopsSet = {}, noStops = 0, newToday = 0;
+  var midnight = new Date(); midnight.setHours(0,0,0,0);
+  lines.forEach(function(l){
+    var c = catOf(l), s = statOf(l);
+    byCat[c] = byCat[c] || { n:0, b:0, w:0, riders:0 };
+    byCat[c].n++;
+    if (s === 'بقاء') byCat[c].b++;
+    if (s === 'وردى') byCat[c].w++;
+    byStat[s] = (byStat[s]||0) + 1;
+    var r = (l.riders || []).length;
+    byCat[c].riders += r; rid += r;
+    (l.riders||[]).forEach(function(x){
+      if (x.createdAt && new Date(x.createdAt) >= midnight) newToday++;
+    });
+    var list = (l.officialStops && l.officialStops.length) ? l.officialStops : (l.stops||[]).map(function(x){ return x.name; });
+    if (!list.length) noStops++;
+    list.forEach(function(n){ var k = String(n||'').trim(); if (k) stopsSet[k] = 1; });
+  });
+  var carN = (byCat['ملاكي']||{n:0}).n;
+  var top = lines.slice().sort(function(a,b){ return (b.riders||[]).length - (a.riders||[]).length; }).slice(0,6)
+    .map(function(l){ return { n:l.name, r:(l.riders||[]).length }; });
+  return {
+    total: lines.length,
+    bus: lines.length - carN,
+    car: carN,
+    riders: rid,
+    stops: Object.keys(stopsSet).length,
+    noStops: noStops,
+    mismatch: (mm && typeof mm.count === 'number') ? mm.count : 0,
+    newToday: newToday,
+    byCat: byCat,
+    byStat: byStat,
+    top: top
+  };
+}
+
+function bars(m){
+  var mx = 1;
+  CATS.forEach(function(c){ mx = Math.max(mx, (m.byCat[c.k]||{n:0}).n); });
+  return CATS.map(function(c){
+    var e = m.byCat[c.k] || { n:0, b:0, w:0 };
+    var pct = e.n / mx * 100, seg;
+    if (!e.n) { seg = ''; }
+    else if (c.k === 'shared' || c.k === 'none') {
+      seg = '<i style="width:' + pct.toFixed(1) + '%;background:' + c.col + '"></i>';
+    } else {
+      var bp = e.b / e.n * 100;
+      seg = '<i style="width:' + (pct*bp/100).toFixed(1) + '%;background:linear-gradient(90deg,' + c.col + ',' + c.col + ')"></i>' +
+            '<i class="am" style="width:' + (pct*(100-bp)/100).toFixed(1) + '%"></i>';
+    }
+    return '<div class="barrow"><span class="bl">' + esc(c.label) + '</span>' +
+      '<span class="btrack">' + seg + '</span>' +
+      '<span class="bn num" data-c="' + e.n + '">' + AR(e.n) + '</span></div>';
+  }).join('') +
+  '<div class="blegend"><span><i></i>بقاء</span><span><i class="am"></i>ورداى</span></div>';
+}
+
+function donut(m){
+  var segs = [['بقاء', m.byStat['بقاء']||0, '#e0243f'], ['وردى', m.byStat['وردى']||0, '#E8A632'], ['بدون حالة', m.byStat['none']||0, '#3b4658']];
+  var total = segs.reduce(function(a,s){ return a + s[1]; }, 0) || 1;
+  var r = 42, sw = 13, circ = 2*Math.PI*r, off = 0, rings = '';
+  segs.forEach(function(s){
+    var dash = s[1]/total*circ;
+    rings += '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + s[2] + '" stroke-width="' + sw + '" ' +
+      'stroke-dasharray="' + dash.toFixed(2) + ' ' + (circ-dash).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" ' +
+      'transform="rotate(-90 60 60)"/>';
+    off += dash;
+  });
+  var legend = segs.map(function(s){
+    return '<div class="lg"><i style="background:' + s[2] + '"></i><span>' + s[0] + '</span>' +
+      '<b class="num" data-c="' + s[1] + '">' + AR(s[1]) + '</b></div>';
+  }).join('');
+  return '<div class="donutwrap"><svg viewBox="0 0 120 120" width="118" height="118">' + rings +
+    '<text x="60" y="56" text-anchor="middle" class="dn num" data-c="' + total + '">' + AR(total) + '</text>' +
+    '<text x="60" y="72" text-anchor="middle" class="dl">خط</text></svg>' +
+    '<div class="legend">' + legend + '</div></div>';
+}
+
+function topChart(m){
+  var mx = 1;
+  m.top.forEach(function(t){ mx = Math.max(mx, t.r); });
+  return '<div class="vchart">' + m.top.map(function(t){
+    var h = t.r / mx * 100;
+    return '<div class="vbar"><b class="num" data-c="' + t.r + '">' + AR(t.r) + '</b>' +
+      '<span class="vcol"><i style="height:' + h.toFixed(0) + '%"></i></span>' +
+      '<span class="vlbl">' + esc(String(t.n).slice(0,12)) + '</span></div>';
+  }).join('') + '</div>';
+}
+
+var IC1 = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.2v.2"/></svg>';
+var IC2 = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>';
+var IC3 = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9.2" cy="12" r="4.2"/><circle cx="14.8" cy="12" r="4.2"/></svg>';
+var BUSSVG = document.getElementById('busTpl').innerHTML;
+
+function render(m){
+  var noCat = (m.byCat['none']||{n:0}).n;
+  var html =
+  '<div class="panel hero">' +
+    '<div class="cap">الأسطول دلوقتي</div>' +
+    '<div class="big"><b class="num" data-c="' + m.bus + '">' + AR(m.bus) + '</b><span>خط باص شغال</span></div>' +
+    '<div class="hchips"><span><b class="num" data-c="' + m.stops + '">' + AR(m.stops) + '</b> محطة</span>' +
+      '<span><b class="num" data-c="' + m.total + '">' + AR(m.total) + '</b> خط إجمالي</span></div>' +
+    '<div class="bus">' + BUSSVG + '</div>' +
+    '<div class="hstats">' +
+      '<div class="hs"><i style="background:#e0243f"></i><span>بقاء</span><b class="num" data-c="' + (m.byStat['بقاء']||0) + '">' + AR(m.byStat['بقاء']||0) + '</b></div>' +
+      '<div class="hs"><i style="background:#E8A632"></i><span>ورداى</span><b class="num" data-c="' + (m.byStat['وردى']||0) + '">' + AR(m.byStat['وردى']||0) + '</b></div>' +
+      '<div class="hs"><i style="background:#5a6577"></i><span>بدون حالة</span><b class="num" data-c="' + (m.byStat['none']||0) + '">' + AR(m.byStat['none']||0) + '</b></div>' +
+    '</div>' +
+  '</div>' +
+  '<div class="kpis">' +
+    '<div class="panel kpi hi"><b class="num" data-c="' + m.bus + '">' + AR(m.bus) + '</b><span>خطوط باص</span></div>' +
+    '<div class="panel kpi"><b class="num" data-c="' + m.car + '">' + AR(m.car) + '</b><span>خطوط ملاكي</span></div>' +
+    '<div class="panel kpi"><b class="num" data-c="' + m.riders + '">' + AR(m.riders) + '</b><span>موظف مسجل</span></div>' +
+    '<div class="panel kpi"><b class="num" data-c="' + m.newToday + '">' + AR(m.newToday) + '</b><span>جديد النهارده</span></div>' +
+  '</div>' +
+  '<div class="grid">' +
+    '<div class="panel sect"><div class="sh"><i></i><b>الخطوط حسب النوع</b><span>' + AR(m.total) + ' خط</span></div>' + bars(m) + '</div>' +
+    '<div class="panel sect"><div class="sh"><i></i><b>حالة الرحلات</b><span>بقاء / ورداى</span></div>' + donut(m) + '</div>' +
+    '<div class="panel sect"><div class="sh"><i></i><b>أعلى ٦ خطوط تسجيلًا</b><span>موظف</span></div>' + topChart(m) + '</div>' +
+  '</div>' +
+  '<div class="panel sect"><div class="sh"><i></i><b>محتاج نظرة</b><span>مهام</span></div>' +
+    '<div class="wgrid">' +
+      '<div class="wrow"><span class="wic">' + IC1 + '</span><span><b>خطوط من غير محطات</b><small>الموظف بيكتب محطته بنفسه وقت التسجيل</small></span><span class="num">' + AR(m.noStops) + '</span></div>' +
+      '<div class="wrow"><span class="wic">' + IC2 + '</span><span><b>نقطة مش مطابقة</b><small>محطات مكتوبة مش في قايمة الخط</small></span><span class="num">' + AR(m.mismatch) + '</span></div>' +
+      '<div class="wrow"><span class="wic">' + IC3 + '</span><span><b>خط بدون نوع أو حالة</b><small>محتاج تصنيف</small></span><span class="num">' + AR(noCat) + '</span></div>' +
+    '</div>' +
+  '</div>' +
+  '<div class="ticker"><span class="dot"></span><span>آخر تحديث <b id="tick">الآن</b> · ' + AR(m.stops) + ' محطة مسجّلة · ' + AR(m.total) + ' خط</span></div>';
+  document.getElementById('app').innerHTML = html;
+  paintNumbers();
+  var t = document.getElementById('tick');
+  if (t) t.textContent = clockText();
+}
+
+function paintNumbers(){
+  var els = document.querySelectorAll('[data-c]');
+  for (var i = 0; i < els.length; i++) {
+    (function(el){
+      var target = +el.dataset.c;
+      if (!firstPaint) { el.textContent = AR(target); return; }
+      var t0 = performance.now(), dur = 1200;
+      function step(now){
+        var p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+        el.textContent = AR(Math.round(target * e));
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    })(els[i]);
+  }
+  firstPaint = false;
+}
+
+function clockText(){
+  var d = new Date();
+  return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') + ':' + String(d.getSeconds()).padStart(2,'0');
+}
+
+function startClock(){
+  var el = document.getElementById('clock');
+  function tick(){ if (el) el.textContent = clockText().slice(0,5); }
+  tick(); setInterval(tick, 1000);
+}
+
+function showLogin(msg){
+  var box = document.getElementById('login');
+  box.classList.remove('hidden');
+  document.getElementById('app').innerHTML = '';
+  document.getElementById('lErr').textContent = msg || '';
+}
+
+function getJSON(url){
+  return fetch(url, { credentials:'same-origin', cache:'no-store' }).then(function(r){
+    if (r.status === 401) { var e = new Error('auth'); e.status = 401; throw e; }
+    if (!r.ok) { var e2 = new Error('http ' + r.status); e2.status = r.status; throw e2; }
+    return r.json();
+  });
+}
+
+function load(){
+  return Promise.all([ getJSON('/api/admin/lines'), getJSON('/api/admin/stops/mismatch').catch(function(){ return null; }) ])
+    .then(function(res){
+      document.getElementById('login').classList.add('hidden');
+      render(calc(res[0], res[1]));
+    });
+}
+
+function boot(){
+  startClock();
+  getJSON('/api/me').then(function(me){
+    if (!me || !me.user) { showLogin(''); return; }
+    load().catch(function(e){
+      if (e && e.status === 401) showLogin('');
+      else document.getElementById('app').innerHTML = '<div class="errbox">مش قادر أجيب البيانات دلوقتي.<br><button onclick="location.reload()">جرّب تاني</button></div>';
+    });
+  }).catch(function(){ showLogin(''); });
+  setInterval(function(){
+    if (document.hidden) return;
+    if (!document.getElementById('login').classList.contains('hidden')) return;
+    load().catch(function(){});
+  }, 30000);
+}
+
+document.getElementById('lForm').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var u = document.getElementById('lUser').value, p = document.getElementById('lPass').value;
+  document.getElementById('lErr').textContent = '';
+  fetch('/api/login', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:u, password:p }) })
+    .then(function(r){ if (!r.ok) throw new Error('bad'); return r.json(); })
+    .then(function(){ load().catch(function(){ showLogin('تعذّر تحميل البيانات'); }); })
+    .catch(function(){ document.getElementById('lErr').textContent = 'اسم المستخدم أو كلمة المرور مش صح'; });
+});
+
+boot();
+</script></body></html>
