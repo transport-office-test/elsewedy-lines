@@ -1336,6 +1336,73 @@ $('logBtn').onclick = openLog;
 $('logClose').onclick = () => $('logModal').classList.add('hidden');
 $('logModal').addEventListener('click', e => { if (e.target === $('logModal')) $('logModal').classList.add('hidden'); });
 
+/* ---------- rotating shifts (ورادي): counts + per-person selector ---------- */
+let SHIFT_FILTER = 'all';
+function shiftLabA(n){ return n === 1 ? 'الوردية الأولى' : n === 2 ? 'الوردية التانية' : n === 3 ? 'الوردية التالتة' : '—'; }
+function shiftRows(){
+  const out = [];
+  ((ADMIN_DATA && ADMIN_DATA.lines) || []).forEach(l => (l.riders || []).forEach(r => {
+    if (r.kind === 'flex') out.push(Object.assign({ lineName: l.name }, r));
+  }));
+  return out;
+}
+async function renderShifts(){
+  const box = $('shiftList');
+  if (!box) return;
+  let j = null;
+  try { j = await api('/api/admin/shifts'); } catch (e) { j = null; }
+  const rows = shiftRows();
+  const picked = rows.filter(r => r.shift >= 1 && r.shift <= 3);
+  const dist = [0, 0, 0];
+  picked.forEach(r => { dist[r.shift - 1]++; });
+  const tot = j ? j.total : null;
+  $('shiftCounts').innerHTML = '<div class="db-kpis" style="grid-template-columns:repeat(4,1fr)">'
+    + `<div class="db-kpi"><div class="n">${rows.length}</div><div class="l">ورادي</div></div>`
+    + `<div class="db-kpi"><div class="n" style="color:#4ade80">${picked.length}</div><div class="l">اختاروا</div></div>`
+    + `<div class="db-kpi"><div class="n" style="color:#e0a252">${rows.length - picked.length}</div><div class="l">لسه ما اختاروش</div></div>`
+    + `<div class="db-kpi"><div class="n">${dist[0]} / ${dist[1]} / ${dist[2]}</div><div class="l">توزيع ١ / ٢ / ٣</div></div>`
+    + '</div>'
+    + `<div class="mut" style="font-size:12px;margin-top:8px">بداية الدورة: السبت ${j ? j.anchor : '2026-12-19'} — الأسبوع الحالي ${j ? j.week + 1 : 1}${tot !== null ? ' · إجمالي الموظفين ' + tot : ''}</div>`;
+  const q = normQ(($('shiftQ').value || '').trim());
+  let list = rows.filter(r => {
+    const p = r.shift >= 1 && r.shift <= 3;
+    if (SHIFT_FILTER === 'picked' && !p) return false;
+    if (SHIFT_FILTER === 'not' && p) return false;
+    if (!q) return true;
+    return normQ(r.name).includes(q) || normQ(r.code).includes(q) || normQ(r.lineName).includes(q);
+  });
+  list.sort((a, b) => ((a.shift >= 1 && a.shift <= 3) ? 1 : 0) - ((b.shift >= 1 && b.shift <= 3) ? 1 : 0) || String(a.name).localeCompare(String(b.name), 'ar'));
+  const shown = list.slice(0, 300);
+  box.innerHTML = shown.map(r => {
+    const on = r.shift >= 1 && r.shift <= 3;
+    const btns = [1, 2, 3, 0].map(n => {
+      const lbl = n === 0 ? '—' : (n === 1 ? '١' : n === 2 ? '٢' : '٣');
+      const act = (n === 0 && !on) || (n === r.shift);
+      return `<button class="btn small ${act ? '' : 'ghost'}" type="button" data-sset="${n}" data-rid="${esc(r.id)}" style="min-width:34px;padding:5px 7px">${lbl}</button>`;
+    }).join('');
+    return `<div class="mrow"><div class="t1">${esc(r.name)} <span class="mut">${r.code ? '• ' + esc(r.code) : ''}</span>${on ? ` <span class="badge" style="color:#4ade80">${esc(shiftLabA(r.shift))}</span>` : ''}</div>`
+      + `<div class="t2">${esc(r.lineName)}${r.shiftPickedAt ? ' • ' + fmtAt(r.shiftPickedAt) : ''}</div>`
+      + `<div style="margin-top:7px;display:flex;gap:6px">${btns}</div></div>`;
+  }).join('') || `<div class="mut" style="text-align:center;padding:18px">مفيش نتايج</div>`;
+  if (list.length > shown.length) box.innerHTML += `<div class="mut" style="text-align:center;padding:10px">معروض ${shown.length} من ${list.length} — ابحث لتضييق النتايج</div>`;
+  box.querySelectorAll('[data-sset]').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try { await api('/api/admin/shift/set', { riderId: b.dataset.rid, shift: +b.dataset.sset }); } catch (e) { }
+    await loadAdmin(); await renderShifts();
+  });
+}
+(function(){
+  const b = $('shiftBtn'), m = $('shiftModal');
+  if (!b || !m) return;
+  b.onclick = () => { m.classList.remove('hidden'); renderShifts(); };
+  $('shiftClose').onclick = () => m.classList.add('hidden');
+  m.addEventListener('click', e => { if (e.target === m) m.classList.add('hidden'); });
+  $('shiftFAll').onclick = () => { SHIFT_FILTER = 'all'; renderShifts(); };
+  $('shiftFPicked').onclick = () => { SHIFT_FILTER = 'picked'; renderShifts(); };
+  $('shiftFNot').onclick = () => { SHIFT_FILTER = 'not'; renderShifts(); };
+  $('shiftQ').addEventListener('input', () => renderShifts());
+})();
+
 /* ---------- add line ---------- */
 function nlStopRow(v){
   const d = document.createElement('div');
@@ -1741,6 +1808,7 @@ $('dlPC').onclick = async () => {
    +'<div class="ok-box hidden" id="edOk" style="margin-top:12px"><div class="big" id="edOkBig">تم الحفظ ✔</div><div id="edOkMsg"></div></div>'
    +'<div class="ed-warn hidden" id="edPending"></div>'
    +'<div class="ed-warn hidden" id="edLocked">عدّلت تسجيلك مرة واحدة. أي تعديل جديد بيتبعت كطلب لمسؤول النقل يوافق عليه.</div>'
+   +'<div id="edShift"></div>'
    +'<div style="margin-top:14px" id="edSaveWrap"><button type="button" class="btn" id="edSaveBtn" style="width:100%">حفظ التعديل</button></div>'
    +'</div>';
   reg.appendChild(ev);
@@ -1751,6 +1819,15 @@ $('dlPC').onclick = async () => {
     +'<span class="md-t"><b>تعديل خط السير</b><small>لو مسجل قبل كده وعايز تغيّر خطك</small></span>'
     +'<em>02</em>';
   f.parentNode.insertBefore(link,f.nextSibling);
+
+  /* ---------- لافتة الورادي على الصفحة الرئيسية ---------- */
+  var shiftBanner=document.createElement('button');
+  shiftBanner.type='button';shiftBanner.id='shiftBanner';shiftBanner.className='md-row on';
+  shiftBanner.style.borderColor='rgba(226,33,58,.45)';
+  shiftBanner.innerHTML='<span class="md-ic" style="background:linear-gradient(180deg,#E2213A,#9E1024);color:#fff;font-weight:700">و</span>'
+    +'<span class="md-t"><b>الورادي: اختار ورديتك من هنا</b><small>ورديتك بتتغير كل سبت — اختارها مرة واحدة بس</small></span><em>و</em>';
+  go.parentNode.insertBefore(shiftBanner,go);
+  shiftBanner.onclick=function(){ openEdit(); setTimeout(function(){ if(edQ&&!cur) edQ.focus(); },180); };
 
   var $=function(id){return document.getElementById(id);};
   var edQ=$('edQuery'), edStop=$('edStop'), edCard=$('edCard'), edErr=$('edErr'),
@@ -1839,6 +1916,71 @@ $('dlPC').onclick = async () => {
     if(pend){ pb.innerHTML='طلبك المعلّق: <b>'+pend.toLine+'</b> · '+pend.toStop+' — مستني موافقة مسؤول النقل.'; pb.classList.remove('hidden'); }
     else pb.classList.add('hidden');
     edCard.scrollIntoView({behavior:'smooth',block:'start'});
+    renderShift(d);
+  }
+
+  /* ---------- ورديتك: الموظف الورادي يختار ورديته الحالية مرة واحدة ---------- */
+  function shiftLab(n){ return n===1?'الوردية الأولى':n===2?'الوردية التانية':'الوردية التالتة'; }
+  function shiftNum(n){ return n===1?'١':n===2?'٢':'٣'; }
+  function shiftCardHtml(d){
+    var s=d.shift||{}, picked=(s.picked===1||s.picked===2||s.picked===3)?s.picked:0;
+    var head='<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">'
+      +'<span style="width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(180deg,#E2213A,#9E1024);color:#fff;font-weight:700;font-size:13px">و</span>'
+      +'<b style="font-size:15px">ورديتك</b>'
+      +'<span style="font-size:11px;opacity:.75;border:1px solid var(--line);border-radius:999px;padding:2px 8px">ورادي — بتتغير كل سبت</span></div>';
+    if(picked){
+      return '<div class="card" id="edShiftCard" style="margin-top:14px;border-color:rgba(74,222,128,.35)">'+head
+        +'<div style="font-size:12.5px;opacity:.8;line-height:1.8">ورديتك اتسجلت واتقفلت. لو فيها غلط كلّم المسؤول وهو بيعدّلها.</div>'
+        +'<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">'
+        +'<div style="flex:1 1 130px;border:1px solid var(--line);border-radius:12px;padding:9px 11px"><div style="font-size:11.5px;opacity:.7">ورديتك دلوقتي</div><div style="font-size:16px;font-weight:700;margin-top:3px;color:#4ade80">'+shiftLab(s.now||picked)+'</div></div>'
+        +'<div style="flex:1 1 130px;border:1px solid var(--line);border-radius:12px;padding:9px 11px"><div style="font-size:11.5px;opacity:.7">الأسبوع الجاي</div><div style="font-size:16px;font-weight:700;margin-top:3px">'+shiftLab(s.next||((picked%3)+1))+'</div></div>'
+        +'</div>'
+        +'<div style="font-size:11.5px;opacity:.7;margin-top:8px">الدورة: ١ ← ٢ ← ٣ ← ١، وبتتقدم خطوة كل يوم سبت.</div>'
+        +'</div>';
+    }
+    return '<div class="card" id="edShiftCard" style="margin-top:14px">'+head
+      +'<div style="font-size:12.5px;line-height:1.8;margin-bottom:10px">أنت مسجل <b>ورادي</b>، فورديتك بتتغير كل يوم سبت. اختار ورديتك الحالية مرة واحدة بس: لو اخترت <b>التانية</b>، يبقى الأسبوع الجاي <b>التالتة</b>، واللي بعده <b>الأولى</b>، وهكذا.</div>'
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap" id="edShiftBtns">'
+      +[1,2,3].map(function(n){return '<button type="button" class="btn ed-sh-btn" data-n="'+n+'" style="flex:1 1 90px;padding:12px 6px;font-weight:700">'+shiftNum(n)+' · '+shiftLab(n)+'</button>';}).join('')
+      +'</div>'
+      +'<div id="edShiftPrev" style="font-size:12px;opacity:.75;margin-top:9px;min-height:18px"></div>'
+      +'<div style="margin-top:10px"><button type="button" class="btn" id="edShiftSave" disabled style="width:100%">تأكيد ورديتي</button></div>'
+      +'<div style="font-size:11px;opacity:.7;margin-top:7px">تقدر تختار مرة واحدة بس — بعد التأكيد مش هتقدر تغيرها لوحدك.</div>'
+      +'</div>';
+  }
+  function renderShift(d){
+    var box=$('edShift'); if(!box) return;
+    if(!d || d.kind!=='flex'){ box.innerHTML=''; return; }
+    box.innerHTML=shiftCardHtml(d);
+    var save=$('edShiftSave');
+    if(!save) return; /* already picked and locked */
+    var chosen=0, prev=$('edShiftPrev'), wrap=$('edShiftBtns');
+    wrap.querySelectorAll('.ed-sh-btn').forEach(function(b){
+      b.onclick=function(){
+        chosen=+b.dataset.n;
+        wrap.querySelectorAll('.ed-sh-btn').forEach(function(x){ x.style.outline=''; x.style.background=''; });
+        b.style.outline='2px solid #E2213A'; b.style.background='rgba(226,33,58,.18)';
+        var nx=(chosen%3)+1;
+        if(prev) prev.innerHTML='لو أكدت: ورديتك دلوقتي <b>'+shiftLab(chosen)+'</b> — والأسبوع الجاي <b>'+shiftLab(nx)+'</b>';
+        save.disabled=false;
+      };
+    });
+    save.onclick=function(){
+      if(!chosen) return;
+      save.disabled=true; save.textContent='بيتحفظ…';
+      var isCodeQ=/^[0-9\u0660-\u0669\u06F0-\u06F9\s]{2,}$/.test(curQuery);
+      var body=isCodeQ?{code:curQuery}:{name:curQuery};
+      body.shift=chosen;
+      fetch('/api/public/my-shift',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+        .then(function(r){return r.json();})
+        .then(function(j){
+          if(j && j.ok){ cur.shift=j.shift; renderShift(cur); }
+          else { save.disabled=false; save.textContent='تأكيد ورديتي';
+            if(j && j.error==='locked' && j.shift){ cur.shift=j.shift; renderShift(cur); }
+            else showErr('مش عارفين نسجل ورديتك دلوقتي. جرب تاني أو كلّم مسؤول النقل.'); }
+        })
+        .catch(function(){ save.disabled=false; save.textContent='تأكيد ورديتي'; showErr('حصل خطأ، جرب تاني.'); });
+    };
   }
 
   async function find(){
