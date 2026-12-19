@@ -952,6 +952,31 @@ html.form-open #mdGoReg .dd-arrow{transform:rotate(180deg)!important}
   color:#FFE1E5!important;border:1px solid rgba(240,74,92,.55)!important;
   background:radial-gradient(circle at 50% 30%,#F2455A,#B3182B)!important;box-shadow:0 0 22px rgba(240,74,92,.65)!important}
 
+/* لافتة الورادي على الصفحة الرئيسية */
+#shiftBanner{position:relative;display:flex;align-items:center;gap:12px;width:100%;
+  padding:18px!important;min-height:112px!important;border:1px solid rgba(240,74,92,.28)!important;
+  border-radius:18px!important;margin:0 0 16px;cursor:pointer;text-align:start;
+  background:radial-gradient(95% 130% at 100% 50%,rgba(226,58,78,.24),transparent 66%),
+    linear-gradient(100deg,#1A1218 0%,#090D14 100%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 20px 44px -16px rgba(0,0,0,.9),0 0 40px -10px rgba(240,74,92,.45)!important}
+#shiftBanner:active{transform:translateY(2px) scale(.997)!important}
+#shiftBanner .md-ic{width:64px!important;height:64px!important;border-radius:22px!important;flex:0 0 auto;
+  display:grid!important;place-items:center!important;border:1px solid rgba(240,74,92,.32)!important;
+  background:radial-gradient(circle at 50% 45%,rgba(240,74,92,.42),rgba(12,8,12,.95) 72%)!important;
+  color:#FFE1E5!important;font-family:'Noto Kufi Arabic',sans-serif!important;font-size:24px!important;font-weight:800!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 46px rgba(240,74,92,.45),0 14px 28px rgba(0,0,0,.6)!important}
+#shiftBanner .md-t{flex:1;min-width:0}
+#shiftBanner .md-t b{display:block;font-family:'Noto Kufi Arabic',sans-serif;font-size:18px!important;font-weight:700;
+  color:#F2F4F8;letter-spacing:-.3px!important;line-height:1.35}
+#shiftBanner .md-t small{display:block;font-size:12px!important;color:#9AA6B9!important;margin-top:6px!important;line-height:1.6}
+#shiftBanner em{position:absolute;top:14px;left:14px;width:34px;height:34px;border-radius:50%;
+  display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;
+  color:#FFE1E5!important;border:1px solid rgba(240,74,92,.55)!important;
+  background:radial-gradient(circle at 50% 30%,#F2455A,#B3182B)!important;box-shadow:0 0 22px rgba(240,74,92,.65)!important}
+@media(max-width:640px){#shiftBanner{padding:14px!important;min-height:96px!important}
+  #shiftBanner .md-ic{width:52px!important;height:52px!important;font-size:20px!important}
+  #shiftBanner .md-t b{font-size:15.5px!important}}
+
 /* صفحة التعديل: نفس شكل صفحة التسجيل */
 html.edit-mode #regView > :not(#editView){display:none!important}
 #editView.hidden{display:none}
