@@ -134,6 +134,26 @@ function send(res, code, obj, headers) {
 }
 const clean = (v, max) => String(v == null ? '' : v).trim().slice(0, max || 120);
 
+/* ---------------- rotating shifts (ورادي) ----------------
+ * The employee picks his CURRENT shift once; it is stored on his rider record.
+ * The rotation advances one step every Saturday, starting Saturday 19 Dec 2026:
+ * week 0 = the week of the anchor (the picked shift), week 1 starts Sat 26 Dec. */
+const SHIFT_ANCHOR_MS = Date.UTC(2026, 11, 18, 22, 0, 0); // 19 Dec 2026 00:00 Africa/Cairo (UTC+2)
+const WEEK_MS = 7 * 24 * 3600 * 1000;
+const SHIFT_ANCHOR_TXT = '2026-12-19';
+function shiftWeek() { return Math.max(0, Math.floor((Date.now() - SHIFT_ANCHOR_MS) / WEEK_MS)); }
+function shiftAt(picked, w) { return ((picked - 1 + w) % 3 + 3) % 3 + 1; }
+function shiftInfo(r) {
+  const w = shiftWeek();
+  const picked = (r && (r.shift === 1 || r.shift === 2 || r.shift === 3)) ? r.shift : 0;
+  return { anchor: SHIFT_ANCHOR_TXT, week: w, picked: picked, now: picked ? shiftAt(picked, w) : 0, next: picked ? shiftAt(picked, w + 1) : 0 };
+}
+function shiftAudit(r, action, from, to, by) {
+  if (!Array.isArray(state.shiftAudit)) state.shiftAudit = [];
+  state.shiftAudit.push({ id: uid('SA'), at: new Date().toISOString(), action: action, riderId: r.id, name: r.name || '', code: r.code || '', from: from || 0, to: to || 0, by: by || '' });
+  if (state.shiftAudit.length > 5000) state.shiftAudit.splice(0, state.shiftAudit.length - 5000);
+}
+
 /* ---- input cleaning & validation (mass registration) ---- */
 function cleanName(v) {
   let s = String(v == null ? '' : v);
@@ -415,8 +435,27 @@ async function handle(req, res) {
       kind: m.kind || 'fixed', stops,
       locked: !!m.selfLocked, editedAt: m.selfEditedAt || '',
       pending: (function(){ const q = (state.requests || []).find(x => x.riderId === m.id && x.status === 'pending'); return q ? { id: q.id, toLine: q.toLine, toStop: q.toStop, at: q.at } : null; })(),
-      stopInList: stops.some(x => normStopKey(x) === normStopKey(m.stopName || ''))
+      stopInList: stops.some(x => normStopKey(x) === normStopKey(m.stopName || '')),
+      shift: shiftInfo(m), shiftPickedAt: m.shiftPickedAt || '', shiftPickedBy: m.shiftPickedBy || ''
     });
+  }
+  /* ---- employee picks his current shift once, then it is locked ---- */
+  if (p === '/api/public/my-shift' && req.method === 'POST') {
+    if (!selfAllowed(req)) return send(res, 429, { error: 'rate' });
+    const b = await readBody(req);
+    const m = selfMatch(...selfArgs(b));
+    if (m === 'multi' || !m) return send(res, 200, { ok: false, error: m === 'multi' ? 'multi' : 'nf' });
+    if (m.kind !== 'flex') return send(res, 400, { ok: false, error: 'notflex' });
+    const n = Number(b.shift);
+    if (!(n === 1 || n === 2 || n === 3)) return send(res, 400, { ok: false, error: 'shift' });
+    if (m.shift === 1 || m.shift === 2 || m.shift === 3) return send(res, 200, { ok: false, error: 'locked', shift: shiftInfo(m) });
+    m.shift = n;
+    m.shiftPickedAt = new Date().toISOString();
+    m.shiftPickedBy = 'employee';
+    shiftAudit(m, 'pick', 0, n, 'employee');
+    logAction('اختيار وردية (الموظف)', m, 'الوردية: ' + n);
+    saveSoon();
+    return send(res, 200, { ok: true, shift: shiftInfo(m) });
   }
   if (p === '/api/public/my-stop' && req.method === 'POST') {
     if (!selfAllowed(req)) return send(res, 429, { error: 'rate' });
@@ -578,10 +617,41 @@ async function handle(req, res) {
         const st = l.stops.find(s => s.id === r.stopId);
         const l2n = (state.lines.find(x => x.id === r.line2Id) || {}).name || '';
         const l3n = (state.lines.find(x => x.id === r.line3Id) || {}).name || '';
-        return { id: r.id, lineId: l.id, name: r.name, code: r.code, company: r.company || '', department: r.department || '', stop: r.stopName || (st ? st.name : ''), stopPos: st ? st.position : 999, kind: r.kind, rtype: r.rtype || 'employee', line2Id: r.line2Id || '', line3Id: r.line3Id || '', selfLocked: !!r.selfLocked, selfEditedAt: r.selfEditedAt || '', time: r.time || '', line2: l2n, stop2: r.stop2 || '', time2: r.time2 || '', line3: l3n, stop3: r.stop3 || '', time3: r.time3 || '', createdAt: r.createdAt };
+        return { id: r.id, lineId: l.id, name: r.name, code: r.code, company: r.company || '', department: r.department || '', stop: r.stopName || (st ? st.name : ''), stopPos: st ? st.position : 999, kind: r.kind, rtype: r.rtype || 'employee', shift: (r.shift === 1 || r.shift === 2 || r.shift === 3) ? r.shift : 0, shiftPickedAt: r.shiftPickedAt || '', line2Id: r.line2Id || '', line3Id: r.line3Id || '', selfLocked: !!r.selfLocked, selfEditedAt: r.selfEditedAt || '', time: r.time || '', line2: l2n, stop2: r.stop2 || '', time2: r.time2 || '', line3: l3n, stop3: r.stop3 || '', time3: r.time3 || '', createdAt: r.createdAt };
       }).sort((a, b) => a.stopPos - b.stopPos || a.createdAt.localeCompare(b.createdAt))
     }));
     return send(res, 200, { lines: out, companies: state.companies });
+  }
+
+  // ---- rotating shifts: counts for the admin screen + per-person override (audited)
+  if (p === '/api/admin/shifts') {
+    if (!needAdmin()) return;
+    const live = state.riders.filter(r => !r.deletedAt);
+    const flex = live.filter(r => r.kind === 'flex');
+    const picked = flex.filter(r => r.shift === 1 || r.shift === 2 || r.shift === 3);
+    const dist = [0, 0, 0];
+    picked.forEach(r => { dist[r.shift - 1]++; });
+    return send(res, 200, {
+      anchor: SHIFT_ANCHOR_TXT, week: shiftWeek(),
+      total: live.length, flex: flex.length, picked: picked.length, notPicked: flex.length - picked.length,
+      dist: dist, audit: (state.shiftAudit || []).slice(-200).reverse()
+    });
+  }
+  if (p === '/api/admin/shift/set' && req.method === 'POST') {
+    if (!needWrite()) return;
+    const b = await readBody(req);
+    const r = state.riders.find(x => x.id === clean(b.riderId, 40) && !x.deletedAt);
+    if (!r) return send(res, 400, { error: 'nf' });
+    if (r.kind !== 'flex') return send(res, 400, { error: 'notflex' });
+    const n = Number(b.shift);
+    if (!(n === 0 || n === 1 || n === 2 || n === 3)) return send(res, 400, { error: 'shift' });
+    const from = (r.shift === 1 || r.shift === 2 || r.shift === 3) ? r.shift : 0;
+    if (n === 0) { delete r.shift; delete r.shiftPickedAt; delete r.shiftPickedBy; }
+    else { r.shift = n; r.shiftPickedAt = r.shiftPickedAt || new Date().toISOString(); r.shiftPickedBy = 'admin'; }
+    shiftAudit(r, n === 0 ? 'admin-clear' : 'admin-set', from, n, user.username);
+    logAction(n === 0 ? 'فتح اختيار الوردية' : 'تعديل وردية (مسؤول)', r, 'الوردية: ' + (from || '—') + ' ← ' + (n || '—'));
+    saveSoon();
+    return send(res, 200, { ok: true, shift: shiftInfo(r) });
   }
 
   // ---- stop map: cached place lookup (OpenStreetMap Nominatim, free) + admin pin corrections.
