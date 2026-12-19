@@ -1838,11 +1838,15 @@ $('dlPC').onclick = async () => {
   f.parentNode.insertBefore(link,f.nextSibling);
 
   /* ---------- لافتة الورادي على الصفحة الرئيسية ---------- */
-  var shiftBanner=document.createElement('button');
-  shiftBanner.type='button';shiftBanner.id='shiftBanner';shiftBanner.className='md-row on';
-  shiftBanner.style.borderColor='rgba(226,33,58,.45)';
-  shiftBanner.innerHTML='<span class="md-ic" style="background:linear-gradient(180deg,#E2213A,#9E1024);color:#fff;font-weight:700">و</span>'
-    +'<span class="md-t"><b>الورادي: اختار ورديتك من هنا</b><small>ورديتك بتتغير كل سبت — اختارها مرة واحدة بس</small></span><em>و</em>';
+  var shiftBanner=go.cloneNode(true);
+  shiftBanner.id='shiftBanner';
+  shiftBanner.removeAttribute('data-i18n');
+  var sbIc=shiftBanner.querySelector('.md-ic');
+  if(sbIc){ sbIc.innerHTML='<b style="font-size:15px;font-weight:800">و</b>'; }
+  var sbT=shiftBanner.querySelector('.md-t b'); if(sbT) sbT.textContent='الورادي: اختار ورديتك من هنا';
+  var sbS=shiftBanner.querySelector('.md-t small'); if(sbS) sbS.textContent='ورديتك بتتغير كل سبت — اختارها مرة واحدة بس';
+  var sbE=shiftBanner.querySelector('em'); if(sbE) sbE.textContent='و';
+  var sbAr=shiftBanner.querySelector('.dd-arrow'); if(sbAr) sbAr.remove();
   go.parentNode.insertBefore(shiftBanner,go);
   shiftBanner.onclick=function(){ openEdit(); setTimeout(function(){ if(edQ&&!cur) edQ.focus(); },180); };
 
