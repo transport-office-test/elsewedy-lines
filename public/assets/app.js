@@ -137,6 +137,21 @@ function renderStatList(){
   const list = $('statList'); list.innerHTML = '';
   const today = new Date().toDateString();
   let html = '';
+  if (STAT_MODE === 'linelist') {
+    const nq2 = normQ(q);
+    const ls = ADMIN_DATA.lines.filter(l => !isCarLine(l) && (!nq2 || normQ(l.name).includes(nq2)));
+    html = ls.map((l, i) => {
+      const badge = l.active ? `<span class="badge on">${t('active')}</span>` : `<span class="badge off">${t('suspended')}</span>`;
+      return `<div class="mrow ll-row" data-li="${i}"><div class="t1">${esc(l.name)} ${badge}</div>` +
+        `<div class="t2">${l.time ? esc(String(l.time).slice(0, 5)) + ' \u2022 ' : ''}${l.stops.length} ${t('mStopsCount')} \u2022 ${l.riders.length} ${t('mRidersCount')}</div></div>`;
+    }).join('');
+    list.innerHTML = html || `<div class="mut" style="text-align:center;padding:18px">${t('noMatch')}</div>`;
+    list.querySelectorAll('.ll-row').forEach(row => {
+      row.style.cursor = 'pointer';
+      row.onclick = () => openStatModal('line', ls[+row.dataset.li]);
+    });
+    return;
+  }
   if (STAT_MODE === 'lines') {
     const ls = ADMIN_DATA.lines.filter(l => l.active && (!q || l.name.includes(q)));
     html = ls.map(l => `<div class="mrow"><div class="t1">${esc(l.name)}</div>` +
@@ -158,17 +173,21 @@ function renderStatList(){
   list.innerHTML = html || `<div class="mut" style="text-align:center;padding:18px">${t('mEmpty')}</div>`;
 }
 function openStatModal(mode, line){
+  const fromList = mode === 'line' && STAT_MODE === 'linelist';
   STAT_MODE = mode; STAT_LINE = line || null;
-  $('statTitle').textContent = mode === 'line' && STAT_LINE ? STAT_LINE.name : t(mode === 'lines' ? 'sLines' : mode === 'today' ? 'sToday' : 'sRiders');
+  $('statTitle').textContent = mode === 'line' && STAT_LINE ? STAT_LINE.name : mode === 'linelist' ? 'قائمة الخطوط' : t(mode === 'lines' ? 'sLines' : mode === 'today' ? 'sToday' : 'sRiders');
+  const bk = $('statBack'); if (bk) bk.classList.toggle('hidden', !fromList);
   $('statSearch').value = '';
   renderStatList();
   $('statModal').classList.remove('hidden');
+  if (mode === 'linelist') setTimeout(() => { try { $('statSearch').focus(); } catch (e) {} }, 80);
 }
 function closeStatModal(){ $('statModal').classList.add('hidden'); }
 $('cardLines').onclick = () => openStatModal('lines');
 $('cardRiders').onclick = () => openStatModal('riders');
 $('cardToday').onclick = () => openStatModal('today');
 $('statClose').onclick = closeStatModal;
+if ($('statBack')) $('statBack').onclick = () => openStatModal('linelist');
 $('statModal').addEventListener('click', e => { if (e.target === $('statModal')) closeStatModal(); });
 $('statSearch').addEventListener('input', renderStatList);
 const AR_D = {'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9','۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9'};
@@ -1004,7 +1023,7 @@ function renderCatHome(){
     row('shared', 'شركة مشتركة', ic(two)) +
     ((m['none'] && m['none'].n) ? ('<button class="cat-row" type="button" data-cat="none"><span class="cat-ic">' + ic('<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.2v.2"/>') + '</span><span class="cat-t"><b>بدون تصنيف</b><small>من غير نوع عربية أو حالة</small></span><span class="cat-n">' + m['none'].n + ' خط</span><span class="cat-ch">&#8249;</span></button>') : '') +
     '<button class="cat-all" type="button" data-cat="all">عرض كل الخطوط (' + bt.length + ')</button>';
-  home.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { CAT = b.dataset.cat; renderAdmin(); window.scrollTo(0, 0); });
+  home.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { if (b.dataset.cat === 'all') { openStatModal('linelist'); return; } CAT = b.dataset.cat; renderAdmin(); window.scrollTo(0, 0); });
 }
 function renderCatHead(){
   const head = $('catHead'); if (!head) return;
