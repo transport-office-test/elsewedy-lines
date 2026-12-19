@@ -1392,11 +1392,28 @@ async function renderShifts(){
   });
 }
 (function(){
-  const b = $('shiftBtn'), m = $('shiftModal');
-  if (!b || !m) return;
-  b.onclick = () => { m.classList.remove('hidden'); renderShifts(); };
-  $('shiftClose').onclick = () => m.classList.add('hidden');
-  m.addEventListener('click', e => { if (e.target === m) m.classList.add('hidden'); });
+  const bar = $('logBtn') && $('logBtn').parentNode;
+  if (!bar || document.getElementById('shiftBtn')) return;
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.id = 'shiftBtn'; btn.className = 'btn small ghost'; btn.textContent = 'الورادي';
+  bar.insertBefore(btn, $('logBtn').nextSibling);
+  const bg = document.createElement('div');
+  bg.className = 'modal-bg hidden'; bg.id = 'shiftModal';
+  bg.innerHTML = '<div class="modal-card">'
+    + '<div class="modal-head"><h2>الورادي — ورديات الموظفين</h2><button class="icon-btn" id="shiftClose" type="button">✕</button></div>'
+    + '<div id="shiftCounts" style="padding:0 2px 10px"></div>'
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap;padding:0 2px 10px">'
+    + '<button class="btn small ghost" type="button" id="shiftFAll">الكل</button>'
+    + '<button class="btn small ghost" type="button" id="shiftFPicked">اختاروا</button>'
+    + '<button class="btn small ghost" type="button" id="shiftFNot">لسه ما اختاروش</button>'
+    + '<input class="search" id="shiftQ" style="flex:1;margin:0" placeholder="ابحث باسم أو كود أو خط…">'
+    + '</div>'
+    + '<div class="modal-list" id="shiftList"></div>'
+    + '</div>';
+  document.body.appendChild(bg);
+  btn.onclick = () => { bg.classList.remove('hidden'); renderShifts(); };
+  $('shiftClose').onclick = () => bg.classList.add('hidden');
+  bg.addEventListener('click', e => { if (e.target === bg) bg.classList.add('hidden'); });
   $('shiftFAll').onclick = () => { SHIFT_FILTER = 'all'; renderShifts(); };
   $('shiftFPicked').onclick = () => { SHIFT_FILTER = 'picked'; renderShifts(); };
   $('shiftFNot').onclick = () => { SHIFT_FILTER = 'not'; renderShifts(); };
