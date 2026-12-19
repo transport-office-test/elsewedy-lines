@@ -1362,7 +1362,7 @@ async function renderShifts(){
     + `<div class="db-kpi"><div class="n" style="color:#e0a252">${rows.length - picked.length}</div><div class="l">لسه ما اختاروش</div></div>`
     + `<div class="db-kpi"><div class="n">${dist[0]} / ${dist[1]} / ${dist[2]}</div><div class="l">توزيع ١ / ٢ / ٣</div></div>`
     + '</div>'
-    + `<div class="mut" style="font-size:12px;margin-top:8px">بداية الدورة: السبت ${j ? j.anchor : '2026-12-19'} — الأسبوع الحالي ${j ? j.week + 1 : 1}${tot !== null ? ' · إجمالي الموظفين ' + tot : ''}</div>`;
+    + `<div class="mut" style="font-size:12px;margin-top:8px">الأسبوع الحالي بدايته ${j && j.weekStart ? fmtAt(j.weekStart).split(' ')[0] : '—'}${tot !== null ? ' · إجمالي الموظفين ' + tot : ''}</div>`;
   const q = normQ(($('shiftQ').value || '').trim());
   let list = rows.filter(r => {
     const p = r.shift >= 1 && r.shift <= 3;
@@ -1380,7 +1380,7 @@ async function renderShifts(){
       const act = (n === 0 && !on) || (n === r.shift);
       return `<button class="btn small ${act ? '' : 'ghost'}" type="button" data-sset="${n}" data-rid="${esc(r.id)}" style="min-width:34px;padding:5px 7px">${lbl}</button>`;
     }).join('');
-    return `<div class="mrow"><div class="t1">${esc(r.name)} <span class="mut">${r.code ? '• ' + esc(r.code) : ''}</span>${on ? ` <span class="badge" style="color:#4ade80">${esc(shiftLabA(r.shift))}</span>` : ''}</div>`
+    return `<div class="mrow"><div class="t1">${esc(r.name)} <span class="mut">${r.code ? '• ' + esc(r.code) : ''}</span>${on ? ` <span class="badge" style="color:#4ade80">${esc(shiftLabA(r.shift))}</span>` : ' <span class="badge" style="color:#e0a252">لسه ما اختارش</span>'}</div>`
       + `<div class="t2">${esc(r.lineName)}${r.shiftPickedAt ? ' • ' + fmtAt(r.shiftPickedAt) : ''}</div>`
       + `<div style="margin-top:7px;display:flex;gap:6px">${btns}</div></div>`;
   }).join('') || `<div class="mut" style="text-align:center;padding:18px">مفيش نتايج</div>`;
@@ -1948,7 +1948,8 @@ $('dlPC').onclick = async () => {
     var head='<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">'
       +'<span style="width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(180deg,#E2213A,#9E1024);color:#fff;font-weight:700;font-size:13px">و</span>'
       +'<b style="font-size:15px">ورديتك</b>'
-      +'<span style="font-size:11px;opacity:.75;border:1px solid var(--line);border-radius:999px;padding:2px 8px">ورادي — بتتغير كل سبت</span></div>';
+      +'<span style="font-size:11px;opacity:.75;border:1px solid var(--line);border-radius:999px;padding:2px 8px">ورادي — بتتغير كل سبت</span>'
+      +(picked?'':'<span style="font-size:11px;color:#e0a252;border:1px solid rgba(224,162,82,.4);border-radius:999px;padding:2px 8px">لسه ما اختارش</span>')+'</div>';
     if(picked){
       return '<div class="card" id="edShiftCard" style="margin-top:14px;border-color:rgba(74,222,128,.35)">'+head
         +'<div style="font-size:12.5px;opacity:.8;line-height:1.8">ورديتك اتسجلت واتقفلت. لو فيها غلط كلّم المسؤول وهو بيعدّلها.</div>'
