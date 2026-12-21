@@ -2213,7 +2213,23 @@ $('dlPC').onclick = async () => {
     mb.addEventListener('click',function(e){ if(e.target===mb) mb.classList.add('hidden'); });
     new MutationObserver(function(){ if(!adminView.classList.contains('hidden')) loadRequests(); })
       .observe(adminView,{attributes:true,attributeFilter:['class']});
-    setInterval(function(){ if(!adminView.classList.contains('hidden')) loadRequests(); },30000);
+    /* polling متوقّف لما التاب يبقى مخفي: التاب المخفي ميكلّفش سيرفر */
+    var rqTimer = null, rqLast = 0;
+    function rqVisible(){ return !adminView.classList.contains('hidden') && !document.hidden; }
+    function rqTick(){
+      if(!rqVisible()) return;
+      var now = Date.now();
+      if(now - rqLast < 60000) return;
+      rqLast = now;
+      loadRequests();
+    }
+    function rqStart(){ if(rqTimer) return; rqTimer = setInterval(rqTick, 120000); }
+    function rqStop(){ if(rqTimer){ clearInterval(rqTimer); rqTimer = null; } }
+    document.addEventListener('visibilitychange', function(){
+      if(document.hidden){ rqStop(); return; }
+      if(rqVisible()){ rqLast = 0; loadRequests(); rqStart(); }
+    });
+    if(!document.hidden) rqStart();
     window.__loadRequests=loadRequests;
   }
 })();
