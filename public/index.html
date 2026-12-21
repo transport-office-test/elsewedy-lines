@@ -497,7 +497,7 @@
   }
   window.addEventListener('pageshow', check);
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) check(); });
-  setInterval(check, 600000);
+  /* مفيش polling دوري: الفحص بيحصل عند فتح الصفحة والرجوع ليها بس */
   setTimeout(check, 2500);
   if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); }).catch(function(){}); }
   if (window.caches && caches.keys) { caches.keys().then(function(ks){ ks.forEach(function(k){ caches.delete(k); }); }).catch(function(){}); }
