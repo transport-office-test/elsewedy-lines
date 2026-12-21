@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>متابعة الورديات الأسبوعية — خطوط السير</title>
+<style>
+  :root{--card:#151d33;--line:#26314e;--red:#c8102e;--gold:#E8A632;--ok:#2fbf71;--ink:#eef2f8;--mut:#9aa7bf}
+  *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+  body{margin:0;background:radial-gradient(120% 80% at 70% 0%,#1b2a55 0%,#0b1220 55%,#070b14 100%);color:var(--ink);font-family:"Noto Sans Arabic","Segoe UI",system-ui,sans-serif;min-height:100vh}
+  .top{display:flex;align-items:center;justify-content:space-between;padding:16px 26px;border-bottom:1px solid var(--line);background:rgba(11,18,32,.6);gap:14px;flex-wrap:wrap}
+  .top h1{font-size:18px;margin:0}
+  .top .b{font-size:13px;color:var(--mut);margin-top:3px}
+  .main{padding:20px 26px 30px;max-width:1400px;margin:0 auto}
+  .bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px;flex-wrap:wrap}
+  .weeknav{display:flex;align-items:center;gap:10px}
+  .weeknav button{background:#101830;border:1px solid var(--line);color:var(--ink);border-radius:11px;padding:9px 14px;font-family:inherit;font-size:12.5px;cursor:pointer}
+  .weeknav .lbl{font-size:14px;font-weight:700}
+  .weeknav .lbl small{display:block;color:var(--mut);font-weight:400;font-size:11px;margin-top:2px}
+  .dl{background:linear-gradient(180deg,#2fbf71,#1c8a50);border:0;color:#fff;border-radius:11px;padding:10px 16px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:none}
+  .switchbar{display:flex;align-items:center;justify-content:space-between;gap:16px;background:linear-gradient(180deg,#182241,#131b30);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:16px;flex-wrap:wrap}
+  .switchbar .l{font-size:13.5px;font-weight:700}
+  .switchbar .s{font-size:11.5px;color:var(--mut);margin-top:5px;line-height:1.7;max-width:640px}
+  .seg{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .seg .opt{font-size:12.5px;padding:9px 14px;border-radius:11px;border:1px solid var(--line);color:var(--mut);background:#101830;cursor:pointer;font-family:inherit}
+  .seg .opt.on{color:#fff;border-color:#2fbf71;background:linear-gradient(180deg,rgba(47,191,113,.35),rgba(47,191,113,.12))}
+  .seg select{background:#101830;border:1px solid var(--line);color:var(--ink);border-radius:11px;padding:9px 12px;font-family:inherit;font-size:12.5px}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+  .card{background:linear-gradient(180deg,#182241,#131b30);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+  .card .k{font-size:12px;color:var(--mut)}
+  .card .v{font-size:26px;font-weight:800;margin-top:6px}
+  .card .s{font-size:11px;color:var(--mut);margin-top:4px}
+  .card.gold .v{color:var(--gold)} .card.ok .v{color:var(--ok)} .card.red .v{color:#ff5f75}
+  h2{font-size:14px;margin:18px 0 10px;color:var(--ink)}
+  table{width:100%;border-collapse:collapse;background:linear-gradient(180deg,#141d33,#111a2d);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  th{font-size:11.5px;color:var(--mut);font-weight:600;text-align:right;padding:12px 14px;background:rgba(255,255,255,.02);border-bottom:1px solid var(--line);white-space:nowrap}
+  td{font-size:12.5px;padding:11px 14px;border-bottom:1px solid rgba(38,49,78,.55)}
+  tr:last-child td{border-bottom:0}
+  .tag{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+  .tag.ok{color:var(--ok);border-color:rgba(47,191,113,.4);background:rgba(47,191,113,.1)}
+  .tag.gold{color:var(--gold);border-color:rgba(232,166,50,.4);background:rgba(232,166,50,.1)}
+  .tag.red{color:#ff5f75;border-color:rgba(255,95,117,.4);background:rgba(255,95,117,.1)}
+  button.tag,select.tag{background:#111a2e;cursor:pointer;font-family:inherit;line-height:1.6}
+  select.tag{color:var(--ink);padding:5px 8px;border-radius:10px;min-width:104px;max-width:130px}
+  button.tag:hover{border-color:var(--red);color:#fff}
+  td .tag + .tag{margin-inline-start:4px}
+  .act{display:flex;gap:6px}
+  .act button{font-family:inherit;font-size:11.5px;padding:7px 11px;border-radius:9px;border:1px solid var(--line);background:#101830;color:var(--ink);cursor:pointer}
+  .act button.yes{border-color:rgba(47,191,113,.5);color:#9be8bf}
+  .act button.no{border-color:rgba(255,95,117,.45);color:#ffb3bf}
+  .foot{color:#5d6b86;font-size:11px;margin-top:12px;text-align:center;line-height:1.8}
+  .note{background:rgba(232,166,50,.1);border:1px solid rgba(232,166,50,.35);color:var(--gold);border-radius:12px;padding:11px 13px;font-size:12px;margin-bottom:14px;line-height:1.8}
+  .empty{font-size:12px;color:var(--mut);padding:14px}
+  @media (max-width:980px){.cards{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div><h1>متابعة الورديات الأسبوعية</h1><div class="b">خطوط السير — السويدي إيجيتك</div></div>
+  <a href="/dashboard.html" style="color:#9aa7bf;text-decoration:none;font-size:12.5px">رجوع للوحة التحكم</a>
+</div>
+
+<div class="main">
+  <div class="note hide" id="authNote">الصفحة دي للمسؤول. سجّل دخول من <a href="/dashboard.html" style="color:#E8A632">لوحة التحكم</a> الأول.</div>
+
+  <div class="bar">
+    <div class="weeknav">
+      <button id="prevBtn">الأسبوع اللي فات</button>
+      <div class="lbl" id="weekLbl">—<small>من السبت ١٢:٠٠ ص للخميس ١١:٥٩ م · الجمعة برة الأسبوع</small></div>
+      <button id="nextBtn">الأسبوع الجاي</button>
+    </div>
+    <a class="dl" id="dlBtn" href="#">نزّل شيت الأسبوع (xlsx)</a>
+  </div>
+
+  <div class="switchbar">
+    <div>
+      <div class="l">فتح التبديل <span id="swapState" class="tag">مقفول</span></div>
+      <div class="s">مقفول افتراضيًا. لما تفتحه، الموظف يطلب تبديل مع زميل على نفس الخط بس، والطلب يستنى موافقتك.</div>
+    </div>
+    <div class="seg">
+      <button class="opt on" data-mode="off">مقفول</button>
+      <button class="opt" data-mode="all">كل الخطوط</button>
+      <button class="opt" data-mode="line">خط معين</button>
+      <select id="lineSel" class="hide"></select>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card ok"><div class="k">سجّلوا</div><div class="v" id="sLogged">—</div><div class="s" id="sTotal">—</div></div>
+    <div class="card gold"><div class="k">غيّروا</div><div class="v" id="sChanged">—</div><div class="s">بموافقتك</div></div>
+    <div class="card red"><div class="k">لسه ما سجلوش</div><div class="v" id="sMissing">—</div><div class="s">مش غياب</div></div>
+    <div class="card"><div class="k">إجمالي الورادي</div><div class="v" id="sAll">—</div><div class="s">الأسبوع ده</div></div>
+  </div>
+
+  <h2>طلبات التبديل</h2>
+  <table>
+    <thead><tr><th>الموظف</th><th>الكود</th><th>من</th><th>إلى</th><th>مع مين</th><th>اليوم</th><th>الحالة</th><th>قرارك</th></tr></thead>
+    <tbody id="reqRows"><tr><td colspan="8" class="empty">مفيش طلبات.</td></tr></tbody>
+  </table>
+
+  <h2>وردية كل موظف</h2>
+  <table>
+    <thead><tr><th>الموظف</th><th>الكود</th><th>الخط</th><th>المحطة</th><th>الوردية المفروضة</th><th>الوردية المسجلة</th><th>آخر تغيير</th><th>الحالة</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+
+  <h2>المشرفون</h2>
+  <div class="switchbar">
+    <div style="flex:1;min-width:320px">
+      <div class="l">المشرفون المسجّلون</div>
+      <div style="font-size:11.5px;color:#9aa7bf;margin-top:8px;line-height:1.9">مشرف خط السير بيسجّل نفسه من صفحة المشرفين. هنا توافق على طلبه، تعدّل بياناته، أو تشيله. اللي حالته «مستني» مش بيظهر للموظفين.</div>
+      <div id="supMsg" style="font-size:11.5px;color:#9aa7bf;margin-top:8px"></div>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>الاسم</th><th>جهة العمل</th><th>الموبايل</th><th>خط السير</th><th>الحالة</th><th></th></tr></thead>
+    <tbody id="supRows"><tr><td colspan="6" class="empty">جاري التحميل…</td></tr></tbody>
+  </table>
+
+  <div class="foot">الدورة بتتحرك لوحدها كل سبت ١٢:٠٠ ص · التبديل بيتنفّذ بعد موافقتك بس، وبيتسجل في السجل: مين، إمتى، من إيه لإيه</div>
+</div>
+
+<script>
+(function () {
+  var AR = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  var MON = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  var week = '', mode = 'off', lineId = '';
+
+  function $(id) { return document.getElementById(id); }
+  function arDate(d) { var x = new Date(d + 'T00:00:00Z'); return AR[x.getUTCDay()] + ' ' + x.getUTCDate() + ' ' + MON[x.getUTCMonth()]; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  function shiftWeek(d, delta) { var x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + delta * 7); return x.toISOString().slice(0, 10); }
+
+  function renderWeek(d) {
+    week = d.week;
+    $('weekLbl').innerHTML = arDate(d.days[0]) + ' ← ' + arDate(d.days[5]) + '<small>من السبت ١٢:٠٠ ص للخميس ١١:٥٩ م · الجمعة برة الأسبوع</small>';
+    $('dlBtn').href = '/api/admin/shift/week.xlsx?week=' + encodeURIComponent(d.week);
+    $('sLogged').textContent = d.stats.logged;
+    $('sTotal').textContent = 'من ' + d.stats.total + ' ورادي';
+    $('sChanged').textContent = d.stats.changed;
+    $('sMissing').textContent = d.stats.missing;
+    $('sAll').textContent = d.stats.total;
+    $('rows').innerHTML = d.rows.map(function (r) {
+      var tag = r.status === 'logged' ? '<span class="tag ok">سجّل</span>' : r.status === 'changed' ? '<span class="tag gold">غيّر</span>' : '<span class="tag red">ما سجلش</span>';
+      var lc = r.lastChange ? (arDate(r.lastChange.day) + (r.lastChange.from ? ' · من ' + r.lastChange.from : '') + ' إلى ' + r.lastChange.to) : '—';
+      return '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.code) + '</td><td>' + esc(r.line) + '</td><td>' + esc(r.station) + '</td><td>' + (r.expected || '—') + '</td><td>' + (r.registered || '—') + '</td><td>' + lc + '</td><td>' + tag + '</td></tr>';
+    }).join('') || '<tr><td colspan="8" class="empty">مفيش ورادي مسجلين.</td></tr>';
+  }
+
+  function renderSwap(d) {
+    mode = d.state.mode; lineId = d.state.lineId || '';
+    $('swapState').textContent = mode === 'off' ? 'مقفول' : (mode === 'all' ? 'مفتوح لكل الخطوط' : 'مفتوح لخط واحد');
+    $('swapState').className = 'tag ' + (mode === 'off' ? '' : 'ok');
+    [].forEach.call(document.querySelectorAll('.seg .opt'), function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === mode); });
+    var sel = $('lineSel');
+    sel.innerHTML = d.lines.map(function (l) { return '<option value="' + l.id + '">' + esc(l.name) + '</option>'; }).join('');
+    if (lineId) sel.value = lineId;
+    sel.classList.toggle('hide', mode !== 'line');
+
+    var rows = d.pending.map(function (r) {
+      return '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.code) + '</td><td>' + r.from + '</td><td>' + r.to + '</td><td>' + esc(r.partnerName || '—') + '</td><td>' + arDate(r.day) + '</td><td><span class="tag gold">مستني موافقتك</span></td><td><div class="act"><button class="yes" data-id="' + r.id + '" data-ok="1">موافقة</button><button class="no" data-id="' + r.id + '" data-ok="0">رفض</button></div></td></tr>';
+    });
+    var done = d.decided.slice(0, 20).map(function (r) {
+      return '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.code) + '</td><td>' + r.from + '</td><td>' + r.to + '</td><td>' + esc(r.partnerName || '—') + '</td><td>' + arDate(r.day) + '</td><td>' + (r.status === 'approved' ? '<span class="tag ok">اتوافق عليه</span>' : '<span class="tag red">اترفض</span>') + '</td><td>—</td></tr>';
+    });
+    $('reqRows').innerHTML = (rows.concat(done)).join('') || '<tr><td colspan="8" class="empty">مفيش طلبات.</td></tr>';
+    [].forEach.call(document.querySelectorAll('#reqRows button'), function (b) {
+      b.addEventListener('click', function () {
+        fetch('/api/admin/swap/decide', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: b.getAttribute('data-id'), approve: b.getAttribute('data-ok') === '1' })
+        }).then(function () { loadSwap(); load(''); });
+      });
+    });
+  }
+
+  function loadSwap() {
+    fetch('/api/admin/swap', { credentials: 'same-origin' }).then(function (r) {
+      if (r.status === 401) { $('authNote').classList.remove('hide'); return null; }
+      return r.json();
+    }).then(function (d) { if (d) renderSwap(d); }).catch(function () {});
+  }
+  function load(w) {
+    fetch('/api/admin/shift/week' + (w ? ('?week=' + encodeURIComponent(w)) : ''), { credentials: 'same-origin' })
+      .then(function (r) { if (r.status === 401) { $('authNote').classList.remove('hide'); return null; } return r.json(); })
+      .then(function (d) { if (d) renderWeek(d); }).catch(function () {});
+  }
+  function setMode(m) {
+    var body = { mode: m };
+    if (m === 'line') body.lineId = $('lineSel').value || '';
+    fetch('/api/admin/swap/set', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function () { loadSwap(); });
+  }
+
+  [].forEach.call(document.querySelectorAll('.seg .opt'), function (b) {
+    b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); });
+  });
+  $('lineSel').addEventListener('change', function () { if (mode === 'line') setMode('line'); });
+  $('prevBtn').addEventListener('click', function () { if (week) load(shiftWeek(week, -1)); });
+  $('nextBtn').addEventListener('click', function () { if (week) load(shiftWeek(week, 1)); });
+
+
+  var supList = [], supLines = [];
+  function waNum(p2) { var x = String(p2 || '').replace(/[^0-9]/g, ''); if (x.indexOf('00') === 0) x = x.slice(2); if (x.indexOf('0') === 0) x = '20' + x.slice(1); return x; }
+  function supSave(payload, doneMsg) {
+    return fetch('/api/admin/supervisors/set', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.ok) { $('supMsg').textContent = 'ما تمش.'; return false; }
+        $('supMsg').textContent = doneMsg || 'اتحفظ.';
+        loadSups();
+        return true;
+      }).catch(function () { $('supMsg').textContent = 'مش قادر أوصل للسيرفر.'; return false; });
+  }
+  function supRowHtml(x) {
+    var opts = supLines.length ? supLines : [{ id: x.lineId, name: x.lineName || x.lineId }];
+    var lineSel = '<select class="tag" data-line="' + x.id + '" style="font-family:inherit;max-width:130px">' +
+      opts.map(function (l) { return '<option value="' + esc(l.id) + '"' + (l.id === x.lineId ? ' selected' : '') + '>' + esc(l.name) + '</option>'; }).join('') +
+      '</select>';
+    var st = x.status === 'approved' ? '<span class="tag" style="color:#7ee2a8">مفعّل</span>' : '<span class="tag gold">مستني</span>';
+    var tel = 'tel:' + String(x.phone || '').replace(/[^0-9+]/g, '');
+    var wa = 'https://wa.me/' + waNum(x.phone);
+    var acts = '';
+    if (x.status !== 'approved') acts += '<button class="tag gold" data-ok="' + x.id + '">موافقة</button> ';
+    else acts += '<button class="tag" data-pause="' + x.id + '">إيقاف</button> ';
+    acts += '<button class="tag" data-edit="' + x.id + '">تعديل</button> ';
+    acts += '<button class="tag" data-del="' + x.id + '">حذف</button> ';
+    acts += '<a class="tag" style="text-decoration:none" href="' + tel + '">☎</a> <a class="tag" style="text-decoration:none" href="' + wa + '" target="_blank" rel="noopener">✆</a>';
+    return '<tr><td>' + esc(x.name) + '</td><td>' + esc(x.company || '—') + '</td>' +
+      '<td style="direction:ltr;unicode-bidi:embed">' + esc(x.phone || '—') + '</td>' +
+      '<td>' + lineSel + '</td><td>' + st + '</td><td>' + acts + '</td></tr>';
+  }
+  function renderSups() {
+    if (!supList.length) { $('supRows').innerHTML = '<tr><td colspan="6" class="empty">مفيش مشرفين مسجلين لسه.</td></tr>'; return; }
+    supList.sort(function (a, b2) { return (a.status === 'approved' ? 1 : 0) - (b2.status === 'approved' ? 1 : 0); });
+    $('supRows').innerHTML = supList.map(supRowHtml).join('');
+    var q = function (attr, fn) {
+      [].forEach.call(document.querySelectorAll('#supRows [' + attr + ']'), function (b) {
+        b.addEventListener('click', function () { fn(b); });
+      });
+    };
+    q('data-ok', function (b) { supSave({ id: b.getAttribute('data-ok'), status: 'approved' }, 'اتفعّل وظهر للموظفين.'); });
+    q('data-pause', function (b) { supSave({ id: b.getAttribute('data-pause'), status: 'pending' }, 'اتوقف واتشال من عند الموظفين.'); });
+    q('data-del', function (b) {
+      if (!confirm('تشيل المشرف ده؟')) return;
+      fetch('/api/admin/supervisors/delete', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: b.getAttribute('data-del') }) })
+        .then(function () { $('supMsg').textContent = 'اتشال.'; loadSups(); }).catch(function () {});
+    });
+    q('data-edit', function (b) {
+      var x = supList.filter(function (s2) { return s2.id === b.getAttribute('data-edit'); })[0];
+      if (!x) return;
+      var name = prompt('الاسم', x.name || ''); if (name === null) return;
+      var company = prompt('جهة العمل', x.company || ''); if (company === null) return;
+      var phone = prompt('الموبايل', x.phone || ''); if (phone === null) return;
+      supSave({ id: x.id, name: name, company: company, phone: phone }, 'اتحفظت البيانات.');
+    });
+    [].forEach.call(document.querySelectorAll('#supRows [data-line]'), function (sel) {
+      sel.addEventListener('change', function () { supSave({ id: sel.getAttribute('data-line'), lineId: sel.value }, 'اتغيّر الخط.'); });
+    });
+  }
+  function loadSups() {
+    fetch('/api/admin/supervisors', { credentials: 'same-origin' }).then(function (r) {
+      if (r.status === 401) { $('authNote').classList.remove('hide'); return null; }
+      return r.json();
+    }).then(function (d) {
+      if (!d) return;
+      supList = d.supervisors || [];
+      if (d.lines) supLines = d.lines;
+      renderSups();
+    }).catch(function () {});
+  }
+
+  loadSups();
+  load(''); loadSwap();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تسجيل المشرفين</title>
+<style>
+  :root{--card:#151d33;--line:#26314e;--red:#c8102e;--gold:#E8A632;--ink:#eef2f8;--mut:#9aa7bf}
+  *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+  body{margin:0;background:radial-gradient(120% 90% at 50% 0%,#1b2a55 0%,#0b1220 55%,#070b14 100%);color:var(--ink);font-family:"Noto Sans Arabic",system-ui,sans-serif}
+  .wrap{width:390px;margin:0 auto;padding:18px 16px 26px}
+  .brand{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .brand b{font-size:13px;color:var(--mut);font-weight:600}
+  .chip{font-size:11px;padding:4px 9px;border-radius:999px;background:rgba(232,166,50,.12);color:var(--gold);border:1px solid rgba(232,166,50,.35)}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:var(--mut);font-size:12.5px;margin-bottom:14px;line-height:1.8}
+  .card{background:linear-gradient(180deg,#182241,#131b30);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+  label{display:block;font-size:12px;color:var(--mut);margin:12px 0 6px}
+  label:first-child{margin-top:0}
+  .inp{width:100%;background:#0e1628;border:1px solid #2b3852;border-radius:11px;padding:12px;font-size:14px;color:var(--ink);font-family:inherit}
+  .shifts{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .sh{border:1px solid var(--line);background:#101830;border-radius:14px;padding:12px 6px;text-align:center;font-family:inherit;color:var(--ink);font-size:13px;cursor:pointer}
+  .sh .n{font-size:11px;color:var(--mut);display:block;margin-bottom:4px}
+  .sh.on{border-color:var(--red);background:linear-gradient(180deg,rgba(200,16,46,.35),rgba(200,16,46,.12))}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .seg .o{border:1px solid var(--line);background:#101830;border-radius:12px;padding:12px;text-align:center;font-size:13px;color:var(--mut);cursor:pointer;font-family:inherit}
+  .seg .o.on{color:#fff;border-color:#2fbf71;background:linear-gradient(180deg,rgba(47,191,113,.3),rgba(47,191,113,.1))}
+  .btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(180deg,#e01434,#a80c25);box-shadow:0 12px 26px rgba(200,16,46,.35);font-family:inherit;margin-top:16px;cursor:pointer}
+  .note{font-size:11.5px;color:var(--mut);line-height:1.8;margin-top:10px}
+  .foot{text-align:center;color:#5d6b86;font-size:11px;margin-top:16px;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><b>خطوط السير — السويدي إيجيتك</b></div>
+
+  <h1>تسجيل المشرفين</h1>
+  <div class="sub">الصفحة دي لمشرفين خطوط السير. سجّل بياناتك مرة واحدة، والمسؤول هو اللي بيوافق ويعدّل أو يشيل.</div>
+
+  <div class="card">
+    <label>الاسم</label>
+    <input class="inp" id="name" placeholder="الاسم بالكامل">
+    <label>جهة العمل (الشركة / القسم)</label>
+    <input class="inp" id="company" placeholder="مثال: السويدي إيجيتك — الإنتاج">
+    <label>رقم الموبايل</label>
+    <input class="inp" id="phone" inputmode="tel" placeholder="01xxxxxxxxx" style="direction:ltr;unicode-bidi:embed">
+    <label>خط السير اللي بتشرف عليه</label>
+    <select class="inp" id="line"><option value="">جاري التحميل…</option></select>
+  </div>
+
+  <button class="btn" id="go">تم، سجّل بياناتي</button>
+  <div class="note" id="msg" style="text-align:center"></div>
+  <div class="foot">بعد الموافقة، اسمك ورقمك هيظهروا لكل الموظفين اللي على الخط ده، ومعاهم زرار اتصال وواتساب.</div>
+</div>
+<script>
+fetch('/api/public/lines').then(function(r){ return r.json(); }).then(function(d){
+  var sel = document.getElementById('line');
+  sel.innerHTML = '<option value="">اختار الخط</option>';
+  (d.lines || []).forEach(function(l){ var o = document.createElement('option'); o.value = l.id; o.textContent = l.name; sel.appendChild(o); });
+}).catch(function(){ document.getElementById('line').innerHTML = '<option value="">تعذّر تحميل الخطوط</option>'; });
+document.getElementById('go').onclick = function(){
+  var msg = document.getElementById('msg');
+  msg.style.color = '#f3b4bd';
+  var b = { name: document.getElementById('name').value.trim(), company: document.getElementById('company').value.trim(), phone: document.getElementById('phone').value.trim(), lineId: document.getElementById('line').value };
+  if (!b.name || b.name.length < 3) return msg.textContent = 'اكتب الاسم.';
+  if (!b.company) return msg.textContent = 'اكتب جهة العمل.';
+  if (!b.phone) return msg.textContent = 'اكتب رقم الموبايل.';
+  if (!b.lineId) return msg.textContent = 'اختار الخط.';
+  this.disabled = true; msg.textContent = 'بيتم التسجيل…';
+  fetch('/api/public/supervisor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) })
+    .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+    .then(function(x){
+      if (!x.ok) { document.getElementById('go').disabled = false; msg.textContent = x.j.error || 'حصل خطأ.'; return; }
+      msg.style.color = '#7ee2a8';
+      msg.textContent = 'تم التسجيل. طلبك مستني موافقة المسؤول.';
+    })
+    .catch(function(){ document.getElementById('go').disabled = false; msg.textContent = 'حصل خطأ في الاتصال.'; });
+};
+</script>
+</body>
+</html>

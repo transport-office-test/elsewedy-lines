@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ورديتي — خطوط السير</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<style>
+  :root{--card:#151d33;--line:#26314e;--red:#c8102e;--gold:#E8A632;--ok:#2fbf71;--ink:#eef2f8;--mut:#9aa7bf}
+  *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+  body{margin:0;background:radial-gradient(120% 90% at 50% 0%,#1b2a55 0%,#0b1220 55%,#070b14 100%);color:var(--ink);font-family:"Noto Sans Arabic","Segoe UI",system-ui,sans-serif;min-height:100vh}
+  .wrap{max-width:460px;margin:0 auto;padding:18px 16px 30px}
+  .brand{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;font-size:13px;color:var(--mut)}
+  h1{font-size:23px;margin:0 0 6px}
+  .sub{color:var(--mut);font-size:12.5px;line-height:1.8;margin-bottom:14px}
+  .card{background:linear-gradient(180deg,#182241,#131b30);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+  .row{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--mut);gap:10px}
+  .row b{color:var(--ink);font-size:13.5px}
+  .inp{width:100%;background:#0e1628;border:1px solid #2b3852;border-radius:11px;padding:12px;font-size:14px;color:var(--ink);font-family:inherit;margin-top:6px}
+  .lbl{font-size:12px;color:var(--mut);margin-top:10px;display:block}
+  .shifts{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px}
+  .sh{border:1px solid var(--line);background:#101830;border-radius:14px;padding:13px 6px;text-align:center;cursor:pointer;font-family:inherit;color:var(--ink)}
+  .sh .n{font-size:11px;color:var(--mut);margin-bottom:6px}
+  .sh .v{font-size:19px;font-weight:700}
+  .sh.on{border-color:var(--red);background:linear-gradient(180deg,rgba(200,16,46,.35),rgba(200,16,46,.12))}
+  .btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(180deg,#e01434,#a80c25);font-family:inherit;margin-top:14px;cursor:pointer;text-align:center;text-decoration:none}
+  .btn.ghost{background:#101830;border:1px solid var(--line);color:var(--ink);font-size:14px;padding:13px}
+  .btn.wa{background:linear-gradient(180deg,#25D366,#128C4A)}
+  .btn:disabled{background:#1a2338;color:#5f6d88;border:1px solid #26314e;cursor:default}
+  .note{font-size:11.5px;color:var(--mut);line-height:1.8;margin-top:10px}
+  .pill{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid rgba(232,166,50,.4);background:rgba(232,166,50,.12);color:var(--gold)}
+  .pill.ok{color:var(--ok);border-color:rgba(47,191,113,.4);background:rgba(47,191,113,.1)}
+  .pill.off{color:#8e9bb3;border-color:#2b3852;background:#141c2e}
+  .big{font-size:30px;font-weight:800;line-height:1}
+  .box{background:#0e1628;border:1px solid #2b3852;border-radius:12px;padding:11px 12px;font-size:12.5px;line-height:1.8;color:#c7d2e4}
+  .log{display:flex;justify-content:space-between;padding:11px 2px;border-bottom:1px solid rgba(38,49,78,.6);font-size:12.5px}
+  .log:last-child{border-bottom:0}
+  .tag{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+  .tag.gold{color:var(--gold);border-color:rgba(232,166,50,.4);background:rgba(232,166,50,.1)}
+  .msg{font-size:12.5px;padding:10px 12px;border-radius:11px;margin-top:10px;line-height:1.8}
+  .msg.err{background:rgba(200,16,46,.15);border:1px solid rgba(200,16,46,.4);color:#ffb3bf}
+  .msg.ok{background:rgba(47,191,113,.12);border:1px solid rgba(47,191,113,.4);color:#9be8bf}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><span>خطوط السير — السويدي إيجيتك</span><a href="/" style="color:#9aa7bf;text-decoration:none;font-size:12px">رجوع للموقع</a></div>
+  <h1>ورديتي</h1>
+  <div class="sub">ورديتك بتتسجل مرة واحدة، وبعد كده الدورة بتحرّكها لوحدها كل سبت. مفيش تغيير من هنا من غير موافقة المسؤول.</div>
+
+  <div class="card" id="identCard">
+    <div class="row"><b>مين انت؟</b><span>بكودك أو اسمك الثلاثي</span></div>
+    <label class="lbl">الكود</label>
+    <input class="inp" id="code" inputmode="numeric" placeholder="مثال 10234">
+    <label class="lbl">الاسم الثلاثي</label>
+    <input class="inp" id="name" placeholder="مثال محمد عبد الحميد علي">
+    <button class="btn" id="goBtn">افتح صفحتي</button>
+    <div class="msg err hide" id="errBox"></div>
+  </div>
+
+  <div id="main" class="hide">
+    <div class="card">
+      <div class="row"><span>الأسبوع الحالي</span><b id="weekLbl">—</b></div>
+      <div class="row" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)"><span>النهاردة</span><b id="todayLbl">—</b></div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom:2px"><b>ورديتك المسجلة</b><span class="pill" id="regPill">مرة واحدة</span></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:10px"><div class="big" id="regVal">—</div><div class="note" style="margin:0" id="regNote">—</div></div>
+      <div class="note">مش هتقدر تغيّرها من هنا. أي تغيير محتاج موافقة المسؤول.</div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom:10px"><b>ورديتك النهاردة</b><span class="pill ok">من الدورة</span></div>
+      <div class="box" id="expectedBox">—</div>
+      <button class="btn" id="confirmBtn">أنا راكب النهاردة</button>
+      <div class="msg hide" id="confirmMsg"></div>
+    </div>
+
+
+    <div class="card" id="supCard" style="display:none">
+      <div class="row" style="margin-bottom:10px"><b>مشرف خطك</b><span class="pill">من خطك</span></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <div><div style="font-weight:700" id="supName">—</div><div class="note" style="margin:2px 0 0;direction:ltr;unicode-bidi:embed" id="supPhone">—</div></div>
+        <div style="display:flex;gap:8px">
+          <a class="btn ghost" id="supCall" href="#" style="width:auto;padding:10px 16px;font-size:12.5px;margin:0;display:inline-flex;align-items:center;justify-content:center;min-height:44px">☎ اتصال</a>
+          <a class="btn wa" id="supWa" href="#" target="_blank" rel="noopener" style="width:auto;padding:10px 16px;font-size:12.5px;margin:0;display:inline-flex;align-items:center;justify-content:center;min-height:44px">✆ واتساب</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom:8px"><b>تبديل الوردية</b><span class="pill off" id="swapPill">مقفول دلوقتي</span></div>
+      <div class="note" id="swapNote">التبديل مقفول من المسؤول. لما يفتحه، هتقدر تختار زميل من نفس خطك وتطلب التبديل، والطلب يوصل للمسؤول ويستنى موافقته.</div>
+
+      <div id="swapForm" class="hide">
+        <label class="lbl">عايز وردية</label>
+        <div class="shifts" id="swapShifts">
+          <button class="sh" data-s="1"><div class="n">وردية ١</div><div class="v">٦ص</div></button>
+          <button class="sh" data-s="2"><div class="n">وردية ٢</div><div class="v">٢م</div></button>
+          <button class="sh" data-s="3"><div class="n">وردية ٣</div><div class="v">١٠م</div></button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+          <div><label class="lbl">مع مين؟</label><input class="inp" id="partner" placeholder="اسم الزميل"></div>
+          <div><label class="lbl">أنهي يوم؟</label><select class="inp" id="swapDay"></select></div>
+        </div>
+        <button class="btn" id="swapBtn">ابعت طلب تبديل للمسؤول</button>
+        <div class="msg hide" id="swapMsg"></div>
+      </div>
+
+      <div class="note" style="text-align:center">لو مستعجل، كلّم المسؤول على 01064901442</div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom:6px"><b>آخر تسجيلاتك</b><span id="logCount"></span></div>
+      <div id="logList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var AR = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  var MON = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  var TIMES = { 1: '٦:٠٠ ص', 2: '٢:٠٠ م', 3: '١٠:٠٠ م' };
+  var st = { code: '', name: '', line: '', week: '', days: [], today: '', registered: 0, expected: 0, swapOpen: false, logs: [], pick: 0, supervisor: null };
+
+  function $(id) { return document.getElementById(id); }
+  function arDate(d) { var x = new Date(d + 'T00:00:00Z'); return AR[x.getUTCDay()] + ' ' + x.getUTCDate() + ' ' + MON[x.getUTCMonth()]; }
+  function show(el, cls, txt) { el.className = 'msg ' + cls; el.textContent = txt; el.classList.remove('hide'); }
+
+  function render() {
+    $('weekLbl').textContent = st.days.length ? (arDate(st.days[0]) + ' ← ' + arDate(st.days[5])) : '—';
+    $('todayLbl').textContent = arDate(st.today);
+    $('regVal').textContent = st.registered ? st.registered : '—';
+    $('regNote').textContent = st.registered ? 'سجلتها بنفسك.' : 'لسه ما سجلتش.';
+    $('expectedBox').textContent = st.expected ? ('وردية ' + st.expected + ' · ' + (TIMES[st.expected] || '') + (st.line ? (' — ' + st.line) : '')) : 'لسه ورديتك ما اتحددتش';
+
+    if (st.supervisor) {
+      $('supCard').style.display = 'block';
+      $('supName').textContent = st.supervisor.name || '—';
+      $('supPhone').textContent = st.supervisor.phone || '—';
+      $('supCall').href = 'tel:' + String(st.supervisor.phone || '').replace(/[^0-9+]/g, '');
+      $('supWa').href = 'https://wa.me/' + (st.supervisor.wa || '');
+    } else { $('supCard').style.display = 'none'; }
+    var todayLog = st.logs.filter(function (x) { return x.day === st.today; }).pop();
+    $('confirmBtn').textContent = todayLog ? 'مسجّل النهاردة ✓' : 'أنا راكب النهاردة';
+    $('confirmBtn').disabled = !!todayLog;
+
+    var days = st.days.slice();
+    $('swapDay').innerHTML = days.map(function (d) { return '<option value="' + d + '">' + arDate(d) + '</option>'; }).join('');
+    if (days.indexOf(st.today) >= 0) $('swapDay').value = st.today;
+
+    if (st.swapOpen) {
+      $('swapPill').className = 'pill ok'; $('swapPill').textContent = 'مفتوح';
+      $('swapNote').textContent = 'التبديل مفتوح من المسؤول. اختار زميل من نفس خطك والوردية واليوم، والطلب هيستنى موافقته.';
+      $('swapForm').classList.remove('hide');
+    } else {
+      $('swapPill').className = 'pill off'; $('swapPill').textContent = 'مقفول دلوقتي';
+      $('swapNote').textContent = 'التبديل مقفول من المسؤول. لما يفتحه هتقدر تطلب تبديل مع زميل على نفس خطك.';
+      $('swapForm').classList.add('hide');
+    }
+
+    var list = st.logs.slice().reverse();
+    $('logCount').textContent = list.length ? (list.length + ' تسجيل') : '';
+    $('logList').innerHTML = list.length ? list.map(function (x) {
+      return '<div class="log"><span>' + arDate(x.day) + ' · وردية ' + x.shift + '</span><span class="tag' + (x.changed ? ' gold' : '') + '">' + (x.changed ? 'تغيير بموافقة' : 'سجّل') + '</span></div>';
+    }).join('') : '<div class="note">مفيش تسجيلات الأسبوع ده لسه.</div>';
+  }
+
+  function load() {
+    var q = '/api/public/shift-log?code=' + encodeURIComponent(st.code) + '&name=' + encodeURIComponent(st.name);
+    fetch(q, { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ok) { show($('errBox'), 'err', d.error === 'multi' ? 'فيه أكتر من موظف بالبيانات دي، اكتب الكود.' : 'مفيش موظف بالبيانات دي.'); return; }
+      st.line = d.line || ''; st.week = d.week; st.days = d.days; st.today = d.today;
+      st.registered = d.registered; st.expected = d.expected; st.swapOpen = !!d.swapOpen; st.logs = d.logs || []; st.supervisor = d.supervisor || null;
+      st.name = d.name; st.code = d.code;
+      $('identCard').classList.add('hide'); $('main').classList.remove('hide');
+      render();
+    }).catch(function () { show($('errBox'), 'err', 'مش قادر أوصل للسيرفر، جرب تاني.'); });
+  }
+
+  function post(body) {
+    return fetch('/api/public/shift-log', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.json(); });
+  }
+
+  $('goBtn').addEventListener('click', function () {
+    st.code = ($('code').value || '').trim(); st.name = ($('name').value || '').trim();
+    if (!st.code && !st.name) { show($('errBox'), 'err', 'اكتب الكود أو الاسم الثلاثي.'); return; }
+    load();
+  });
+
+  $('confirmBtn').addEventListener('click', function () {
+    post({ code: st.code, name: st.name, shift: st.expected }).then(function (d) {
+      if (!d.ok) { show($('confirmMsg'), 'err', d.error === 'swap_closed' ? 'ورديتك النهاردة مش زي المسجلة، والتبديل مقفول. كلّم المسؤول.' : 'التسجيل ما تمش، جرب تاني.'); return; }
+      show($('confirmMsg'), 'ok', 'اتسجل: وردية ' + d.shift);
+      load();
+    }).catch(function () { show($('confirmMsg'), 'err', 'مش قادر أوصل للسيرفر.'); });
+  });
+
+  [].forEach.call(document.querySelectorAll('#swapShifts .sh'), function (b) {
+    b.addEventListener('click', function () {
+      st.pick = Number(b.getAttribute('data-s'));
+      [].forEach.call(document.querySelectorAll('#swapShifts .sh'), function (x) { x.classList.toggle('on', x === b); });
+    });
+  });
+
+  $('swapBtn').addEventListener('click', function () {
+    if (!st.pick) { show($('swapMsg'), 'err', 'اختار الوردية اللي عايزها الأول.'); return; }
+    if (!$('partner').value.trim()) { show($('swapMsg'), 'err', 'اكتب اسم الزميل.'); return; }
+    post({ code: st.code, name: st.name, shift: st.pick, partner: $('partner').value.trim(), day: $('swapDay').value }).then(function (d) {
+      if (d.pending) { show($('swapMsg'), 'ok', 'الطلب اتبعت للمسؤول ومستني موافقته. مش هيتنفّذ غير لما يوافق.'); }
+      else if (d.error === 'swap_closed') { show($('swapMsg'), 'err', 'التبديل اتقفل، كلّم المسؤول.'); }
+      else { show($('swapMsg'), 'err', 'الطلب ما اتبعتش، جرب تاني.'); }
+    }).catch(function () { show($('swapMsg'), 'err', 'مش قادر أوصل للسيرفر.'); });
+  });
+})();
+</script>
+</body>
+</html>
