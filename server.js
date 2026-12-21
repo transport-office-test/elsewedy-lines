@@ -142,6 +142,47 @@ const SHIFT = require('./shift');
 const shiftInfo = (r) => SHIFT.shiftInfo(r, Date.now());
 const shiftWeekStart = () => SHIFT.weekStart(Date.now());
 
+/* ---- shift check-in helpers: the week is Saturday 00:00 to Thursday 23:59 (Africa/Cairo).
+   Friday sits outside the week. Day keys are Cairo calendar dates (YYYY-MM-DD). */
+const CAIRO_MS = 2 * 3600e3;
+const cairoDay = ts => new Date((ts == null ? Date.now() : ts) + CAIRO_MS).toISOString().slice(0, 10);
+const shiftWeekKey = ts => cairoDay(SHIFT.weekStart(ts == null ? Date.now() : ts));
+const shiftLogsArr = () => { if (!Array.isArray(state.shiftLogs)) state.shiftLogs = []; return state.shiftLogs; };
+function weekDays(weekKey) {
+  const out = [];
+  const base = Date.parse(weekKey + 'T00:00:00Z');
+  for (let i = 0; i < 6; i++) out.push(new Date(base + i * 864e5).toISOString().slice(0, 10));
+  return out;
+}
+const AR_DOW = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+function arDay(dstr) { const d = new Date(dstr + 'T00:00:00Z'); return AR_DOW[d.getUTCDay()]; }
+function regShiftOf(r) { return (r && (r.shift === 1 || r.shift === 2 || r.shift === 3)) ? r.shift : 0; }
+
+/* ---- supervisors register themselves on a page of their own; the admin reviews and can edit or remove ---- */
+const supArr = () => { if (!Array.isArray(state.supervisors)) state.supervisors = []; return state.supervisors; };
+const supPhoneKey = (p) => String(p == null ? '' : p).replace(/[٠-٩]/g, d => AR_DIGITS[d]).replace(/[^0-9]/g, '');
+function supWaPhone(p) {
+  let d = supPhoneKey(p);
+  if (!d) return '';
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.startsWith('0')) d = '20' + d.slice(1);
+  return d;
+}
+const supApproved = (s) => (s.status || 'approved') === 'approved';
+function supEntry(lineId) {
+  return supArr().find(s => s.lineId === lineId && supApproved(s)) || null;
+}
+function supFor(lineId) {
+  const s = supEntry(lineId);
+  if (!s) return null;
+  return { id: s.id, name: s.name || '', phone: s.phone || '', wa: supWaPhone(s.phone) };
+}
+const supOut = (s) => ({
+  id: s.id, name: s.name || '', company: s.company || '', phone: s.phone || '',
+  lineId: s.lineId || '', status: s.status || 'approved', createdAt: s.createdAt || '', wa: supWaPhone(s.phone)
+});
+
+
 function shiftAudit(r, action, from, to, by) {
   if (!Array.isArray(state.shiftAudit)) state.shiftAudit = [];
   state.shiftAudit.push({ id: uid('SA'), at: new Date().toISOString(), action: action, riderId: r.id, name: r.name || '', code: r.code || '', from: from || 0, to: to || 0, by: by || '' });
@@ -539,6 +580,7 @@ async function handle(req, res) {
     const code = isProf ? cleanName(b.code || '') : cleanCode(b.code || '');
     if (!isProf && !validCode(code)) return send(res, 400, { error: 'code' });
     if (isProf && code.length < 2) return send(res, 400, { error: 'code' });
+    const phone = clean(b.phone, 24);
     const department = cleanName(b.department);
     if (department.length < 2) return send(res, 400, { error: 'department' });
     const kind = b.kind === 'flex' ? 'flex' : 'fixed';
@@ -571,6 +613,7 @@ async function handle(req, res) {
     ensureStop(line, stopName);
     if (l2) ensureStop(l2, stop2);
     if (l3) ensureStop(l3, stop3);
+    if (phone) rider.phone = phone;
     state.riders.push(rider); saveSoon();
     return send(res, 200, { ok: true, line: line.name, stop: stopName, time: btime, line2: line2Name, stop2, time2: btime2, line3: line3Name, stop3, time3: btime3 });
   }
@@ -611,7 +654,7 @@ async function handle(req, res) {
         const st = l.stops.find(s => s.id === r.stopId);
         const l2n = (state.lines.find(x => x.id === r.line2Id) || {}).name || '';
         const l3n = (state.lines.find(x => x.id === r.line3Id) || {}).name || '';
-        return { id: r.id, lineId: l.id, name: r.name, code: r.code, company: r.company || '', department: r.department || '', stop: r.stopName || (st ? st.name : ''), stopPos: st ? st.position : 999, kind: r.kind, rtype: r.rtype || 'employee', shift: (r.shift === 1 || r.shift === 2 || r.shift === 3) ? r.shift : 0, shiftPickedAt: r.shiftPickedAt || '', line2Id: r.line2Id || '', line3Id: r.line3Id || '', selfLocked: !!r.selfLocked, selfEditedAt: r.selfEditedAt || '', time: r.time || '', line2: l2n, stop2: r.stop2 || '', time2: r.time2 || '', line3: l3n, stop3: r.stop3 || '', time3: r.time3 || '', createdAt: r.createdAt };
+        return { id: r.id, lineId: l.id, name: r.name, code: r.code, phone: r.phone || '', supervisor: isSup(r.id, l.id), company: r.company || '', department: r.department || '', stop: r.stopName || (st ? st.name : ''), stopPos: st ? st.position : 999, kind: r.kind, rtype: r.rtype || 'employee', shift: (r.shift === 1 || r.shift === 2 || r.shift === 3) ? r.shift : 0, shiftPickedAt: r.shiftPickedAt || '', line2Id: r.line2Id || '', line3Id: r.line3Id || '', selfLocked: !!r.selfLocked, selfEditedAt: r.selfEditedAt || '', time: r.time || '', line2: l2n, stop2: r.stop2 || '', time2: r.time2 || '', line3: l3n, stop3: r.stop3 || '', time3: r.time3 || '', createdAt: r.createdAt };
       }).sort((a, b) => a.stopPos - b.stopPos || a.createdAt.localeCompare(b.createdAt))
     }));
     return send(res, 200, { lines: out, companies: state.companies });
@@ -646,6 +689,275 @@ async function handle(req, res) {
     logAction(n === 0 ? 'فتح اختيار الوردية' : 'تعديل وردية (مسؤول)', r, 'الوردية: ' + (from || '—') + ' ← ' + (n || '—'));
     saveSoon();
     return send(res, 200, { ok: true, shift: shiftInfo(r) });
+  }
+
+  // ---- shift check-in: the shift each employee actually worked, once-only registration,
+  // and swap requests that need the admin's approval before anything changes.
+  const swapState = () => {
+    if (!state.swap || typeof state.swap !== 'object') state.swap = { mode: 'off', lineId: '' };
+    if (['off', 'all', 'line'].indexOf(state.swap.mode) < 0) state.swap.mode = 'off';
+    return state.swap;
+  };
+  const swapOpenFor = (r) => {
+    const s = swapState();
+    if (s.mode === 'all') return true;
+    if (s.mode === 'line') return !!s.lineId && r.lineId === s.lineId;
+    return false;
+  };
+  const swapRequests = () => { if (!Array.isArray(state.swapRequests)) state.swapRequests = []; return state.swapRequests; };
+
+  if (p === '/api/public/shift-log' && req.method === 'GET') {
+    if (!selfAllowed(req)) return send(res, 429, { error: 'rate' });
+    const m = selfMatch(clean(u.searchParams.get('code'), 40), clean(u.searchParams.get('name'), 80));
+    if (m === 'multi' || !m) return send(res, 200, { ok: false, error: m === 'multi' ? 'multi' : 'nf' });
+    const week = shiftWeekKey();
+    const info = shiftInfo(m);
+    const mine = shiftLogsArr().filter(x => x.riderId === m.id && x.week === week).sort((a, b2) => a.day.localeCompare(b2.day));
+    const line = state.lines.find(l => l.id === m.lineId) || {};
+    return send(res, 200, {
+      ok: true, name: m.name || '', code: m.code || '', line: line.name || '',
+      week: week, days: weekDays(week), today: cairoDay(),
+      registered: regShiftOf(m), expected: info.now || 0, swapOpen: swapOpenFor(m),
+      supervisor: (function(){ const s = supFor(m.lineId, info.now || 0); return s ? { name: s.name || '', phone: s.phone || '', wa: supWaPhone(s.phone) } : null; })(),
+      logs: mine.map(x => ({ day: x.day, shift: x.shift, prev: x.prev, changed: !!x.changed, approved: !!x.approved, at: x.at }))
+    });
+  }
+  if (p === '/api/public/shift-log' && req.method === 'POST') {
+    if (!selfAllowed(req)) return send(res, 429, { error: 'rate' });
+    const b = await readBody(req);
+    const m = selfMatch(...selfArgs(b));
+    if (m === 'multi' || !m) return send(res, 200, { ok: false, error: m === 'multi' ? 'multi' : 'nf' });
+    if (m.kind !== 'flex') return send(res, 400, { ok: false, error: 'notflex' });
+    const day = cairoDay();
+    const week = shiftWeekKey();
+    const expected = shiftInfo(m).now || 0;
+    const wanted = Number(b.shift);
+    const n = (wanted === 1 || wanted === 2 || wanted === 3) ? wanted : expected;
+    if (!n) return send(res, 400, { ok: false, error: 'shift' });
+    const logs = shiftLogsArr();
+    /* the registered shift never changes here: a different shift becomes a swap request */
+    if (n !== expected) {
+      if (!swapOpenFor(m)) return send(res, 200, { ok: false, error: 'swap_closed', expected: expected });
+      const reqRec = {
+        id: uid('SW'), at: new Date().toISOString(), day: day, week: week,
+        riderId: m.id, name: m.name || '', code: m.code || '', lineId: m.lineId || '',
+        from: expected, to: n, partnerName: clean(b.partner, 60), partnerCode: clean(b.partnerCode, 40),
+        status: 'pending', decidedAt: '', decidedBy: ''
+      };
+      const all = swapRequests();
+      all.push(reqRec);
+      if (all.length > 5000) all.splice(0, all.length - 5000);
+      saveSoon();
+      return send(res, 200, { ok: true, pending: true, request: { id: reqRec.id, from: expected, to: n, day: day } });
+    }
+    const prevRec = logs.filter(x => x.riderId === m.id && x.day === day).pop();
+    if (prevRec) return send(res, 200, { ok: true, already: true, day: day, shift: prevRec.shift });
+    logs.push({
+      id: uid('SL'), at: new Date().toISOString(), day: day, week: week,
+      riderId: m.id, name: m.name || '', code: m.code || '', lineId: m.lineId || '',
+      shift: n, prev: expected, changed: false
+    });
+    if (logs.length > 20000) logs.splice(0, logs.length - 20000);
+    saveSoon();
+    return send(res, 200, { ok: true, day: day, week: week, shift: n, prev: expected, changed: false });
+  }
+  if (p === '/api/admin/swap') {
+    if (!needAdmin()) return;
+    const st = swapState();
+    const all = swapRequests();
+    return send(res, 200, {
+      state: { mode: st.mode, lineId: st.lineId || '' },
+      lines: state.lines.filter(l => l.active !== false).map(l => ({ id: l.id, name: l.name })),
+      pending: all.filter(x => x.status === 'pending').sort((a, b2) => String(b2.at).localeCompare(String(a.at))),
+      decided: all.filter(x => x.status !== 'pending').sort((a, b2) => String(b2.at).localeCompare(String(a.at))).slice(0, 100)
+    });
+  }
+  if (p === '/api/admin/swap/set' && req.method === 'POST') {
+    if (!needWrite()) return;
+    const b = await readBody(req);
+    const mode = String(b.mode || 'off');
+    if (['off', 'all', 'line'].indexOf(mode) < 0) return send(res, 400, { error: 'mode' });
+    const st = swapState();
+    st.mode = mode;
+    st.lineId = mode === 'line' ? clean(b.lineId, 40) : '';
+    if (mode === 'line' && !st.lineId) return send(res, 400, { error: 'line' });
+    logAction('فتح/قفل التبديل', { lineId: st.lineId || '', name: '', code: '' }, mode === 'off' ? 'مقفول' : (mode === 'all' ? 'كل الخطوط' : 'خط: ' + ((state.lines.find(l => l.id === st.lineId) || {}).name || st.lineId)));
+    saveSoon();
+    return send(res, 200, { ok: true, state: { mode: st.mode, lineId: st.lineId } });
+  }
+  if (p === '/api/admin/swap/decide' && req.method === 'POST') {
+    if (!needWrite()) return;
+    const b = await readBody(req);
+    const rec = swapRequests().find(x => x.id === clean(b.id, 40));
+    if (!rec) return send(res, 400, { error: 'nf' });
+    if (rec.status !== 'pending') return send(res, 400, { error: 'done' });
+    const approve = !!b.approve;
+    rec.status = approve ? 'approved' : 'rejected';
+    rec.decidedAt = new Date().toISOString();
+    rec.decidedBy = user.username;
+    if (approve) {
+      const logs = shiftLogsArr();
+      logs.push({
+        id: uid('SL'), at: rec.decidedAt, day: rec.day, week: rec.week,
+        riderId: rec.riderId, name: rec.name, code: rec.code, lineId: rec.lineId,
+        shift: rec.to, prev: rec.from, changed: true, approved: true, by: user.username
+      });
+      if (logs.length > 20000) logs.splice(0, logs.length - 20000);
+    }
+    logAction(approve ? 'موافقة على تبديل' : 'رفض تبديل', { lineId: rec.lineId || '', name: rec.name || '', code: rec.code || '' }, 'من ' + rec.from + ' إلى ' + rec.to + ' · ' + rec.day);
+    saveSoon();
+    return send(res, 200, { ok: true, status: rec.status });
+  }
+  if (p === '/api/admin/shift/week') {
+    if (!needAdmin()) return;
+    const qw = u.searchParams.get('week') || '';
+    const week = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(qw) ? qw : shiftWeekKey();
+    const logs = shiftLogsArr().filter(x => x.week === week);
+    const today = cairoDay();
+    const live = state.riders.filter(r => !r.deletedAt && r.kind === 'flex');
+    const rows = live.map(r => {
+      const line = state.lines.find(l => l.id === r.lineId) || {};
+      const st = (line.stops || []).find(s => s.id === r.stopId);
+      const mine = logs.filter(x => x.riderId === r.id).sort((a, b2) => a.day.localeCompare(b2.day));
+      const todayRec = mine.filter(x => x.day === today).pop();
+      const last = mine.slice().reverse().find(x => x.changed) || null;
+      return {
+        id: r.id, name: r.name || '', code: r.code || '', department: r.department || '',
+        line: line.name || '', station: r.stopName || (st ? st.name : ''), time: r.time || '',
+        expected: shiftInfo(r).now || 0, registered: todayRec ? todayRec.shift : 0,
+        supervisor: (function(){ const s = supFor(r.lineId, shiftInfo(r).now || 0); return s ? { name: s.name || '', phone: s.phone || '', wa: supWaPhone(s.phone) } : null; })(),
+        changed: !!(todayRec && todayRec.changed),
+        lastChange: last ? { day: last.day, from: last.prev, to: last.shift, at: last.at } : null,
+        status: todayRec ? (todayRec.changed ? 'changed' : 'logged') : 'missing'
+      };
+    });
+    return send(res, 200, {
+      week: week, days: weekDays(week), today: today,
+      swap: { mode: swapState().mode, lineId: swapState().lineId || '' },
+      stats: {
+        total: rows.length,
+        logged: rows.filter(x => x.registered).length,
+        changed: rows.filter(x => x.changed).length,
+        missing: rows.filter(x => !x.registered).length
+      },
+      rows: rows,
+      changes: logs.filter(x => x.changed).sort((a, b2) => String(b2.at).localeCompare(String(a.at))).slice(0, 300)
+    });
+  }
+  if (p === '/api/admin/shift/week.xlsx') {
+    if (!needAdmin()) return;
+    const qw = u.searchParams.get('week') || '';
+    const week = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(qw) ? qw : shiftWeekKey();
+    const logs = shiftLogsArr().filter(x => x.week === week);
+    const live = state.riders.filter(r => !r.deletedAt && r.kind === 'flex');
+    const rows = [['الاسم', 'الكود', 'القسم', 'الخط', 'المحطة', 'الميعاد', 'الوردية المفروضة', 'الوردية المسجلة', 'الحالة', 'المشرف', 'رقم المشرف']];
+    let logged = 0, changed = 0;
+    for (const r of live) {
+      const line = state.lines.find(l => l.id === r.lineId) || {};
+      const st = (line.stops || []).find(s => s.id === r.stopId);
+      const mine = logs.filter(x => x.riderId === r.id).sort((a, b2) => a.day.localeCompare(b2.day));
+      const lastRec = mine[mine.length - 1];
+      const expected = shiftInfo(r).now || 0;
+      const hasChange = mine.some(x => x.changed);
+      const status = !lastRec ? 'ما سجلش' : (hasChange ? 'غيّر' : 'سجّل');
+      if (lastRec) logged++;
+      if (hasChange) changed++;
+      const sup = supFor(r.lineId, expected);
+      rows.push([
+        r.name || '', r.code || '', r.department || '', line.name || '',
+        r.stopName || (st ? st.name : ''), r.time || '',
+        expected ? String(expected) : '—',
+        lastRec ? String(lastRec.shift) : '—',
+        status,
+        sup ? (sup.name || '') : '—',
+        sup ? (sup.phone || '') : '—'
+      ]);
+    }
+    const title = 'شيت الورديات — الأسبوع من السبت ' + week + ' للخميس ' + weekDays(week)[5]
+      + ' · سجّلوا ' + logged + ' · غيّروا ' + changed + ' · ما سجلوش ' + (live.length - logged);
+    const buf = buildXlsx('الورديات', rows, { title: title, centerCols: [1, 6, 7, 8] });
+    res.writeHead(200, { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': 'attachment; filename="weekly-shifts-' + week + '.xlsx"' });
+    return res.end(buf);
+  }
+
+    // ---- supervisors: they register themselves; the admin reviews ----
+    if (p === '/api/public/supervisor' && req.method === 'POST') {
+      const b = await readBody(req);
+      const name = String(b.name || '').trim();
+      const company = String(b.company || '').trim();
+      const phone = supPhoneKey(b.phone);
+      const lineId = String(b.lineId || '').trim();
+      if (!name || name.length < 3) return send(res, 400, { error: 'الاسم مطلوب' });
+      if (phone.length < 10 || phone.length > 15) return send(res, 400, { error: 'رقم الموبايل مش صحيح' });
+      if (!company) return send(res, 400, { error: 'جهة العمل مطلوبة' });
+      const ln = state.lines.find(l => String(l.id) === lineId);
+      if (!ln) return send(res, 400, { error: 'اختار الخط اللي بتشرف عليه' });
+      const list = supArr();
+      const dup = list.find(s => supPhoneKey(s.phone) === phone && s.lineId === lineId);
+      if (dup) {
+        dup.name = name; dup.company = company; dup.updatedAt = new Date().toISOString();
+        saveSoon();
+        return send(res, 200, { ok: true, updated: true, pending: !supApproved(dup) });
+      }
+      list.push({ id: uid('SU'), name, company, phone, lineId, status: 'pending', createdAt: new Date().toISOString() });
+      saveSoon();
+      return send(res, 200, { ok: true, pending: true });
+    }
+    if (p === '/api/admin/supervisors' && req.method === 'GET') {
+      if (!needAdmin()) return;
+      return send(res, 200, {
+        lines: state.lines.filter(l => l.active !== false).sort((a, b2) => (a.position || 0) - (b2.position || 0)).map(l => ({ id: l.id, name: l.name })),
+        supervisors: supArr().map(s => Object.assign(supOut(s), { lineName: (state.lines.find(l => String(l.id) === s.lineId) || {}).name || '' }))
+      });
+    }
+    if (p === '/api/admin/supervisors/set' && req.method === 'POST') {
+      if (!needAdmin()) return;
+      const b = await readBody(req);
+      const s = supArr().find(x => x.id === String(b.id || ''));
+      if (!s) return send(res, 404, { error: 'not found' });
+      if (b.name != null) s.name = String(b.name).trim();
+      if (b.company != null) s.company = String(b.company).trim();
+      if (b.phone != null) s.phone = supPhoneKey(b.phone);
+      if (b.lineId != null && state.lines.some(l => String(l.id) === String(b.lineId))) s.lineId = String(b.lineId);
+      if (b.status === 'approved' || b.status === 'pending') {
+        s.status = b.status;
+        /* one supervisor per line: approving this one takes the line from anyone else on it */
+        if (b.status === 'approved') {
+          supArr().forEach(x => {
+            if (x.id !== s.id && x.lineId === s.lineId && supApproved(x)) {
+              x.status = 'pending';
+              x.replacedBy = s.id;
+              x.updatedAt = new Date().toISOString();
+            }
+          });
+        }
+      }
+      s.updatedAt = new Date().toISOString();
+      saveSoon();
+      return send(res, 200, { ok: true, supervisor: supOut(s) });
+    }
+    if (p === '/api/admin/supervisors/delete' && req.method === 'POST') {
+      if (!needAdmin()) return;
+      const b = await readBody(req);
+      const list = supArr();
+      const i = list.findIndex(x => x.id === String(b.id || ''));
+      if (i < 0) return send(res, 404, { error: 'not found' });
+      list.splice(i, 1);
+      saveSoon();
+      return send(res, 200, { ok: true });
+    }
+
+  if (p === '/api/admin/riders/phone' && req.method === 'POST') {
+    if (!needWrite()) return;
+    const b = await readBody(req);
+    const rider = state.riders.find(r => r.id === clean(b.riderId, 40) && !r.deletedAt);
+    if (!rider) return send(res, 400, { error: 'rider' });
+    const phone = clean(b.phone, 24);
+    if (!phone) return send(res, 400, { error: 'phone' });
+    rider.phone = phone;
+    logAction('تعديل رقم موظف', { lineId: rider.lineId || '', name: rider.name || '', code: rider.code || '' }, '');
+    saveSoon();
+    return send(res, 200, { ok: true, phone: rider.phone });
   }
 
   // ---- stop map: cached place lookup (OpenStreetMap Nominatim, free) + admin pin corrections.
