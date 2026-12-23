@@ -60,6 +60,7 @@
   .foot{color:#5d6b86;font-size:11px;margin-top:12px;text-align:center;line-height:1.8}
   .note{background:rgba(232,166,50,.1);border:1px solid rgba(232,166,50,.35);color:var(--gold);border-radius:12px;padding:11px 13px;font-size:12px;margin-bottom:14px;line-height:1.8}
   .empty{font-size:12px;color:var(--mut);padding:14px}
+  .hide{display:none!important}
   @media (max-width:980px){.cards{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
@@ -98,7 +99,7 @@
     <div class="card ok"><div class="k">سجّلوا</div><div class="v" id="sLogged">—</div><div class="s" id="sTotal">—</div></div>
     <div class="card gold"><div class="k">غيّروا</div><div class="v" id="sChanged">—</div><div class="s">بموافقتك</div></div>
     <div class="card red"><div class="k">لسه ما سجلوش</div><div class="v" id="sMissing">—</div><div class="s">مش غياب</div></div>
-    <div class="card"><div class="k">إجمالي الورادي</div><div class="v" id="sAll">—</div><div class="s">الأسبوع ده</div></div>
+    <div class="card"><div class="k">إجمالي المسجلين</div><div class="v" id="sAll">—</div><div class="s" id="sSplit">—</div></div>
   </div>
 
   <h2>طلبات التبديل</h2>
@@ -108,8 +109,13 @@
   </table></div>
 
   <h2>وردية كل موظف</h2>
+  <div class="seg" id="wkFilter" style="margin-bottom:10px">
+    <button class="opt on" data-k="all">الكل</button>
+    <button class="opt" data-k="fixed">ثابت</button>
+    <button class="opt" data-k="flex">ورادي</button>
+  </div>
   <div class="tbl"><table>
-    <thead><tr><th>الموظف</th><th>الكود</th><th>الخط</th><th>المحطة</th><th>الوردية المفروضة</th><th>الوردية المسجلة</th><th>آخر تغيير</th><th>الحالة</th></tr></thead>
+    <thead><tr><th>الموظف</th><th>الكود</th><th>الخط</th><th>المحطة</th><th>النوع</th><th>الوردية المفروضة</th><th>الوردية المسجلة</th><th>آخر تغيير</th><th>الحالة</th></tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
 
@@ -127,7 +133,7 @@
     <tbody id="supRows"><tr><td colspan="6" class="empty">جاري التحميل…</td></tr></tbody>
   </table></div>
 
-  <div class="foot">الدورة بتتحرك لوحدها كل سبت ١٢:٠٠ ص · التبديل بيتنفّذ بعد موافقتك بس، وبيتسجل في السجل: مين، إمتى، من إيه لإيه</div>
+  <div class="foot">الدورة بتتحرك لوحدها كل سبت ١٢:٠٠ ص للورادي بس · وردية الثابت مابتتحركش · التبديل بيتنفّذ بعد موافقتك بس، وبيتسجل في السجل: مين، إمتى، من إيه لإيه</div>
 </div>
 
 <script>
@@ -141,21 +147,42 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
   function shiftWeek(d, delta) { var x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + delta * 7); return x.toISOString().slice(0, 10); }
 
+  var wkFilter = 'all', wkData = null;
   function renderWeek(d) {
-    week = d.week;
+    week = d.week; wkData = d;
     $('weekLbl').innerHTML = arDate(d.days[0]) + ' ← ' + arDate(d.days[5]) + '<small>من السبت ١٢:٠٠ ص للخميس ١١:٥٩ م · الجمعة برة الأسبوع</small>';
     $('dlBtn').href = '/api/admin/shift/week.xlsx?week=' + encodeURIComponent(d.week);
     $('sLogged').textContent = d.stats.logged;
-    $('sTotal').textContent = 'من ' + d.stats.total + ' ورادي';
+    $('sTotal').textContent = 'من ' + d.stats.total + ' مسجل';
     $('sChanged').textContent = d.stats.changed;
     $('sMissing').textContent = d.stats.missing;
     $('sAll').textContent = d.stats.total;
-    $('rows').innerHTML = d.rows.map(function (r) {
-      var tag = r.status === 'logged' ? '<span class="tag ok">سجّل</span>' : r.status === 'changed' ? '<span class="tag gold">غيّر</span>' : '<span class="tag red">ما سجلش</span>';
-      var lc = r.lastChange ? (arDate(r.lastChange.day) + (r.lastChange.from ? ' · من ' + r.lastChange.from : '') + ' إلى ' + r.lastChange.to) : '—';
-      return '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.code) + '</td><td>' + esc(r.line) + '</td><td>' + esc(r.station) + '</td><td>' + (r.expected || '—') + '</td><td>' + (r.registered || '—') + '</td><td>' + lc + '</td><td>' + tag + '</td></tr>';
-    }).join('') || '<tr><td colspan="8" class="empty">مفيش ورادي مسجلين.</td></tr>';
+    $('sSplit').textContent = 'ثابت ' + d.stats.fixed + ' · ورادي ' + d.stats.flex + (d.stats.noshift ? (' · ' + d.stats.noshift + ' ثابت لسه ما كتبش ورديته') : '');
+    renderWeekRows();
   }
+  function renderWeekRows() {
+    var d = wkData; if (!d) return;
+    var list = d.rows.filter(function (r) { return wkFilter === 'all' || r.kind === wkFilter; });
+    $('rows').innerHTML = list.map(function (r) {
+      var tag = r.status === 'logged' ? '<span class="tag ok">سجّل</span>'
+        : r.status === 'changed' ? '<span class="tag gold">غيّر</span>'
+        : r.status === 'noshift' ? '<span class="tag gold">ما كتبش ورديته</span>'
+        : '<span class="tag red">ما سجلش</span>';
+      var kindTag = r.kind === 'flex'
+        ? '<span class="tag" style="color:#7fb2ff;border-color:rgba(127,178,255,.45);background:rgba(127,178,255,.1)">ورادي</span>'
+        : '<span class="tag gold">ثابتة</span>';
+      var lc = r.lastChange ? (arDate(r.lastChange.day) + (r.lastChange.from ? ' · من ' + r.lastChange.from : '') + ' إلى ' + r.lastChange.to) : '—';
+      var exp = r.expected ? (r.expected + (r.kind === 'flex' ? '' : ' <small style="color:#9aa7bf">ثابتة</small>')) : '—';
+      return '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.code) + '</td><td>' + esc(r.line) + '</td><td>' + esc(r.station) + '</td><td>' + kindTag + '</td><td>' + exp + '</td><td>' + (r.registered || '—') + '</td><td>' + lc + '</td><td>' + tag + '</td></tr>';
+    }).join('') || '<tr><td colspan="9" class="empty">مفيش موظفين بالفلتر ده.</td></tr>';
+  }
+  [].forEach.call(document.querySelectorAll('#wkFilter .opt'), function (b) {
+    b.addEventListener('click', function () {
+      wkFilter = b.getAttribute('data-k');
+      [].forEach.call(document.querySelectorAll('#wkFilter .opt'), function (x) { x.classList.toggle('on', x === b); });
+      renderWeekRows();
+    });
+  });
 
   function renderSwap(d) {
     mode = d.state.mode; lineId = d.state.lineId || '';

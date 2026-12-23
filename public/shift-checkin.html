@@ -49,7 +49,7 @@
 <div class="wrap">
   <div class="brand"><span>خطوط السير — السويدي إيجيتك</span><a href="/" style="color:#9aa7bf;text-decoration:none;font-size:12px">رجوع للموقع</a></div>
   <h1>ورديتي</h1>
-  <div class="sub">ورديتك بتتسجل مرة واحدة، وبعد كده الدورة بتحرّكها لوحدها كل سبت. مفيش تغيير من هنا من غير موافقة المسؤول.</div>
+  <div class="sub" id="subLbl">ورديتك بتتسجل مرة واحدة، وبعد كده الدورة بتحرّكها لوحدها كل سبت. مفيش تغيير من هنا من غير موافقة المسؤول.</div>
 
   <div class="card" id="identCard">
     <div class="row"><b>مين انت؟</b><span>بكودك أو اسمك الثلاثي</span></div>
@@ -65,26 +65,36 @@
     <div class="card">
       <div class="row"><span>الأسبوع الحالي</span><b id="weekLbl">—</b></div>
       <div class="row" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)"><span>النهاردة</span><b id="todayLbl">—</b></div>
+      <div class="row" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)"><span>نوع ورديتك</span><b id="kindLbl">—</b></div>
     </div>
 
-    <div class="card">
-      <div class="row" style="margin-bottom:2px"><b>ورديتك المسجلة</b><span class="pill" id="regPill">مرة واحدة</span></div>
+    <div class="card hide" id="pickCard">
+      <div class="row" style="margin-bottom:2px"><b id="pickTitle">ورديتك</b><span class="pill">مرة واحدة</span></div>
+      <div class="note" id="pickNote" style="margin-top:8px">—</div>
+      <div class="shifts" id="pickShifts">
+        <button class="sh" data-p="1"><div class="n">وردية ١</div><div class="v">٦ص</div></button>
+        <button class="sh" data-p="2"><div class="n">وردية ٢</div><div class="v">٢م</div></button>
+        <button class="sh" data-p="3"><div class="n">وردية ٣</div><div class="v">١٠م</div></button>
+      </div>
+      <button class="btn" id="pickBtn">سجّل ورديتي</button>
+      <div class="msg hide" id="pickMsg"></div>
+    </div>
+
+    <div class="card hide" id="regCard">
+      <div class="row" style="margin-bottom:2px"><b>ورديتك المسجلة</b><span class="pill ok" id="regPill">مسجّلة</span></div>
       <div style="display:flex;align-items:center;gap:10px;margin-top:10px"><div class="big" id="regVal">—</div><div class="note" style="margin:0" id="regNote">—</div></div>
-      <div class="note">مش هتقدر تغيّرها من هنا. أي تغيير محتاج موافقة المسؤول.</div>
+      <div class="note" id="regRot">—</div>
     </div>
 
-    <div class="card">
-      <div class="row" style="margin-bottom:10px"><b>ورديتك النهاردة</b><span class="pill ok">من الدورة</span></div>
+    <div class="card" id="todayCard">
+      <div class="row" style="margin-bottom:10px"><b>ورديتك النهاردة</b><span class="pill ok" id="expPill">من الدورة</span></div>
       <div class="box" id="expectedBox">—</div>
       <button class="btn" id="confirmBtn">أنا راكب النهاردة</button>
       <div class="msg hide" id="confirmMsg"></div>
     </div>
 
 
-          </div>
-    </div>
-
-    <div class="card">
+    <div class="card" id="swapCard">
       <div class="row" style="margin-bottom:8px"><b>تبديل الوردية</b><span class="pill off" id="swapPill">مقفول دلوقتي</span></div>
       <div class="note" id="swapNote">التبديل مقفول من المسؤول. لما يفتحه، هتقدر تختار زميل من نفس خطك وتطلب التبديل، والطلب يوصل للمسؤول ويستنى موافقته.</div>
 
@@ -125,7 +135,7 @@
   var AR = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
   var MON = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   var TIMES = { 1: '٦:٠٠ ص', 2: '٢:٠٠ م', 3: '١٠:٠٠ م' };
-  var st = { code: '', name: '', line: '', week: '', days: [], today: '', registered: 0, expected: 0, swapOpen: false, logs: [], pick: 0, supervisor: null };
+  var st = { code: '', name: '', line: '', week: '', days: [], today: '', registered: 0, expected: 0, next: 0, kind: 'fixed', picked: 0, swapOpen: false, logs: [], pick: 0, pickPick: 0, supervisor: null };
 
   function $(id) { return document.getElementById(id); }
   function arDate(d) { var x = new Date(d + 'T00:00:00Z'); return AR[x.getUTCDay()] + ' ' + x.getUTCDate() + ' ' + MON[x.getUTCMonth()]; }
@@ -144,20 +154,45 @@
   function render() {
     $('weekLbl').textContent = st.days.length ? (arDate(st.days[0]) + ' ← ' + arDate(st.days[5])) : '—';
     $('todayLbl').textContent = arDate(st.today);
-    $('regVal').textContent = st.registered ? st.registered : '—';
-    $('regNote').textContent = st.registered ? 'سجلتها بنفسك.' : 'لسه ما سجلتش.';
-    $('expectedBox').textContent = st.expected ? ('وردية ' + st.expected + ' · ' + (TIMES[st.expected] || '') + (st.line ? (' — ' + st.line) : '')) : 'لسه ورديتك ما اتحددتش';
+    var isFixed = st.kind !== 'flex';
+    $('subLbl').textContent = isFixed
+      ? 'ورديتك ثابتة: بتتسجل مرة واحدة وبتفضل زي ما هي. مفيش تغيير من هنا من غير موافقة المسؤول.'
+      : 'ورديتك بتتسجل مرة واحدة، وبعد كده الدورة بتحرّكها لوحدها كل سبت. مفيش تغيير من هنا من غير موافقة المسؤول.';
+    $('todayCard').classList.toggle('hide', !st.registered);
+    $('kindLbl').textContent = isFixed ? 'ثابت' : 'ورادي';
+    $('kindLbl').style.color = isFixed ? '#E8A632' : '#7fb2ff';
+
+    if (st.registered) {
+      $('pickCard').classList.add('hide'); $('regCard').classList.remove('hide');
+      $('regVal').textContent = st.registered;
+      $('regNote').textContent = isFixed ? 'وردية ثابتة' : 'وردية ورادي';
+      $('regRot').textContent = isFixed
+        ? 'ثابتة — مش بتتحرك. أي تغيير محتاج موافقة المسؤول.'
+        : ('الأسبوع ده: وردية ' + st.expected + ' · الأسبوع الجاي: وردية ' + st.next + ' — بتتحرك لوحدها كل سبت.');
+    } else {
+      $('regCard').classList.add('hide'); $('pickCard').classList.remove('hide');
+      $('pickTitle').textContent = isFixed ? 'اكتب ورديتك الثابتة' : 'اختار ورديتك';
+      $('pickNote').textContent = isFixed
+        ? 'انت مسجّل «ثابت» — اختار ورديتك مرة واحدة وبتفضل زي ما هي، مفيش تحريك أسبوعي.'
+        : 'انت مسجّل «ورادي» — اختار الوردية اللي انت فيها الأسبوع ده، وبعد كده بتتحرك لوحدها كل سبت (١ ← ٢ ← ٣ ← ١).';
+    }
+
+    $('expPill').textContent = isFixed ? 'ثابتة' : 'من الدورة';
+    $('expectedBox').textContent = st.expected
+      ? ('وردية ' + st.expected + ' · ' + (TIMES[st.expected] || '') + (st.line ? (' — ' + st.line) : ''))
+      : 'اختار ورديتك الأول من الكارت اللي فوق';
 
     $('helpWa').href = helpLink();
     var todayLog = st.logs.filter(function (x) { return x.day === st.today; }).pop();
     $('confirmBtn').textContent = todayLog ? 'مسجّل النهاردة ✓' : 'أنا راكب النهاردة';
-    $('confirmBtn').disabled = !!todayLog;
+    $('confirmBtn').disabled = !!todayLog || !st.expected;
 
     var days = st.days.slice();
     $('swapDay').innerHTML = days.map(function (d) { return '<option value="' + d + '">' + arDate(d) + '</option>'; }).join('');
     if (days.indexOf(st.today) >= 0) $('swapDay').value = st.today;
 
-    if (st.swapOpen) {
+    if (isFixed) { $('swapCard').classList.add('hide'); }
+    else if (st.swapOpen) {
       $('swapPill').className = 'pill ok'; $('swapPill').textContent = 'مفتوح';
       $('swapNote').textContent = 'التبديل مفتوح من المسؤول. اختار زميل من نفس خطك والوردية واليوم، والطلب هيستنى موافقته.';
       $('swapForm').classList.remove('hide');
@@ -179,15 +214,16 @@
     fetch(q, { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d.ok) { show($('errBox'), 'err', d.error === 'multi' ? 'فيه أكتر من موظف بالبيانات دي، اكتب الكود.' : 'مفيش موظف بالبيانات دي.'); return; }
       st.line = d.line || ''; st.week = d.week; st.days = d.days; st.today = d.today;
-      st.registered = d.registered; st.expected = d.expected; st.swapOpen = !!d.swapOpen; st.logs = d.logs || []; st.supervisor = d.supervisor || null;
+      st.registered = d.registered; st.expected = d.expected; st.next = d.next || 0; st.kind = d.kind || 'fixed'; st.picked = d.picked || 0;
+      st.swapOpen = !!d.swapOpen; st.logs = d.logs || []; st.supervisor = d.supervisor || null;
       st.name = d.name; st.code = d.code;
       $('identCard').classList.add('hide'); $('main').classList.remove('hide');
       render();
     }).catch(function () { show($('errBox'), 'err', 'مش قادر أوصل للسيرفر، جرب تاني.'); });
   }
 
-  function post(body) {
-    return fetch('/api/public/shift-log', {
+  function post(body, url) {
+    return fetch(url || '/api/public/shift-log', {
       method: 'POST', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
@@ -202,10 +238,27 @@
 
   $('confirmBtn').addEventListener('click', function () {
     post({ code: st.code, name: st.name, shift: st.expected }).then(function (d) {
-      if (!d.ok) { show($('confirmMsg'), 'err', d.error === 'swap_closed' ? 'ورديتك النهاردة مش زي المسجلة، والتبديل مقفول. كلّم المسؤول.' : 'التسجيل ما تمش، جرب تاني.'); return; }
+      if (!d.ok) { show($('confirmMsg'), 'err', d.error === 'swap_closed' ? 'ورديتك النهاردة مش زي المسجلة، والتبديل مقفول. كلّم المسؤول.' : d.error === 'nopick' ? 'اختار ورديتك الأول من الكارت اللي فوق.' : 'التسجيل ما تمش، جرب تاني.'); return; }
       show($('confirmMsg'), 'ok', 'اتسجل: وردية ' + d.shift);
       load();
     }).catch(function () { show($('confirmMsg'), 'err', 'مش قادر أوصل للسيرفر.'); });
+  });
+
+  [].forEach.call(document.querySelectorAll('#pickShifts .sh'), function (b) {
+    b.addEventListener('click', function () {
+      st.pickPick = Number(b.getAttribute('data-p'));
+      [].forEach.call(document.querySelectorAll('#pickShifts .sh'), function (x) { x.classList.toggle('on', x === b); });
+    });
+  });
+
+  $('pickBtn').addEventListener('click', function () {
+    if (!st.pickPick) { show($('pickMsg'), 'err', 'اختار الوردية الأول.'); return; }
+    post({ code: st.code, name: st.name, shift: st.pickPick }, '/api/public/my-shift').then(function (d) {
+      if (!d.ok) { show($('pickMsg'), 'err', d.error === 'locked' ? 'ورديتك مسجّلة بالفعل.' : 'التسجيل ما تمش، جرب تاني.'); return; }
+      st.pickPick = 0;
+      show($('pickMsg'), 'ok', 'اتسجلت: وردية ' + d.shift.now);
+      load();
+    }).catch(function () { show($('pickMsg'), 'err', 'مش قادر أوصل للسيرفر.'); });
   });
 
   [].forEach.call(document.querySelectorAll('#swapShifts .sh'), function (b) {
