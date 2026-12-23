@@ -361,6 +361,7 @@ $('backToReg').onclick = () => show('reg');
       const d = await r.json();
       if (r.status === 429) { showErr(t('errRate')); return; }
       if (!d.found) { showErr(d.multi ? (d.code ? t('selfContactAdmin') : t('selfMultiName')) : t('selfNotFound')); return; }
+      if (window.__elsBadge) window.__elsBadge(d.kind);
       render(d);
     } catch (e) { showErr(t('selfNotFound')); }
     finally { btn.disabled = false; }
@@ -1947,6 +1948,16 @@ $('dlPC').onclick = async () => {
   if(sbSlot){ sbSlot.appendChild(shiftBanner); } else { go.parentNode.insertBefore(shiftBanner,go); }
   shiftBanner.onclick=function(){ openEdit(); setTimeout(function(){ if(edQ&&!cur) edQ.focus(); },180); };
 
+  /* البادج بيظهر بس للموظف الورادي — الثابت ملهوش دعوة بالوردية */
+  window.__elsBadge=function(kind){
+    try{
+      if(kind) localStorage.setItem('els-kind',kind);
+      if(!shiftBanner) return;
+      if(kind==='flex') shiftBanner.classList.add('flexon'); else shiftBanner.classList.remove('flexon');
+    }catch(e){}
+  };
+  try{ if(localStorage.getItem('els-kind')==='flex') shiftBanner.classList.add('flexon'); }catch(e){}
+
   var $=function(id){return document.getElementById(id);};
   var edQ=$('edQuery'), edStop=$('edStop'), edCard=$('edCard'), edErr=$('edErr'),
       edFind=$('edFindBtn'), edSave=$('edSaveBtn'), edOk=$('edOk'), edOkMsg=$('edOkMsg'),
@@ -2068,6 +2079,7 @@ $('dlPC').onclick = async () => {
       +'</div>';
   }
   function renderShift(d){
+    if(window.__elsBadge) window.__elsBadge(d && d.kind);
     var box=$('edShift'); if(!box) return;
     if(!d || d.kind!=='flex'){ box.innerHTML=''; return; }
     box.innerHTML=shiftCardHtml(d);
