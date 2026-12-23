@@ -61,6 +61,24 @@
   .note{background:rgba(232,166,50,.1);border:1px solid rgba(232,166,50,.35);color:var(--gold);border-radius:12px;padding:11px 13px;font-size:12px;margin-bottom:14px;line-height:1.8}
   .empty{font-size:12px;color:var(--mut);padding:14px}
   .hide{display:none!important}
+  /* next-week roster board */
+  .ngrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+  @media(max-width:1150px){.ngrid{grid-template-columns:1fr}}
+  .nb{background:linear-gradient(180deg,#182241,#131b30);border:1px solid var(--line);border-radius:16px;padding:14px}
+  .nb-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .nb-n{font-size:15px;font-weight:800}
+  .nb-t{font-size:11px;color:var(--mut);margin-top:3px}
+  .nb-c{font-size:32px;font-weight:800;line-height:1;color:#fff}
+  .nb-split{font-size:11.5px;color:var(--mut);margin:6px 0 4px}
+  .nb-lines{max-height:none}
+  .nb-line{border-top:1px solid rgba(38,49,78,.55);padding:9px 0}
+  .nb-l{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12.5px}
+  .nb-l b{font-size:13px}
+  .nb-names{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+  .chip{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:#c9d2e0;white-space:nowrap}
+  .chip.fx{color:var(--gold);border-color:rgba(232,166,50,.38);background:rgba(232,166,50,.09)}
+  .chip.more{color:#9aa7bf;cursor:pointer}
+  .legend{display:flex;gap:14px;align-items:center;font-size:11.5px;color:var(--mut);margin:0 0 12px;flex-wrap:wrap}
   @media (max-width:980px){.cards{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
@@ -73,6 +91,18 @@
 <div class="main">
   <div class="note hide" id="authNote">الصفحة دي للمسؤول. سجّل دخول من <a href="/dashboard.html" style="color:#E8A632">لوحة التحكم</a> الأول.</div>
 
+  <div class="seg" id="viewSeg" style="margin:0 0 12px">
+    <button class="opt on" data-v="next">الأسبوع الجاي</button>
+    <button class="opt" data-v="table">الجدول الكامل</button>
+  </div>
+
+  <div id="nextView">
+    <div class="legend"><span>الأرقام دي للأسبوع الجاي بعد حركة السبت</span><span class="chip fx">ثابت</span><span class="chip">ورادي</span></div>
+    <div class="ngrid" id="nextGrid"></div>
+    <div id="nextNote" class="note hide"></div>
+  </div>
+
+  <div id="tableView" class="hide">
   <div class="bar">
     <div class="weeknav">
       <button id="prevBtn">الأسبوع اللي فات</button>
@@ -102,23 +132,24 @@
     <div class="card"><div class="k">إجمالي المسجلين</div><div class="v" id="sAll">—</div><div class="s" id="sSplit">—</div></div>
   </div>
 
-  <h2>طلبات التبديل</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>الموظف</th><th>الكود</th><th>من</th><th>إلى</th><th>مع مين</th><th>اليوم</th><th>الحالة</th><th>قرارك</th></tr></thead>
-    <tbody id="reqRows"><tr><td colspan="8" class="empty">مفيش طلبات.</td></tr></tbody>
-  </table></div>
-
   <h2>وردية كل موظف</h2>
   <div class="seg" id="wkFilter" style="margin-bottom:10px">
     <button class="opt on" data-k="all">الكل</button>
     <button class="opt" data-k="fixed">ثابت</button>
     <button class="opt" data-k="flex">ورادي</button>
+    <button class="opt" data-k="notpicked">لسه ما اختاروش</button>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>الموظف</th><th>الكود</th><th>الخط</th><th>المحطة</th><th>النوع</th><th>الوردية المفروضة</th><th>الوردية المسجلة</th><th>آخر تغيير</th><th>الحالة</th></tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
+  </div><!-- /tableView -->
 
+  <h2>طلبات التبديل</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>الموظف</th><th>الكود</th><th>من</th><th>إلى</th><th>مع مين</th><th>اليوم</th><th>الحالة</th><th>قرارك</th></tr></thead>
+    <tbody id="reqRows"><tr><td colspan="8" class="empty">مفيش طلبات.</td></tr></tbody>
+  </table></div>
 
   <h2>المشرفون</h2>
   <div class="switchbar">
@@ -159,10 +190,63 @@
     $('sAll').textContent = d.stats.total;
     $('sSplit').textContent = 'ثابت ' + d.stats.fixed + ' · ورادي ' + d.stats.flex + (d.stats.noshift ? (' · ' + d.stats.noshift + ' ثابت لسه ما كتبش ورديته') : '');
     renderWeekRows();
+    renderNext(d);
   }
+
+  var TIMES = { 1: '٦:٠٠ ص', 2: '٢:٠٠ م', 3: '١٠:٠٠ م' };
+  var SHOW = 8;
+  function renderNext(d) {
+    var n = d.nextRoster; if (!n) return;
+    $('nextGrid').innerHTML = n.shifts.map(function (b) {
+      var lines = b.lines.map(function (L) {
+        var shown = L.people.slice(0, SHOW);
+        var rest = L.people.length - shown.length;
+        var chips = shown.map(function (p) {
+          return '<span class="chip' + (p.kind === 'fixed' ? ' fx' : '') + '">' + esc(p.name) + '</span>';
+        }).join('');
+        if (rest > 0) chips += '<span class="chip more" data-line="' + esc(b.shift + '|' + L.name) + '">+' + rest + ' اسم</span>';
+        return '<div class="nb-line"><div class="nb-l"><span>' + esc(L.name) + '</span><b>' + L.count + '</b></div>'
+          + '<div class="nb-names">' + chips + '</div></div>';
+      }).join('');
+      return '<div class="nb"><div class="nb-head"><div><div class="nb-n">وردية ' + b.shift + '</div><div class="nb-t">' + (TIMES[b.shift] || '') + '</div></div>'
+        + '<div class="nb-c">' + b.total + '</div></div>'
+        + '<div class="nb-split">ثابت ' + b.fixed + ' · ورادي ' + b.flex + ' · ' + b.lines.length + ' خط</div>'
+        + '<div class="nb-lines">' + (lines || '<div class="empty">مفيش حد في الوردية دي</div>') + '</div></div>';
+    }).join('');
+    var note = $('nextNote');
+    if (n.unplaced && n.unplaced.total) {
+      note.classList.remove('hide');
+      note.innerHTML = n.unplaced.total + ' موظف لسه ما كتبوش ورديتهم، فمش داخلين في أي وردية — تلقاهم في «الجدول الكامل» بفلتر «لسه ما اختاروش».';
+    } else { note.classList.add('hide'); note.innerHTML = ''; }
+    [].forEach.call(document.querySelectorAll('#nextGrid .chip.more'), function (c) {
+      c.addEventListener('click', function () {
+        var key = c.getAttribute('data-line'), parts = key.split('|'), sh = Number(parts[0]), nm = parts.slice(1).join('|');
+        var bucket = n.shifts.filter(function (x) { return x.shift === sh; })[0];
+        var L = bucket && bucket.lines.filter(function (x) { return x.name === nm; })[0];
+        if (!L) return;
+        var parent = c.parentNode;
+        parent.innerHTML = L.people.map(function (p) {
+          return '<span class="chip' + (p.kind === 'fixed' ? ' fx' : '') + '">' + esc(p.name) + '</span>';
+        }).join('');
+      });
+    });
+  }
+
+  [].forEach.call(document.querySelectorAll('#viewSeg .opt'), function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-v');
+      [].forEach.call(document.querySelectorAll('#viewSeg .opt'), function (x) { x.classList.toggle('on', x === b); });
+      $('nextView').classList.toggle('hide', v !== 'next');
+      $('tableView').classList.toggle('hide', v !== 'table');
+    });
+  });
   function renderWeekRows() {
     var d = wkData; if (!d) return;
-    var list = d.rows.filter(function (r) { return wkFilter === 'all' || r.kind === wkFilter; });
+    var list = d.rows.filter(function (r) {
+      if (wkFilter === 'all') return true;
+      if (wkFilter === 'notpicked') return r.status === 'noshift';
+      return r.kind === wkFilter;
+    });
     $('rows').innerHTML = list.map(function (r) {
       var tag = r.status === 'logged' ? '<span class="tag ok">سجّل</span>'
         : r.status === 'changed' ? '<span class="tag gold">غيّر</span>'
