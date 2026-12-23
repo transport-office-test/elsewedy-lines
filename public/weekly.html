@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="shortcut icon" href="/favicon.ico">
 <title>متابعة الورديات الأسبوعية — خطوط السير</title>
 <style>
   :root{--card:#151d33;--line:#26314e;--red:#c8102e;--gold:#E8A632;--ok:#2fbf71;--ink:#eef2f8;--mut:#9aa7bf}
@@ -12,6 +14,13 @@
   .top h1{font-size:18px;margin:0}
   .top .b{font-size:13px;color:var(--mut);margin-top:3px}
   .main{padding:20px 26px 30px;max-width:1400px;margin:0 auto}
+  .tbl{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tbl table{min-width:520px}
+  @media(max-width:560px){
+    .main{padding:14px 12px 24px}
+    .top{padding:12px 14px}
+    .tbl table{min-width:480px}
+  }
   .bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px;flex-wrap:wrap}
   .weeknav{display:flex;align-items:center;gap:10px}
   .weeknav button{background:#101830;border:1px solid var(--line);color:var(--ink);border-radius:11px;padding:9px 14px;font-family:inherit;font-size:12.5px;cursor:pointer}
@@ -93,16 +102,16 @@
   </div>
 
   <h2>طلبات التبديل</h2>
-  <table>
+  <div class="tbl"><table>
     <thead><tr><th>الموظف</th><th>الكود</th><th>من</th><th>إلى</th><th>مع مين</th><th>اليوم</th><th>الحالة</th><th>قرارك</th></tr></thead>
     <tbody id="reqRows"><tr><td colspan="8" class="empty">مفيش طلبات.</td></tr></tbody>
-  </table>
+  </table></div>
 
   <h2>وردية كل موظف</h2>
-  <table>
+  <div class="tbl"><table>
     <thead><tr><th>الموظف</th><th>الكود</th><th>الخط</th><th>المحطة</th><th>الوردية المفروضة</th><th>الوردية المسجلة</th><th>آخر تغيير</th><th>الحالة</th></tr></thead>
     <tbody id="rows"></tbody>
-  </table>
+  </table></div>
 
 
   <h2>المشرفون</h2>
@@ -113,10 +122,10 @@
       <div id="supMsg" style="font-size:11.5px;color:#9aa7bf;margin-top:8px"></div>
     </div>
   </div>
-  <table>
+  <div class="tbl"><table>
     <thead><tr><th>الاسم</th><th>جهة العمل</th><th>الموبايل</th><th>خط السير</th><th>الحالة</th><th></th></tr></thead>
     <tbody id="supRows"><tr><td colspan="6" class="empty">جاري التحميل…</td></tr></tbody>
-  </table>
+  </table></div>
 
   <div class="foot">الدورة بتتحرك لوحدها كل سبت ١٢:٠٠ ص · التبديل بيتنفّذ بعد موافقتك بس، وبيتسجل في السجل: مين، إمتى، من إيه لإيه</div>
 </div>
