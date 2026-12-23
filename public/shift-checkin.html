@@ -79,15 +79,7 @@
     </div>
 
 
-    <div class="card" id="supCard" style="display:none">
-      <div class="row" style="margin-bottom:10px"><b>مشرف خطك</b><span class="pill">من خطك</span></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-        <div><div style="font-weight:700" id="supName">—</div><div class="note" style="margin:2px 0 0;direction:ltr;unicode-bidi:embed" id="supPhone">—</div></div>
-        <div style="display:flex;gap:8px">
-          <a class="btn ghost" id="supCall" href="#" style="width:auto;padding:10px 16px;font-size:12.5px;margin:0;display:inline-flex;align-items:center;justify-content:center;min-height:44px">☎ اتصال</a>
-          <a class="btn wa" id="supWa" href="#" target="_blank" rel="noopener" style="width:auto;padding:10px 16px;font-size:12.5px;margin:0;display:inline-flex;align-items:center;justify-content:center;min-height:44px">✆ واتساب</a>
-        </div>
-      </div>
+          </div>
     </div>
 
     <div class="card">
@@ -109,7 +101,14 @@
         <div class="msg hide" id="swapMsg"></div>
       </div>
 
-      <div class="note" style="text-align:center">لو مستعجل، كلّم المسؤول على 01064901442</div>
+    </div>
+
+    <div class="card" id="helpCard">
+      <div style="font-weight:700;font-size:14.5px;margin-bottom:12px">لو عندك مشكلة كلّم المسؤول</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn ghost" id="helpCall" href="tel:+201064901442" style="width:auto;padding:10px 16px;font-size:12.5px;margin:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))"><defs><linearGradient id="phGradE" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#ffffff"/><stop offset="100%" stop-color="#dfe7f5"/></linearGradient></defs><path fill="url(#phGradE)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg> اتصال</a>
+        <a class="btn wa" id="helpWa" href="https://wa.me/201064901442" target="_blank" rel="noopener" aria-label="كلّم المسؤول على واتساب" style="width:auto;padding:10px 16px;font-size:12.5px;margin:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px"><svg viewBox="0 0 16 16" aria-hidden="true" style="width:16px;height:16px;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))"><defs><linearGradient id="waGradE" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="42%" stop-color="#f2fff8"/><stop offset="100%" stop-color="#8ee6b4"/></linearGradient></defs><path fill="url(#waGradE)" d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/></svg> واتساب</a>
+      </div>
     </div>
 
     <div class="card">
@@ -130,6 +129,16 @@
   function arDate(d) { var x = new Date(d + 'T00:00:00Z'); return AR[x.getUTCDay()] + ' ' + x.getUTCDate() + ' ' + MON[x.getUTCMonth()]; }
   function show(el, cls, txt) { el.className = 'msg ' + cls; el.textContent = txt; el.classList.remove('hide'); }
 
+  function helpLink() {
+    var parts = ['السلام عليكم،'];
+    if (st.name || st.code) {
+      parts.push('أنا' + (st.name ? (' ' + st.name) : '') + (st.code ? (' — كود ' + st.code) : '') + '،');
+    }
+    if (st.line) parts.push(st.line + '،');
+    parts.push('وعندي مشكلة محتاج أسأل فيها.');
+    return 'https://wa.me/201064901442?text=' + encodeURIComponent(parts.join(' '));
+  }
+
   function render() {
     $('weekLbl').textContent = st.days.length ? (arDate(st.days[0]) + ' ← ' + arDate(st.days[5])) : '—';
     $('todayLbl').textContent = arDate(st.today);
@@ -137,13 +146,7 @@
     $('regNote').textContent = st.registered ? 'سجلتها بنفسك.' : 'لسه ما سجلتش.';
     $('expectedBox').textContent = st.expected ? ('وردية ' + st.expected + ' · ' + (TIMES[st.expected] || '') + (st.line ? (' — ' + st.line) : '')) : 'لسه ورديتك ما اتحددتش';
 
-    if (st.supervisor) {
-      $('supCard').style.display = 'block';
-      $('supName').textContent = st.supervisor.name || '—';
-      $('supPhone').textContent = st.supervisor.phone || '—';
-      $('supCall').href = 'tel:' + String(st.supervisor.phone || '').replace(/[^0-9+]/g, '');
-      $('supWa').href = 'https://wa.me/' + (st.supervisor.wa || '');
-    } else { $('supCard').style.display = 'none'; }
+    $('helpWa').href = helpLink();
     var todayLog = st.logs.filter(function (x) { return x.day === st.today; }).pop();
     $('confirmBtn').textContent = todayLog ? 'مسجّل النهاردة ✓' : 'أنا راكب النهاردة';
     $('confirmBtn').disabled = !!todayLog;
