@@ -182,6 +182,16 @@ const supOut = (s) => ({
   lineId: s.lineId || '', status: s.status || 'approved', createdAt: s.createdAt || '', wa: supWaPhone(s.phone)
 });
 
+/* a rider is the line's supervisor when his phone matches the approved supervisor's phone */
+const isSup = (riderId, lineId) => {
+  const r = state.riders.find(x => x.id === riderId);
+  if (!r) return false;
+  const s = supEntry(lineId);
+  if (!s) return false;
+  const rp = supPhoneKey(r.phone);
+  return !!rp && rp === supPhoneKey(s.phone);
+};
+
 
 function shiftAudit(r, action, from, to, by) {
   if (!Array.isArray(state.shiftAudit)) state.shiftAudit = [];
@@ -705,6 +715,26 @@ async function handle(req, res) {
     return false;
   };
   const swapRequests = () => { if (!Array.isArray(state.swapRequests)) state.swapRequests = []; return state.swapRequests; };
+
+  /* ---- daily line report (read-only, Bearer token from REPORT_TOKEN) ----
+   * Aggregates only: line name, first boarding time, registered count.
+   * No employee records, no caching, not linked from any page. */
+  if (p === '/api/report/daily' && req.method === 'GET') {
+    const sec = String(process.env.REPORT_TOKEN || '');
+    const m = /^Bearer\s+(\S+)\s*$/i.exec(String(req.headers.authorization || ''));
+    let ok = false;
+    if (sec && m) {
+      const a = Buffer.from(m[1]), b = Buffer.from(sec);
+      ok = a.length === b.length && crypto.timingSafeEqual(a, b);
+    }
+    if (!ok) return send(res, 401, { error: 'auth' });
+    const rows = state.lines.filter(l => l.active).sort((x, y) => (x.position || 0) - (y.position || 0)).map(l => ({
+      line: l.name || '',
+      firstBoardingTime: l.time || '',
+      registeredCount: state.riders.filter(r => !r.deletedAt && r.lineId === l.id).length
+    }));
+    return send(res, 200, { generatedAt: new Date().toISOString(), lines: rows });
+  }
 
   if (p === '/api/public/shift-log' && req.method === 'GET') {
     if (!selfAllowed(req)) return send(res, 429, { error: 'rate' });
