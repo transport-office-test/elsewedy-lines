@@ -36,23 +36,28 @@ function validShift(n) { return n === 1 || n === 2 || n === 3; }
  *   pickedAt the timestamp the pick (or the last admin change) was made
  *   now      the shift that applies in the current week
  *   next     the shift that applies in the following week
- *   steps    how many Saturdays have passed since the pick
+ *   steps    how many Saturdays have passed since the pick (0 for a fixed employee)
+ *   fixed    true for a ثابت employee: the shift never moves
  */
 function shiftInfo(r, nowMs) {
   const now = (typeof nowMs === 'number') ? nowMs : Date.now();
   const picked = (r && validShift(r.shift)) ? r.shift : 0;
   const atMs = r && r.shiftPickedAt ? Date.parse(r.shiftPickedAt) : NaN;
-  if (!picked) return { picked: 0, pickedAt: '', now: 0, next: 0, steps: 0, week: weekStart(now) };
+  /* A fixed (ثابت) employee writes his shift once and it never moves.
+     A rotating (ورادي) employee's pick is anchored to the week it was made in. */
+  const fixed = !!(r && r.kind === 'fixed');
+  if (!picked) return { picked: 0, pickedAt: '', now: 0, next: 0, steps: 0, week: weekStart(now), fixed: fixed };
   /* a pick with no usable timestamp is treated as made in the current week */
   const base = isNaN(atMs) ? weekStart(now) : weekStart(atMs);
-  const steps = Math.round((weekStart(now) - base) / WEEK_MS);
+  const steps = fixed ? 0 : Math.round((weekStart(now) - base) / WEEK_MS);
   return {
     picked: picked,
     pickedAt: r.shiftPickedAt || '',
     now: shiftAt(picked, steps),
-    next: shiftAt(picked, steps + 1),
+    next: shiftAt(picked, steps + (fixed ? 0 : 1)),
     steps: steps,
-    week: weekStart(now)
+    week: weekStart(now),
+    fixed: fixed
   };
 }
 
