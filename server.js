@@ -738,6 +738,19 @@ async function handle(req, res) {
     return send(res, 200, { generatedAt: new Date().toISOString(), lines: rows });
   }
 
+  /* ---- shift audit rows (read-only, Bearer token from REPORT_TOKEN) ----
+   * Same rows the admin shift screen returns under "audit": the last 500
+   * pick/change records. No employee records beyond name + code, no caching. */
+  if (p === '/api/report/shift-audit' && req.method === 'GET') {
+    if (!reportTokenOk(req)) return send(res, 401, { error: 'auth' });
+    const all = Array.isArray(state.shiftAudit) ? state.shiftAudit : [];
+    const entries = all.slice(-500).reverse().map(a => ({
+      at: a.at || '', action: a.action || '', name: a.name || '', code: a.code || '',
+      from: a.from || 0, to: a.to || 0, by: a.by || ''
+    }));
+    return send(res, 200, { generatedAt: new Date().toISOString(), count: all.length, entries: entries });
+  }
+
   if (p === '/api/public/shift-log' && req.method === 'GET') {
     if (!selfAllowed(req)) return send(res, 429, { error: 'rate' });
     const m = selfMatch(clean(u.searchParams.get('code'), 40), clean(u.searchParams.get('name'), 80));
