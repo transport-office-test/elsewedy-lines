@@ -1943,7 +1943,8 @@ $('dlPC').onclick = async () => {
   var sbS=shiftBanner.querySelector('.md-t small'); if(sbS) sbS.textContent='ورديتك بتتغير كل سبت — اختارها مرة واحدة بس';
   var sbE=shiftBanner.querySelector('em'); if(sbE) sbE.textContent='و';
   var sbAr=shiftBanner.querySelector('.dd-arrow'); if(sbAr) sbAr.remove();
-  go.parentNode.insertBefore(shiftBanner,go);
+  var sbSlot=document.getElementById('dxShiftSlot');
+  if(sbSlot){ sbSlot.appendChild(shiftBanner); } else { go.parentNode.insertBefore(shiftBanner,go); }
   shiftBanner.onclick=function(){ openEdit(); setTimeout(function(){ if(edQ&&!cur) edQ.focus(); },180); };
 
   var $=function(id){return document.getElementById(id);};
