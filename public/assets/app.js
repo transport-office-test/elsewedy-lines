@@ -272,6 +272,8 @@ $('regBtn').onclick = async () => {
       (j.time ? `<div>${t('time')}: <b>${esc(j.time)}</b></div>` : '') +
       (j.time2 ? `<div>${t('shift2')}: <b>${esc(j.line2)} • ${esc(j.stop2)} • ${esc(String(j.time2))}</b></div>` : '') +
       (j.time3 ? `<div>${t('shift3')}: <b>${esc(j.line3)} • ${esc(j.stop3)} • ${esc(String(j.time3))}</b></div>` : '');
+    if(window.__elsRememberCode) window.__elsRememberCode(code);
+    if(window.__elsBadge) window.__elsBadge(kind==='flex'?'flex':'fixed');
     $('doneCard').classList.remove('hidden');
     $('regBtn').closest('.card').classList.add('hidden');
     $('nameIn').value = ''; $('codeIn').value = ''; $('deptIn').value = ''; $('stopIn').value = ''; $('timeIn').value = ''; $('stop2In').value = ''; $('time2In').value = ''; $('stop3In').value = ''; $('time3In').value = ''; $('workplaceSel').selectedIndex = 0; dd2.setId(null); dd3.setId(null); ['stopSel','stop2Sel','stop3Sel'].forEach(id => { const s = $(id); if (s && s.options.length) s.selectedIndex = 0; });
@@ -361,6 +363,7 @@ $('backToReg').onclick = () => show('reg');
       const d = await r.json();
       if (r.status === 429) { showErr(t('errRate')); return; }
       if (!d.found) { showErr(d.multi ? (d.code ? t('selfContactAdmin') : t('selfMultiName')) : t('selfNotFound')); return; }
+      if (window.__elsRememberCode) window.__elsRememberCode(d.code);
       if (window.__elsBadge) window.__elsBadge(d.kind);
       render(d);
     } catch (e) { showErr(t('selfNotFound')); }
@@ -1957,6 +1960,19 @@ $('dlPC').onclick = async () => {
     }catch(e){}
   };
   try{ if(localStorage.getItem('els-kind')==='flex') shiftBanner.classList.add('flexon'); }catch(e){}
+  /* لو الجهاز حافظ كود الموظف، اسأل السيرفر عن نوعه بس واظهر البادج للورادي من أول دخول */
+  window.__elsRememberCode=function(c){
+    try{ var k=String(c==null?'':c).replace(/[^0-9]/g,''); if(k) localStorage.setItem('els-code',k); }catch(e){}
+  };
+  try{
+    var savedCode=localStorage.getItem('els-code');
+    if(savedCode){
+      fetch('/api/public/kind',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:savedCode})})
+        .then(function(r){ return r.json(); })
+        .then(function(j){ if(j && j.found) window.__elsBadge(j.kind); })
+        .catch(function(){});
+    }
+  }catch(e){}
 
   var $=function(id){return document.getElementById(id);};
   var edQ=$('edQuery'), edStop=$('edStop'), edCard=$('edCard'), edErr=$('edErr'),
@@ -2079,6 +2095,7 @@ $('dlPC').onclick = async () => {
       +'</div>';
   }
   function renderShift(d){
+    if(window.__elsRememberCode && d && d.code) window.__elsRememberCode(d.code);
     if(window.__elsBadge) window.__elsBadge(d && d.kind);
     var box=$('edShift'); if(!box) return;
     if(!d || d.kind!=='flex'){ box.innerHTML=''; return; }
