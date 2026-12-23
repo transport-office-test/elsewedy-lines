@@ -1506,7 +1506,7 @@ async function handle(req, res) {
       target: {
         namespace: 'android_app',
         package_name: 'com.elsewedy.lines',
-        sha256_cert_fingerprints: ['F3:7E:AC:9C:0A:AD:8D:A2:DD:4A:37:8F:8C:20:AF:EE:53:06:E2:1C:BE:5F:B8:86:79:26:ED:63:7A:9B:AE:91']
+        sha256_cert_fingerprints: ['93:20:18:2A:1D:AC:C4:6C:B5:2A:98:C4:7E:46:6D:48:5E:04:A1:DE:D0:C9:52:59:09:FD:7C:7B:2E:11:62:B0', 'F3:7E:AC:9C:0A:AD:8D:A2:DD:4A:37:8F:8C:20:AF:EE:53:06:E2:1C:BE:5F:B8:86:79:26:ED:63:7A:9B:AE:91']
       }
     }]));
   }
