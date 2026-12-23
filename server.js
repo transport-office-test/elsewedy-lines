@@ -470,6 +470,18 @@ async function handle(req, res) {
 
   // public: register
   /* ---- employee self-service: find my own registration by code + triple name ---- */
+  /* status for a code this device already holds: only the shift kind, nothing else */
+  if (p === '/api/public/kind' && req.method === 'POST') {
+    if (!selfAllowed(req)) return send(res, 429, { error: 'rate' });
+    const b = await readBody(req);
+    const code = cleanCode(b && b.code);
+    if (!validCode(code)) return send(res, 200, { found: false });
+    const s0 = x => String(x || '').replace(/^0+/, '');
+    const m = state.riders.find(r => cleanCode(r.code) === code || (s0(r.code) && s0(r.code) === s0(code)));
+    if (!m) return send(res, 200, { found: false });
+    return send(res, 200, { found: true, kind: m.kind === 'flex' ? 'flex' : 'fixed' });
+  }
+
   if (p === '/api/public/my-line' && req.method === 'POST') {
     if (!selfAllowed(req)) return send(res, 429, { error: 'rate' });
     const b = await readBody(req);
