@@ -134,6 +134,15 @@ function send(res, code, obj, headers) {
 }
 const clean = (v, max) => String(v == null ? '' : v).trim().slice(0, max || 120);
 
+/* ---- read-only report token: Bearer header only, never a query string ---- */
+function reportTokenOk(req) {
+  const sec = String(process.env.REPORT_TOKEN || '');
+  const m = /^Bearer\s+(\S+)\s*$/i.exec(String(req.headers.authorization || ''));
+  if (!sec || !m) return false;
+  const a = Buffer.from(m[1]), b = Buffer.from(sec);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
 /* ---------------- rotating shifts (ورادي) ----------------
  * The pick is anchored to the week it was made in (see shift.js): a pick on
  * Saturday 26 Dec is that person's shift for the week of 26 Dec and first moves
@@ -720,14 +729,7 @@ async function handle(req, res) {
    * Aggregates only: line name, first boarding time, registered count.
    * No employee records, no caching, not linked from any page. */
   if (p === '/api/report/daily' && req.method === 'GET') {
-    const sec = String(process.env.REPORT_TOKEN || '');
-    const m = /^Bearer\s+(\S+)\s*$/i.exec(String(req.headers.authorization || ''));
-    let ok = false;
-    if (sec && m) {
-      const a = Buffer.from(m[1]), b = Buffer.from(sec);
-      ok = a.length === b.length && crypto.timingSafeEqual(a, b);
-    }
-    if (!ok) return send(res, 401, { error: 'auth' });
+    if (!reportTokenOk(req)) return send(res, 401, { error: 'auth' });
     const rows = state.lines.filter(l => l.active).sort((x, y) => (x.position || 0) - (y.position || 0)).map(l => ({
       line: l.name || '',
       firstBoardingTime: l.time || '',
@@ -875,7 +877,7 @@ async function handle(req, res) {
     });
   }
   if (p === '/api/admin/shift/week.xlsx') {
-    if (!needAdmin()) return;
+    if (!reportTokenOk(req) && !needAdmin()) return;
     const qw = u.searchParams.get('week') || '';
     const week = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(qw) ? qw : shiftWeekKey();
     const logs = shiftLogsArr().filter(x => x.week === week);
@@ -1348,7 +1350,7 @@ async function handle(req, res) {
   }
 
   if (p === '/api/admin/export.xlsx') {
-    if (!needAdmin()) return;
+    if (!reportTokenOk(req) && !needAdmin()) return;
     const dstr = new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10);
     const lineId = u.searchParams.get('line') || '';
     const flat = u.searchParams.get('flat') === '1';
