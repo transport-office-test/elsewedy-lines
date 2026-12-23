@@ -887,8 +887,39 @@ async function handle(req, res) {
         status: (kind === 'fixed' && !hasShift) ? 'noshift' : (todayRec ? (todayRec.changed ? 'changed' : 'logged') : 'missing')
       };
     });
+    /* the next-week roster: what every shift block looks like when the rotation moves on Saturday.
+       ثابت keeps his own shift; ورادي moves one step. */
+    const nextStart = shiftWeekStart() + SHIFT.WEEK_MS;
+    const next = (function () {
+      const buckets = { 1: { total: 0, fixed: 0, flex: 0, lines: {} }, 2: { total: 0, fixed: 0, flex: 0, lines: {} }, 3: { total: 0, fixed: 0, flex: 0, lines: {} } };
+      const unplaced = { total: 0, people: [] };
+      for (const r of live) {
+        const info = shiftInfo(r);
+        const n = info.next || 0;
+        const lineName = (state.lines.find(l => l.id === r.lineId) || {}).name || '';
+        const person = { name: r.name || '', code: r.code || '', kind: r.kind === 'flex' ? 'flex' : 'fixed' };
+        if (!n) { unplaced.total++; unplaced.people.push(Object.assign({ line: lineName }, person)); continue; }
+        const b = buckets[n];
+        b.total++;
+        if (person.kind === 'flex') b.flex++; else b.fixed++;
+        const L = b.lines[lineName] = b.lines[lineName] || { name: lineName, count: 0, fixed: 0, flex: 0, people: [] };
+        L.count++;
+        if (person.kind === 'flex') L.flex++; else L.fixed++;
+        L.people.push(person);
+      }
+      const shifts = [1, 2, 3].map(n => {
+        const b = buckets[n];
+        const lines = Object.keys(b.lines).map(k => {
+          const L = b.lines[k];
+          L.people.sort((a, b2) => String(a.name).localeCompare(String(b2.name), 'ar'));
+          return L;
+        }).sort((a, b2) => b2.count - a.count || String(a.name).localeCompare(String(b2.name), 'ar'));
+        return { shift: n, total: b.total, fixed: b.fixed, flex: b.flex, lines: lines };
+      });
+      return { weekStart: new Date(nextStart).toISOString().slice(0, 10), shifts: shifts, unplaced: unplaced };
+    })();
     return send(res, 200, {
-      week: week, days: weekDays(week), today: today,
+      week: week, days: weekDays(week), today: today, nextRoster: next,
       swap: { mode: swapState().mode, lineId: swapState().lineId || '' },
       stats: {
         total: rows.length,
