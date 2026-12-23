@@ -1787,6 +1787,19 @@ $('dlPC').onclick = async () => {
   }
 };
 
+/* التطبيق بقى بيتثبت من المتصفح — مفيش ملف APK قديم بيودّي على سيرفر متوقف */
+(function(){
+  var b=$('dlApp'); if(!b) return;
+  b.onclick = async () => {
+    if (deferredInstall) {
+      try { deferredInstall.prompt(); await deferredInstall.userChoice; } catch (e) {}
+      deferredInstall = null;
+      return;
+    }
+    var h=$('apkHint'); if (h) h.classList.toggle('hidden');
+  };
+})();
+
 ;
 
 (function(){
@@ -2291,7 +2304,7 @@ $('dlPC').onclick = async () => {
 /* ===== preview additions: per-line share link, full line editor, add/delete with rider move ===== */
 (function(){
   'use strict';
-  var BASE = (location.protocol === 'file:') ? 'https://elsewedy-lines.onrender.com' : location.origin;
+  var BASE = (location.protocol === 'file:') ? 'https://elsewedy-lines-c5qw.onrender.com' : location.origin;
   function E(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function toast(msg){
     var t = document.getElementById('pvToast');
