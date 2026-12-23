@@ -750,7 +750,7 @@ async function handle(req, res) {
       ok: true, name: m.name || '', code: m.code || '', line: line.name || '',
       week: week, days: weekDays(week), today: cairoDay(),
       registered: regShiftOf(m), expected: info.now || 0, swapOpen: swapOpenFor(m),
-      supervisor: (function(){ const s = supFor(m.lineId, info.now || 0); return s ? { name: s.name || '', phone: s.phone || '', wa: supWaPhone(s.phone) } : null; })(),
+      supervisor: null, /* employees see only the admin's own contact */
       logs: mine.map(x => ({ day: x.day, shift: x.shift, prev: x.prev, changed: !!x.changed, approved: !!x.approved, at: x.at }))
     });
   }
