@@ -499,7 +499,6 @@ async function handle(req, res) {
     const b = await readBody(req);
     const m = selfMatch(...selfArgs(b));
     if (m === 'multi' || !m) return send(res, 200, { ok: false, error: m === 'multi' ? 'multi' : 'nf' });
-    if (m.kind !== 'flex') return send(res, 400, { ok: false, error: 'notflex' });
     const n = Number(b.shift);
     if (!(n === 1 || n === 2 || n === 3)) return send(res, 400, { ok: false, error: 'shift' });
     if (m.shift === 1 || m.shift === 2 || m.shift === 3) return send(res, 200, { ok: false, error: 'locked', shift: shiftInfo(m) });
@@ -684,13 +683,20 @@ async function handle(req, res) {
     if (!needAdmin()) return;
     const live = state.riders.filter(r => !r.deletedAt);
     const flex = live.filter(r => r.kind === 'flex');
-    const picked = flex.filter(r => r.shift === 1 || r.shift === 2 || r.shift === 3);
-    const dist = [0, 0, 0];
-    picked.forEach(r => { dist[r.shift - 1]++; });
+    const fixedR = live.filter(r => r.kind !== 'flex');
+    const has = r => (r.shift === 1 || r.shift === 2 || r.shift === 3);
+    const picked = live.filter(has);
+    const dist = [0, 0, 0], flexDist = [0, 0, 0], fixedDist = [0, 0, 0], nextDist = [0, 0, 0];
+    flex.filter(has).forEach(r => { const s = shiftInfo(r); dist[s.now - 1]++; flexDist[s.now - 1]++; nextDist[s.next - 1]++; });
+    fixedR.filter(has).forEach(r => { const s = shiftInfo(r); dist[s.now - 1]++; fixedDist[s.now - 1]++; });
     return send(res, 200, {
       anchor: new Date(shiftWeekStart()).toISOString(), weekStart: new Date(shiftWeekStart()).toISOString(),
-      total: live.length, flex: flex.length, picked: picked.length, notPicked: flex.length - picked.length,
-      dist: dist, audit: (state.shiftAudit || []).slice(-200).reverse()
+      total: live.length, flex: flex.length, fixed: fixedR.length,
+      picked: picked.length, notPicked: live.length - picked.length,
+      flexPicked: flex.filter(has).length, flexNotPicked: flex.filter(r => !has(r)).length,
+      fixedPicked: fixedR.filter(has).length, fixedNotPicked: fixedR.filter(r => !has(r)).length,
+      dist: dist, flexDist: flexDist, fixedDist: fixedDist, nextDist: nextDist,
+      audit: (state.shiftAudit || []).slice(-200).reverse()
     });
   }
   if (p === '/api/admin/shift/set' && req.method === 'POST') {
@@ -698,7 +704,6 @@ async function handle(req, res) {
     const b = await readBody(req);
     const r = state.riders.find(x => x.id === clean(b.riderId, 40) && !x.deletedAt);
     if (!r) return send(res, 400, { error: 'nf' });
-    if (r.kind !== 'flex') return send(res, 400, { error: 'notflex' });
     const n = Number(b.shift);
     if (!(n === 0 || n === 1 || n === 2 || n === 3)) return send(res, 400, { error: 'shift' });
     const from = (r.shift === 1 || r.shift === 2 || r.shift === 3) ? r.shift : 0;
@@ -763,6 +768,7 @@ async function handle(req, res) {
       ok: true, name: m.name || '', code: m.code || '', line: line.name || '',
       week: week, days: weekDays(week), today: cairoDay(),
       registered: regShiftOf(m), expected: info.now || 0, swapOpen: swapOpenFor(m),
+      kind: m.kind === 'flex' ? 'flex' : 'fixed', picked: info.picked || 0, next: info.next || 0,
       supervisor: null, /* employees see only the admin's own contact */
       logs: mine.map(x => ({ day: x.day, shift: x.shift, prev: x.prev, changed: !!x.changed, approved: !!x.approved, at: x.at }))
     });
@@ -772,10 +778,11 @@ async function handle(req, res) {
     const b = await readBody(req);
     const m = selfMatch(...selfArgs(b));
     if (m === 'multi' || !m) return send(res, 200, { ok: false, error: m === 'multi' ? 'multi' : 'nf' });
-    if (m.kind !== 'flex') return send(res, 400, { ok: false, error: 'notflex' });
     const day = cairoDay();
     const week = shiftWeekKey();
     const expected = shiftInfo(m).now || 0;
+    /* a ثابت employee registers against his own fixed shift; he has to write it once first */
+    if (!expected) return send(res, 200, { ok: false, error: 'nopick' });
     const wanted = Number(b.shift);
     const n = (wanted === 1 || wanted === 2 || wanted === 3) ? wanted : expected;
     if (!n) return send(res, 400, { ok: false, error: 'shift' });
@@ -859,21 +866,25 @@ async function handle(req, res) {
     const week = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(qw) ? qw : shiftWeekKey();
     const logs = shiftLogsArr().filter(x => x.week === week);
     const today = cairoDay();
-    const live = state.riders.filter(r => !r.deletedAt && r.kind === 'flex');
+    const live = state.riders.filter(r => !r.deletedAt);
     const rows = live.map(r => {
       const line = state.lines.find(l => l.id === r.lineId) || {};
       const st = (line.stops || []).find(s => s.id === r.stopId);
       const mine = logs.filter(x => x.riderId === r.id).sort((a, b2) => a.day.localeCompare(b2.day));
       const todayRec = mine.filter(x => x.day === today).pop();
       const last = mine.slice().reverse().find(x => x.changed) || null;
+      const kind = r.kind === 'flex' ? 'flex' : 'fixed';
+      const hasShift = (r.shift === 1 || r.shift === 2 || r.shift === 3);
       return {
         id: r.id, name: r.name || '', code: r.code || '', department: r.department || '',
         line: line.name || '', station: r.stopName || (st ? st.name : ''), time: r.time || '',
+        kind: kind, rotates: kind === 'flex',
         expected: shiftInfo(r).now || 0, registered: todayRec ? todayRec.shift : 0,
         supervisor: (function(){ const s = supFor(r.lineId, shiftInfo(r).now || 0); return s ? { name: s.name || '', phone: s.phone || '', wa: supWaPhone(s.phone) } : null; })(),
         changed: !!(todayRec && todayRec.changed),
         lastChange: last ? { day: last.day, from: last.prev, to: last.shift, at: last.at } : null,
-        status: todayRec ? (todayRec.changed ? 'changed' : 'logged') : 'missing'
+        /* a ثابت employee who has not written his fixed shift yet is not "missing" - he has nothing to be checked against */
+        status: (kind === 'fixed' && !hasShift) ? 'noshift' : (todayRec ? (todayRec.changed ? 'changed' : 'logged') : 'missing')
       };
     });
     return send(res, 200, {
@@ -883,7 +894,10 @@ async function handle(req, res) {
         total: rows.length,
         logged: rows.filter(x => x.registered).length,
         changed: rows.filter(x => x.changed).length,
-        missing: rows.filter(x => !x.registered).length
+        missing: rows.filter(x => !x.registered && x.status !== 'noshift').length,
+        noshift: rows.filter(x => x.status === 'noshift').length,
+        fixed: rows.filter(x => x.kind === 'fixed').length,
+        flex: rows.filter(x => x.kind === 'flex').length
       },
       rows: rows,
       changes: logs.filter(x => x.changed).sort((a, b2) => String(b2.at).localeCompare(String(a.at))).slice(0, 300)
@@ -894,23 +908,28 @@ async function handle(req, res) {
     const qw = u.searchParams.get('week') || '';
     const week = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(qw) ? qw : shiftWeekKey();
     const logs = shiftLogsArr().filter(x => x.week === week);
-    const live = state.riders.filter(r => !r.deletedAt && r.kind === 'flex');
-    const rows = [['الاسم', 'الكود', 'القسم', 'الخط', 'المحطة', 'الميعاد', 'الوردية المفروضة', 'الوردية المسجلة', 'الحالة', 'المشرف', 'رقم المشرف']];
-    let logged = 0, changed = 0;
+    const live = state.riders.filter(r => !r.deletedAt);
+    const rows = [['الاسم', 'الكود', 'القسم', 'الخط', 'المحطة', 'الميعاد', 'نوع الوردية', 'الوردية المفروضة', 'الوردية المسجلة', 'الحالة', 'المشرف', 'رقم المشرف']];
+    let logged = 0, changed = 0, noshift = 0, nfixed = 0;
     for (const r of live) {
       const line = state.lines.find(l => l.id === r.lineId) || {};
       const st = (line.stops || []).find(s => s.id === r.stopId);
       const mine = logs.filter(x => x.riderId === r.id).sort((a, b2) => a.day.localeCompare(b2.day));
       const lastRec = mine[mine.length - 1];
+      const fixed = r.kind !== 'flex';
+      if (fixed) nfixed++;
       const expected = shiftInfo(r).now || 0;
       const hasChange = mine.some(x => x.changed);
-      const status = !lastRec ? 'ما سجلش' : (hasChange ? 'غيّر' : 'سجّل');
+      const noShift = fixed && !expected;
+      const status = noShift ? 'ما كتبش ورديته' : (!lastRec ? 'ما سجلش' : (hasChange ? 'غيّر' : 'سجّل'));
       if (lastRec) logged++;
       if (hasChange) changed++;
+      if (noShift) noshift++;
       const sup = supFor(r.lineId, expected);
       rows.push([
         r.name || '', r.code || '', r.department || '', line.name || '',
         r.stopName || (st ? st.name : ''), r.time || '',
+        fixed ? 'ثابتة (مش بتتحرك)' : 'ورادي',
         expected ? String(expected) : '—',
         lastRec ? String(lastRec.shift) : '—',
         status,
@@ -919,8 +938,9 @@ async function handle(req, res) {
       ]);
     }
     const title = 'شيت الورديات — الأسبوع من السبت ' + week + ' للخميس ' + weekDays(week)[5]
-      + ' · سجّلوا ' + logged + ' · غيّروا ' + changed + ' · ما سجلوش ' + (live.length - logged);
-    const buf = buildXlsx('الورديات', rows, { title: title, centerCols: [1, 6, 7, 8] });
+      + ' · سجّلوا ' + logged + ' · غيّروا ' + changed + ' · ما سجلوش ' + (live.length - logged - noshift)
+      + ' · ثابت ' + nfixed + ' · ورادي ' + (live.length - nfixed);
+    const buf = buildXlsx('الورديات', rows, { title: title, centerCols: [1, 6, 7, 8, 9] });
     res.writeHead(200, { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': 'attachment; filename="weekly-shifts-' + week + '.xlsx"' });
     return res.end(buf);
   }
