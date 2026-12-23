@@ -1336,19 +1336,20 @@ $('logBtn').onclick = openLog;
 $('logClose').onclick = () => $('logModal').classList.add('hidden');
 $('logModal').addEventListener('click', e => { if (e.target === $('logModal')) $('logModal').classList.add('hidden'); });
 
-/* ---------- rotating shifts (ورادي): week-anchored rows + statistics ---------- */
-let SHIFT_FILTER = 'all';
+/* ---------- shifts: ثابت (written once, never moves) + ورادي (rotates weekly) ---------- */
+let SHIFT_FILTER = 'all';   // all | fixed | flex | picked | not
 function shiftLabA(n){ return n === 1 ? 'الوردية الأولى' : n === 2 ? 'الوردية التانية' : n === 3 ? 'الوردية التالتة' : '—'; }
 function shiftNumA(n){ return n === 1 ? '١' : n === 2 ? '٢' : n === 3 ? '٣' : '—'; }
+function shiftKindA(r){ return (r && r.kind === 'flex') ? 'ورادي' : 'ثابت'; }
 function shiftRows(){
   const out = [];
   ((ADMIN_DATA && ADMIN_DATA.lines) || []).forEach(l => (l.riders || []).forEach(r => {
-    if (r.kind === 'flex') out.push(Object.assign({ lineName: l.name }, r));
+    out.push(Object.assign({ lineName: l.name }, r));
   }));
   return out;
 }
-/* same rule as shift.js on the server: a pick belongs to the week it was made in
-   and moves one step every Saturday 00:00 Cairo */
+/* same rule as shift.js on the server: a rotating pick belongs to the week it was made in
+   and moves one step every Saturday 00:00 Cairo; a fixed pick never moves */
 const SHIFT_WEEK_MS = 7 * 24 * 3600 * 1000;
 const SHIFT_CAIRO_MS = 2 * 3600 * 1000;
 function shiftWeekStart(ts){
@@ -1359,16 +1360,17 @@ function shiftWeekStart(ts){
 function shiftStep(picked, steps){ return ((picked - 1 + steps) % 3 + 3) % 3 + 1; }
 function shiftInfo(r){
   const picked = (r && r.shift >= 1 && r.shift <= 3) ? r.shift : 0;
-  if (!picked) return { picked: 0, now: 0, next: 0 };
+  const fixed = !!(r && r.kind !== 'flex');
+  if (!picked) return { picked: 0, now: 0, next: 0, fixed: fixed };
   const at = r.shiftPickedAt ? Date.parse(r.shiftPickedAt) : NaN;
   const base = isNaN(at) ? shiftWeekStart(Date.now()) : shiftWeekStart(at);
-  const steps = Math.round((shiftWeekStart(Date.now()) - base) / SHIFT_WEEK_MS);
-  return { picked: picked, now: shiftStep(picked, steps), next: shiftStep(picked, steps + 1) };
+  const steps = fixed ? 0 : Math.round((shiftWeekStart(Date.now()) - base) / SHIFT_WEEK_MS);
+  return { picked: picked, now: shiftStep(picked, steps), next: shiftStep(picked, steps + (fixed ? 0 : 1)), fixed: fixed };
 }
 const SHIFT_PCT = (n, tot) => tot ? (Math.round(n / tot * 1000) / 10) + '%' : '—';
 const SHIFT_CARD = 'background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);border-radius:14px';
 function shiftKpi(n, label, color){
-  return '<div style="' + SHIFT_CARD + ';padding:12px 10px;text-align:center">'
+  return '<div style="' + SHIFT_CARD + ';padding:12px 8px;text-align:center">'
     + '<div style="font-size:24px;font-weight:800;color:' + (color || '#F2F4F8') + '">' + n + '</div>'
     + '<div style="font-size:11.5px;color:#9AA6B9;margin-top:2px">' + label + '</div></div>';
 }
@@ -1376,39 +1378,47 @@ function shiftTrack(n, tot){
   return '<span style="flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.09);overflow:hidden;display:block">'
     + '<span style="display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#F2455A,#B3182B);width:' + (tot ? Math.max(3, Math.round(n / tot * 100)) : 0) + '%"></span></span>';
 }
-function shiftStatsHtml(rows, totalReg){
-  const picked = rows.filter(r => shiftInfo(r).picked);
-  const cur = [0, 0, 0], nxt = [0, 0, 0];
-  picked.forEach(r => { const s = shiftInfo(r); cur[s.now - 1]++; nxt[s.next - 1]++; });
+function shiftStatsHtml(rows){
+  const fixedRows = rows.filter(r => r.kind !== 'flex');
+  const flexRows = rows.filter(r => r.kind === 'flex');
+  const pFixed = fixedRows.filter(r => shiftInfo(r).picked);
+  const pFlex = flexRows.filter(r => shiftInfo(r).picked);
+  const cur = [0, 0, 0], nxt = [0, 0, 0], fxd = [0, 0, 0];
+  pFlex.forEach(r => { const s = shiftInfo(r); cur[s.now - 1]++; nxt[s.next - 1]++; });
+  pFixed.forEach(r => { const s = shiftInfo(r); fxd[s.now - 1]++; });
+  const totPicked = pFixed.length + pFlex.length;
   const byLine = {};
-  picked.forEach(r => {
+  pFlex.forEach(r => {
     const b = byLine[r.lineName] = byLine[r.lineName] || { n: 0, s: [0, 0, 0] };
     b.n++; b.s[shiftInfo(r).now - 1]++;
   });
   const lines = Object.keys(byLine).map(k => ({ name: k, n: byLine[k].n, s: byLine[k].s }))
-    .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, 'ar')).slice(0, 10);
+    .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, 'ar')).slice(0, 8);
   const max = lines.reduce((m, x) => Math.max(m, x.n), 0) || 1;
-  const weekCard = (title, arr) => '<div style="' + SHIFT_CARD + ';padding:10px 12px;flex:1 1 240px;min-width:0">'
+  const weekCard = (title, arr, tot, sub) => '<div style="' + SHIFT_CARD + ';padding:10px 12px;flex:1 1 240px;min-width:0">'
     + '<div style="font-size:12px;color:#9AA6B9;margin-bottom:8px">' + title + '</div>'
     + [1, 2, 3].map(n => '<div style="display:flex;align-items:center;gap:8px;margin:6px 0">'
       + '<span style="width:80px;flex:0 0 auto;font-size:12px;color:#C9D2E0">' + shiftLabA(n) + '</span>'
-      + shiftTrack(arr[n - 1], picked.length)
+      + shiftTrack(arr[n - 1], tot)
       + '<b style="font-size:12.5px;min-width:24px;text-align:left;color:#F2F4F8">' + arr[n - 1] + '</b>'
-      + '<span style="font-size:11px;color:#9AA6B9;min-width:44px;text-align:left">' + SHIFT_PCT(arr[n - 1], picked.length) + '</span>'
+      + '<span style="font-size:11px;color:#9AA6B9;min-width:44px;text-align:left">' + SHIFT_PCT(arr[n - 1], tot) + '</span>'
       + '</div>').join('')
+    + (sub ? '<div style="font-size:11px;color:#7d8aa0;margin-top:6px">' + sub + '</div>' : '')
     + '</div>';
   return '<div class="shift-kpis">'
-      + shiftKpi(rows.length, 'ورادي')
-      + shiftKpi(picked.length, 'اختاروا', '#4ade80')
-      + shiftKpi(rows.length - picked.length, 'لسه ما اختاروش', '#e0a252')
-      + shiftKpi(totalReg, 'إجمالي المسجلين')
+      + shiftKpi(rows.length, 'كل المسجلين')
+      + shiftKpi(fixedRows.length, 'ثابت', '#E8A632')
+      + shiftKpi(flexRows.length, 'ورادي', '#7fb2ff')
+      + shiftKpi(totPicked, 'اختاروا', '#4ade80')
+      + shiftKpi(rows.length - totPicked, 'لسه ما اختاروش', '#e0a252')
       + '</div>'
     + '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">'
-      + weekCard('توزيع الأسبوع ده (من اللي اختاروا)', cur)
-      + weekCard('توزيع الأسبوع الجاي', nxt)
+      + weekCard('الورادي — توزيع الأسبوع ده', cur, pFlex.length, pFlex.length + ' ورادي اختاروا')
+      + weekCard('الورادي — توزيع الأسبوع الجاي', nxt, pFlex.length, 'بعد حركة السبت')
+      + weekCard('الثابت — توزيع الورديات', fxd, pFixed.length, pFixed.length + ' ثابت كتبوا ورديتهم')
       + '</div>'
     + '<div style="' + SHIFT_CARD + ';padding:10px 12px;margin-bottom:12px">'
-      + '<div style="font-size:12px;color:#9AA6B9;margin-bottom:8px">أعلى الخطوط بالورادي (والتقسيم على الورديات دلوقتي)</div>'
+      + '<div style="font-size:12px;color:#9AA6B9;margin-bottom:8px">أعلى الخطوط بالورادي (وردية الأسبوع ده)</div>'
       + (lines.length ? lines.map(x => '<div style="display:flex;align-items:center;gap:8px;margin:6px 0">'
           + '<span style="font-size:12px;color:#C9D2E0;min-width:120px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(x.name) + '</span>'
           + shiftTrack(x.n, max)
@@ -1416,7 +1426,7 @@ function shiftStatsHtml(rows, totalReg){
           + '<span style="display:flex;gap:4px">' + [1, 2, 3].map(n => '<span style="font-size:10.5px;white-space:nowrap;padding:1px 6px;border:1px solid rgba(255,255,255,.10);border-radius:999px;color:#C9D2E0">' + shiftNumA(n) + ' ' + x.s[n - 1] + '</span>').join(' ') + '</span>'
           + '</div>').join('') : '<div style="text-align:center;padding:10px;color:#9AA6B9">لسه محدش اختار — التقسيم هيظهر أول ما الناس تختار</div>')
       + '</div>'
-    + (picked.length ? '' : '<div style="font-size:12px;margin-bottom:10px;color:#e0a252">كل الأرقام فوق صفر لأن محدش اختار ورديته لسه — اللي ما اختارش مش محسوب في أي وردية.</div>');
+    + (totPicked ? '' : '<div style="font-size:12px;margin-bottom:10px;color:#e0a252">الأرقام فوق صفر لأن محدش اختار ورديته لسه — اللي ما اختارش مش محسوب في أي وردية.</div>');
 }
 async function renderShifts(){
   const box = $('shiftList');
@@ -1424,13 +1434,14 @@ async function renderShifts(){
   let j = null;
   try { j = await api('/api/admin/shifts'); } catch (e) { j = null; }
   const rows = shiftRows();
-  const localTotal = ((ADMIN_DATA && ADMIN_DATA.lines) || []).reduce((n, l) => n + (l.riders || []).length, 0);
-  const totalReg = (j && typeof j.total === 'number') ? j.total : localTotal;
   const stats = $('shiftStats');
-  if (stats) stats.innerHTML = shiftStatsHtml(rows, totalReg);
+  if (stats) stats.innerHTML = shiftStatsHtml(rows);
   const q = normQ(($('shiftQ').value || '').trim());
   let list = rows.filter(r => {
     const p = !!shiftInfo(r).picked;
+    const flex = r.kind === 'flex';
+    if (SHIFT_FILTER === 'fixed' && flex) return false;
+    if (SHIFT_FILTER === 'flex' && !flex) return false;
     if (SHIFT_FILTER === 'picked' && !p) return false;
     if (SHIFT_FILTER === 'not' && p) return false;
     if (!q) return true;
@@ -1447,10 +1458,15 @@ async function renderShifts(){
       return `<button class="btn small ${act ? '' : 'ghost'}" type="button" data-sset="${n}" data-rid="${esc(r.id)}" style="min-width:34px;padding:5px 7px">${lbl}</button>`;
     }).join('');
     const cell = (lab, v) => `<span style="font-size:11px;border:1px solid rgba(255,255,255,.10);border-radius:999px;padding:2px 8px;color:${v ? '#4ade80' : '#8b97aa'}">${lab}: ${v ? shiftLabA(v) : '—'}</span>`;
-    return `<div class="mrow"><div class="t1">${esc(r.name)} <span class="mut">${r.code ? '• ' + esc(r.code) : ''}</span>${on ? '' : ' <span class="badge" style="color:#e0a252">لسه ما اختارش</span>'}</div>`
+    const kindTag = `<span style="font-size:10.5px;padding:1px 8px;border-radius:999px;border:1px solid ${r.kind === 'flex' ? 'rgba(127,178,255,.45)' : 'rgba(232,166,50,.45)'};background:${r.kind === 'flex' ? 'rgba(127,178,255,.12)' : 'rgba(232,166,50,.12)'};color:${r.kind === 'flex' ? '#7fb2ff' : '#E8A632'}">${shiftKindA(r)}</span>`;
+    const pills = !on ? ''
+      : (r.kind === 'flex'
+        ? cell('الأسبوع ده', s.now) + cell('الأسبوع الجاي', s.next)
+        : cell('ورديته الثابتة', s.now));
+    return `<div class="mrow" style="display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0;flex:1 1 240px"><div class="t1">${esc(r.name)} <span class="mut">${r.code ? '• ' + esc(r.code) : ''}</span> ${kindTag}${on ? '' : ' <span class="badge" style="color:#e0a252">لسه ما اختارش</span>'}</div>`
       + `<div class="t2">${esc(r.lineName)}${r.shiftPickedAt ? ' • اختار ' + fmtAt(r.shiftPickedAt) : ''}</div>`
-      + `<div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap">${cell('وردية الأسبوع ده', s.now)}${cell('وردية الأسبوع الجاي', s.next)}</div>`
-      + `<div style="margin-top:7px;display:flex;gap:6px">${btns}</div></div>`;
+      + (pills ? `<div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap">${pills}</div>` : '')
+      + `</div><div style="display:flex;gap:6px;flex:none;align-self:center">${btns}</div></div>`;
   }).join('') || `<div class="mut" style="text-align:center;padding:18px">مفيش نتايج</div>`;
   if (list.length > shown.length) box.innerHTML += `<div class="mut" style="text-align:center;padding:10px">معروض ${shown.length} من ${list.length} — ابحث لتضييق النتايج</div>`;
   box.querySelectorAll('[data-sset]').forEach(b => b.onclick = async () => {
@@ -1464,21 +1480,24 @@ async function renderShifts(){
   if (!bar || document.getElementById('shiftBtn')) return;
   if (!document.getElementById('shiftStatsStyle')) {
     const st = document.createElement('style'); st.id = 'shiftStatsStyle';
-    st.textContent = '#shiftStats .shift-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}'
-      + '@media(max-width:600px){#shiftStats .shift-kpis{grid-template-columns:repeat(2,1fr)}}'
+    st.textContent = '#shiftStats .shift-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px}'
+      + '@media(max-width:700px){#shiftStats .shift-kpis{grid-template-columns:repeat(2,1fr)}}'
+      + '#shiftModal .modal-card{max-width:820px;width:min(820px,96vw)}'
       + '#shiftStats *{min-width:0;box-sizing:border-box}';
     document.head.appendChild(st);
   }
   const btn = document.createElement('button');
-  btn.type = 'button'; btn.id = 'shiftBtn'; btn.className = 'btn small ghost'; btn.textContent = 'الورادي';
+  btn.type = 'button'; btn.id = 'shiftBtn'; btn.className = 'btn small ghost'; btn.textContent = 'الورديات';
   bar.insertBefore(btn, $('logBtn').nextSibling);
   const bg = document.createElement('div');
   bg.className = 'modal-bg hidden'; bg.id = 'shiftModal';
   bg.innerHTML = '<div class="modal-card">'
-    + '<div class="modal-head"><h2>الورادي — ورديات الموظفين</h2><button class="icon-btn" id="shiftClose" type="button">✕</button></div>'
+    + '<div class="modal-head"><h2>الورديات — كل الموظفين</h2><button class="icon-btn" id="shiftClose" type="button">✕</button></div>'
     + '<div id="shiftStats" style="padding:0 2px 12px"></div>'
     + '<div style="display:flex;gap:8px;flex-wrap:wrap;padding:0 2px 10px">'
     + '<button class="btn small ghost" type="button" id="shiftFAll">الكل</button>'
+    + '<button class="btn small ghost" type="button" id="shiftFFixed">ثابت</button>'
+    + '<button class="btn small ghost" type="button" id="shiftFFlex">ورادي</button>'
     + '<button class="btn small ghost" type="button" id="shiftFPicked">اختاروا</button>'
     + '<button class="btn small ghost" type="button" id="shiftFNot">لسه ما اختاروش</button>'
     + '<input class="search" id="shiftQ" style="flex:1;margin:0" placeholder="ابحث باسم أو كود أو خط…">'
@@ -1490,6 +1509,8 @@ async function renderShifts(){
   $('shiftClose').onclick = () => bg.classList.add('hidden');
   bg.addEventListener('click', e => { if (e.target === bg) bg.classList.add('hidden'); });
   $('shiftFAll').onclick = () => { SHIFT_FILTER = 'all'; renderShifts(); };
+  $('shiftFFixed').onclick = () => { SHIFT_FILTER = 'fixed'; renderShifts(); };
+  $('shiftFFlex').onclick = () => { SHIFT_FILTER = 'flex'; renderShifts(); };
   $('shiftFPicked').onclick = () => { SHIFT_FILTER = 'picked'; renderShifts(); };
   $('shiftFNot').onclick = () => { SHIFT_FILTER = 'not'; renderShifts(); };
   $('shiftQ').addEventListener('input', () => renderShifts());
