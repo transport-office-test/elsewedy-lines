@@ -365,7 +365,11 @@ function renderMonth(){
   $('monthHost').innerHTML = '<table class="mtab"><thead>' + head + '</thead><tbody>' + body + '</tbody></table>';
   if (todayNum) {
     var th = $('monthHost').querySelector('th[data-day="' + todayNum + '"]');
-    if (th) try { th.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch(e) {}
+    var wrap = document.querySelector('.mwrap');
+    if (th && wrap) {
+      var wr = wrap.getBoundingClientRect(), tr = th.getBoundingClientRect();
+      wrap.scrollLeft += (tr.left + tr.width / 2) - (wr.left + wr.width / 2);
+    }
   }
 }
 
