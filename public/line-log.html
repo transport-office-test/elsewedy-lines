@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سجل الخطوط اليومي — السويدي إيجيتك</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#070A0F;color:#E9EDF3;font-family:'Noto Kufi Arabic',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:12px 14px 92px}
+header.brand{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 14px}
+.elogo-w{display:inline-flex;align-items:center;background:#fff;border-radius:10px;padding:5px 9px}
+.elogo{height:26px;width:auto;display:block}
+.hact{display:flex;gap:7px;align-items:center}
+.lnk{font-family:inherit;font-size:11.5px;font-weight:700;color:#C9CFDA;background:#111722;border:1px solid #242C3B;
+  border-radius:10px;padding:7px 11px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.lnk:active{background:#1A2230}
+.datebar{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:0 0 10px}
+.datebar b{font-size:19px;font-weight:800;letter-spacing:-.01em}
+.datebar small{display:block;font-size:11px;color:#8B96A8;margin-top:2px}
+.sum{display:flex;gap:8px;margin:0 0 12px}
+.sum div{flex:1;border-radius:14px;border:1px solid #1E2634;background:linear-gradient(160deg,#121821,#0A0E14);padding:9px 6px;text-align:center}
+.sum b{display:block;font-size:17px;font-weight:800}
+.sum span{display:block;font-size:10px;color:#8B96A8;margin-top:2px}
+
+/* ---- line card ---- */
+.card2{border-radius:18px;border:1px solid #242C3B;background:linear-gradient(160deg,#161D29,#0C1119);
+  box-shadow:0 14px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.05);padding:13px 14px;margin-bottom:10px}
+.card2 .top{display:flex;align-items:center;gap:9px}
+.card2 .nm{flex:1;min-width:0;font-size:14.5px;font-weight:700;color:#F5F7FA;line-height:1.35}
+.misspill{font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid #2B3444;background:#0C1119;color:#8B96A8;
+  font-family:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+.misspill.on{background:rgba(120,26,38,.35);border-color:rgba(226,58,78,.55);color:#FFA6B0}
+.slots{margin-top:11px;display:flex;flex-direction:column;gap:7px}
+.slot{display:flex;align-items:center;gap:9px}
+.slot .lbl{width:76px;flex:none;font-size:11px;color:#7E8A9C;font-weight:700}
+.slot .lbl.on{color:#AEB8C8}
+.tbtn{flex:1;min-height:44px;border-radius:12px;border:1px dashed #2B3444;background:#0A0F16;color:#6E7A8C;
+  font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.tbtn.set{border-style:solid;border-color:rgba(74,222,128,.32);background:rgba(24,60,42,.24);color:#7BE0A6;font-size:15px}
+.tbtn input{width:70px;background:transparent;border:0;color:inherit;font-family:inherit;font-size:15px;font-weight:700;
+  text-align:center;outline:none;font-variant-numeric:tabular-nums}
+.tbtn.busy{opacity:.6}
+.card2.miss{opacity:.9}
+.card2.miss .tbtn{opacity:.45}
+.hint{font-size:10.5px;color:#6E7A8C;margin:0 2px 10px}
+
+/* ---- month ---- */
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+.mhead b{font-size:14px}
+.mnav{display:flex;align-items:center;gap:6px}
+.mnav button{min-width:34px;min-height:34px;border-radius:10px;border:1px solid #242C3B;background:#111722;color:#C9CFDA;
+  font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.exp{min-height:40px;padding:0 14px;border-radius:12px;border:1px solid #FF6477;
+  background:linear-gradient(180deg,#ED3350,#B40D25);color:#fff;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.mwrap{border-radius:16px;border:1px solid #1E2634;background:#0B1017;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.mtab{border-collapse:separate;border-spacing:0;font-size:11px}
+.mtab th,.mtab td{padding:0;text-align:center;vertical-align:middle}
+.mtab thead th{position:sticky;top:0;background:#0E141D;color:#77839A;font-weight:700;font-size:10px;
+  padding:6px 0 7px;border-bottom:1px solid #1E2634;min-width:74px}
+.mtab thead th .dn{display:block;font-size:11px;font-weight:800;color:#C9CFDA;line-height:1.4}
+.mtab thead th .dd{display:block;font-size:8.5px;font-weight:600;color:#6E7A8C;line-height:1.3}
+.mtab thead th.mh{position:sticky;inset-inline-start:0;z-index:3;background:#0E141D;text-align:start;padding:8px 12px;
+  min-width:142px;border-inline-end:1px solid #1E2634}
+.mtab tbody th.mh{position:sticky;inset-inline-start:0;z-index:2;background:#0B1017;text-align:start;
+  padding:9px 12px;font-size:11.5px;font-weight:700;color:#E9EDF3;white-space:nowrap;
+  border-inline-end:1px solid #1E2634;border-bottom:1px solid #131A24}
+.mtab td{border-bottom:1px solid #131A24;border-inline-start:1px solid #0F151E;padding:6px 3px;height:58px}
+.mtab tbody tr:nth-child(even) th.mh,.mtab tbody tr:nth-child(even) td{background:#0C1219}
+.cell .s{display:flex;align-items:center;justify-content:center;gap:3px;line-height:1.6;white-space:nowrap}
+.cell .s i{font-style:normal;font-size:8px;color:#7E8A9C}
+.cell .s b{font-weight:700;font-size:10px;color:#7BE0A6;font-variant-numeric:tabular-nums}
+.cell.miss{color:#FF8A96;font-size:13px;font-weight:700}
+.cell.emp{color:#2B3444;font-size:12px}
+.legend{display:flex;gap:14px;margin:10px 0 0;font-size:10.5px;color:#77839A;flex-wrap:wrap}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-inline-end:5px}
+
+.tabs{position:fixed;inset-inline:0;bottom:0;display:flex;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(7,10,15,0),rgba(7,10,15,.96) 40%);backdrop-filter:blur(6px);max-width:1120px;margin:0 auto}
+.tabs button{flex:1;min-height:46px;border-radius:14px;border:1px solid #242C3B;background:#111722;color:#B9C2D0;
+  font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.tabs button.on{background:linear-gradient(180deg,#ED3350,#B40D25);border-color:#FF6477;color:#fff;box-shadow:0 12px 22px rgba(200,16,46,.34)}
+
+/* ---- login ---- */
+.logcard{max-width:360px;margin:30px auto;border-radius:18px;border:1px solid #242C3B;background:linear-gradient(160deg,#161D29,#0C1119);padding:18px}
+.logcard h2{margin:0 0 4px;font-size:16px}
+.logcard p{margin:0 0 14px;font-size:11.5px;color:#8B96A8}
+.logcard input{width:100%;min-height:44px;margin-bottom:9px;border-radius:12px;border:1px solid #2B3444;background:#0A0F16;
+  color:#E9EDF3;font-family:inherit;font-size:13px;padding:0 12px;outline:none}
+.logcard button{width:100%;min-height:44px;border-radius:12px;border:1px solid #FF6477;background:linear-gradient(180deg,#ED3350,#B40D25);
+  color:#fff;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.err{color:#FFA6B0;font-size:11.5px;margin-top:8px;min-height:16px}
+
+/* ---- picker sheet ---- */
+.sheet{position:fixed;inset:0;background:rgba(4,6,10,.72);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet .in{width:100%;max-width:560px;max-height:86vh;display:flex;flex-direction:column;background:#0B1017;
+  border:1px solid #242C3B;border-radius:18px 18px 0 0;padding:14px}
+.sheet h3{margin:0 0 4px;font-size:15px}
+.sheet .sub{font-size:11px;color:#8B96A8;margin:0 0 10px}
+.picklist{overflow:auto;flex:1;-webkit-overflow-scrolling:touch}
+.pickrow{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid #131A24;font-size:13px}
+.pickrow input{width:20px;height:20px;accent-color:#ED3350}
+.pickrow span{flex:1}
+.sheet .foot{display:flex;gap:8px;padding-top:10px}
+.sheet .foot button{flex:1;min-height:44px;border-radius:12px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;
+  border:1px solid #242C3B;background:#111722;color:#C9CFDA}
+.sheet .foot button.pri{background:linear-gradient(180deg,#ED3350,#B40D25);border-color:#FF6477;color:#fff}
+.toast{position:fixed;inset-inline:0;bottom:74px;display:flex;justify-content:center;pointer-events:none;z-index:30}
+.toast span{background:#1A2230;border:1px solid #2B3444;color:#E9EDF3;font-size:12px;font-weight:700;
+  border-radius:999px;padding:9px 16px;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.toast[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand">
+    <span class="elogo-w"><img class="elogo" src="/assets/logo.png" alt="Elsewedy Electric"></span>
+    <div class="hact">
+      <button class="lnk" id="pickBtn" type="button">اختيار الخطوط</button>
+      <a class="lnk" href="/dashboard.html">لوحة التحكم</a>
+    </div>
+  </header>
+
+  <div id="loginView" hidden>
+    <div class="logcard">
+      <h2>سجل الخطوط اليومي</h2>
+      <p>الدخول بنفس حساب لوحة التحكم.</p>
+      <input id="lu" type="text" placeholder="اسم المستخدم" autocomplete="username">
+      <input id="lp" type="password" placeholder="كلمة السر" autocomplete="current-password">
+      <button id="lgo" type="button">دخول</button>
+      <div class="err" id="lerr"></div>
+    </div>
+  </div>
+
+  <div id="dayView" hidden>
+    <div class="datebar">
+      <div><b id="dLabel">—</b><small>سجل الخطوط — النهاردة</small></div>
+    </div>
+    <div class="sum">
+      <div><b id="sAll">0</b><span>خط</span></div>
+      <div><b id="sDone" style="color:#7BE0A6">0</b><span>وردية مسجّلة</span></div>
+      <div><b id="sMiss" style="color:#FF8A96">0</b><span>مجاش</span></div>
+    </div>
+    <div class="hint">اضغط على الخانة يسجّل الوقت الحالي، وتقدر تعدّله بالكتابة.</div>
+    <div id="dayHost"></div>
+  </div>
+
+  <div id="monthView" hidden>
+    <div class="mhead">
+      <div class="mnav">
+        <button id="mPrev" type="button">‹</button>
+        <button id="mNext" type="button">›</button>
+      </div>
+      <b id="mLabel">—</b>
+      <button class="exp" id="expBtn" type="button">تنزيل Excel</button>
+    </div>
+    <div class="mwrap"><div id="monthHost"></div></div>
+    <div class="legend">
+      <span><i style="background:#7BE0A6"></i>وردية مسجّلة</span>
+      <span><i style="background:#FF8A96"></i>مجاش</span>
+      <span><i style="background:#2B3444"></i>فاضي</span>
+    </div>
+  </div>
+
+  <nav class="tabs" id="tabs" hidden>
+    <button id="tabDay" class="on" type="button">النهاردة</button>
+    <button id="tabMonth" type="button">الشهر</button>
+  </nav>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="in">
+    <h3>اختيار الخطوط</h3>
+    <p class="sub">الخطوط اللي تظهر في السجل. لو ما اخترتش حاجة، بيظهر كل الخطوط الشغّالة.</p>
+    <div class="picklist" id="pickList"></div>
+    <div class="foot">
+      <button id="pickAll" type="button">الكل</button>
+      <button id="pickNone" type="button">إلغاء الكل</button>
+      <button id="pickSave" class="pri" type="button">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden><span id="toastTxt"></span></div>
+
+<script>
+var TOK_KEY = 'linelog_tok';
+function tok(){ try { return localStorage.getItem(TOK_KEY) || ''; } catch(e){ return ''; } }
+(function(){
+  var m = /(?:^#|&)k=([^&]+)/.exec(location.hash || '');
+  if (m) { try { localStorage.setItem(TOK_KEY, decodeURIComponent(m[1])); } catch(e){} history.replaceState(null, '', location.pathname); }
+})();
+
+var M = null, view = 'day', monthSel = null, loading = false;
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function $(id){ return document.getElementById(id); }
+function toast(msg){
+  $('toastTxt').textContent = msg;
+  $('toast').hidden = false;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ $('toast').hidden = true; }, 2200);
+}
+function needLogin(){
+  $('loginView').hidden = false; $('dayView').hidden = true; $('monthView').hidden = true; $('tabs').hidden = true;
+  $('pickBtn').hidden = true;
+  setTimeout(function(){ try { $('lu').focus(); } catch(e){} }, 60);
+}
+function nowHM(){ var d=new Date(); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
+
+async function api(path, body){
+  var o = { credentials: 'same-origin', headers: {} };
+  if (tok()) o.headers['Authorization'] = 'Bearer ' + tok();
+  if (body !== undefined) { o.method = 'POST'; o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(body); }
+  var r = await fetch(path, o);
+  if (r.status === 401) { needLogin(); throw new Error('auth'); }
+  if (!r.ok) {
+    var e = null; try { e = await r.json(); } catch(_){}
+    throw new Error((e && e.error) || ('http ' + r.status));
+  }
+  return r.json();
+}
+
+async function boot(){
+  if (loading) return; loading = true;
+  try {
+    var q = '/api/admin/line-log';
+    var qs = [];
+    if (monthSel) qs.push('month=' + encodeURIComponent(monthSel));
+    if (qs.length) q += '?' + qs.join('&');
+    M = await api(q);
+    $('loginView').hidden = true; $('tabs').hidden = false; $('pickBtn').hidden = false;
+    monthSel = M.month;
+    show(view);
+  } catch (e) {
+    if (e.message !== 'auth') toast('مش قادر أحمّل السجل: ' + e.message);
+  } finally { loading = false; }
+}
+
+function show(which){
+  view = which;
+  $('dayView').hidden = which !== 'day';
+  $('monthView').hidden = which !== 'month';
+  $('tabDay').classList.toggle('on', which === 'day');
+  $('tabMonth').classList.toggle('on', which === 'month');
+  if (!M) return;
+  if (which === 'day') renderDay(); else renderMonth();
+}
+
+var SHIFTS = [[1, 'وردية أولى'], [2, 'وردية ثانية'], [3, 'وردية ثالثة']];
+var SHORT = { 1: 'أولى', 2: 'ثانية', 3: 'ثالثة' };
+
+function renderDay(){
+  $('dLabel').textContent = M.dateLabel;
+  $('sAll').textContent = M.counts.lines;
+  $('sDone').textContent = M.counts.shifts;
+  $('sMiss').textContent = M.counts.missed;
+  var host = $('dayHost');
+  var html = '';
+  M.lines.forEach(function(l){
+    var slots = '';
+    SHIFTS.forEach(function(sh){
+      var v = l.shifts[sh[0]] || '';
+      slots += '<div class="slot"><span class="lbl' + (v ? ' on' : '') + '">' + sh[1] + '</span>'
+        + (v
+            ? '<div class="tbtn set" data-k="' + sh[0] + '"><input value="' + esc(v) + '" data-in="' + sh[0] + '" inputmode="numeric" maxlength="5"></div>'
+            : '<button class="tbtn" type="button" data-k="' + sh[0] + '">سجّل الوقت</button>')
+        + '</div>';
+    });
+    html += '<div class="card2' + (l.missed ? ' miss' : '') + '" data-line="' + esc(l.id) + '">'
+      + '<div class="top"><span class="nm">' + esc(l.name) + '</span>'
+      + '<button class="misspill' + (l.missed ? ' on' : '') + '" type="button" data-miss="1">مجاش</button></div>'
+      + '<div class="slots">' + slots + '</div></div>';
+  });
+  host.innerHTML = html;
+
+  host.querySelectorAll('.card2').forEach(function(card){
+    var lineId = card.getAttribute('data-line');
+    card.querySelector('[data-miss]').addEventListener('click', function(){ toggleMiss(lineId); });
+    card.querySelectorAll('[data-k]').forEach(function(node){
+      var k = +node.getAttribute('data-k');
+      node.addEventListener('click', function(ev){
+        if (ev.target.tagName === 'INPUT') return;
+        setSlot(lineId, k, nowHM());
+      });
+      var inp = node.querySelector('input');
+      if (inp) inp.addEventListener('change', function(){ setSlot(lineId, k, inp.value.trim()); });
+    });
+  });
+}
+
+function lineOf(id){ return M.lines.find(function(l){ return l.id === id; }); }
+
+function recount(){
+  var sh = 0, ms = 0;
+  M.lines.forEach(function(l){
+    if (l.missed) ms++;
+    SHIFTS.forEach(function(s){ if (l.shifts[s[0]]) sh++; });
+  });
+  M.counts.shifts = sh; M.counts.missed = ms; M.counts.lines = M.lines.length;
+}
+
+async function setSlot(lineId, shift, time){
+  var l = lineOf(lineId); if (!l) return;
+  var before = { s: Object.assign({}, l.shifts), m: l.missed };
+  if (time) { l.shifts[shift] = time; l.missed = false; } else { delete l.shifts[shift]; }
+  recount(); renderDay();
+  try {
+    var r = await api('/api/admin/line-log/set', { date: M.date, lineId: lineId, shift: shift, time: time });
+    var e = r.entry || {};
+    l.shifts = { 1: e[1] || '', 2: e[2] || '', 3: e[3] || '' };
+    l.missed = !!e.m;
+    recount(); renderDay();
+  } catch (e) {
+    l.shifts = before.s; l.missed = before.m; recount(); renderDay();
+    if (e.message !== 'auth') toast('ما اتحفظش: ' + e.message);
+  }
+}
+
+async function toggleMiss(lineId){
+  var l = lineOf(lineId); if (!l) return;
+  var next = !l.missed;
+  var before = { s: Object.assign({}, l.shifts), m: l.missed };
+  l.missed = next;
+  if (next) l.shifts = { 1: '', 2: '', 3: '' };
+  recount(); renderDay();
+  try {
+    var r = await api('/api/admin/line-log/set', { date: M.date, lineId: lineId, missed: next });
+    var e = r.entry || {};
+    l.shifts = { 1: e[1] || '', 2: e[2] || '', 3: e[3] || '' };
+    l.missed = !!e.m;
+    recount(); renderDay();
+  } catch (e) {
+    l.shifts = before.s; l.missed = before.m; recount(); renderDay();
+    if (e.message !== 'auth') toast('ما اتحفظش: ' + e.message);
+  }
+}
+
+function renderMonth(){
+  $('mLabel').textContent = M.monthLabel + ' — الخطوط × الأيام';
+  var days = M.days;
+  var todayNum = (M.month === (M.today || '').slice(0, 7)) ? (+M.today.slice(8, 10)) : 0;
+  var head = '<tr><th class="mh">الخط</th>' + days.map(function(d){
+    return '<th data-day="' + d.num + '"><span class="dn">' + d.num + '</span><span class="dd">' + esc(d.name) + '</span></th>';
+  }).join('') + '</tr>';
+  var body = M.lines.map(function(l){
+    var cells = days.map(function(d){
+      var v = (M.monthCells[l.id] || {})[d.num];
+      if (!v && todayNum && d.num > todayNum) return '<td><div class="cell emp"></div></td>';
+      if (!v) return '<td><div class="cell emp">—</div></td>';
+      if (v.m) return '<td><div class="cell miss">✕</div></td>';
+      var inner = SHIFTS.filter(function(s){ return v[s[0]]; }).map(function(s){
+        return '<div class="s"><i>' + SHORT[s[0]] + '</i><b>' + esc(v[s[0]]) + '</b></div>';
+      }).join('');
+      if (!inner) return '<td><div class="cell emp">—</div></td>';
+      return '<td><div class="cell">' + inner + '</div></td>';
+    }).join('');
+    return '<tr><th class="mh">' + esc(l.name) + '</th>' + cells + '</tr>';
+  }).join('');
+  $('monthHost').innerHTML = '<table class="mtab"><thead>' + head + '</thead><tbody>' + body + '</tbody></table>';
+  if (todayNum) {
+    var th = $('monthHost').querySelector('th[data-day="' + todayNum + '"]');
+    if (th) try { th.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch(e) {}
+  }
+}
+
+function shiftMonth(delta){
+  var p = (M.month || '').split('-').map(Number);
+  var d = new Date(Date.UTC(p[0], p[1] - 1 + delta, 1));
+  monthSel = d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2);
+  boot();
+}
+
+async function doExport(){
+  try {
+    var o = { credentials: 'same-origin', headers: {} };
+    if (tok()) o.headers['Authorization'] = 'Bearer ' + tok();
+    var r = await fetch('/api/admin/line-log.xlsx?month=' + encodeURIComponent(M.month), o);
+    if (!r.ok) { toast('التنزيل فشل'); return; }
+    var b = await r.blob();
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(b);
+    a.download = 'سجل-الخطوط-' + M.month + '.xlsx';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    toast('اتنزّل الملف');
+  } catch (e) { toast('التنزيل فشل'); }
+}
+
+/* ---- picker ---- */
+function openPick(){
+  var chosen = {};
+  M.lines.forEach(function(l){ chosen[l.id] = true; });
+  var host = $('pickList');
+  host.innerHTML = M.allActive.map(function(l){
+    return '<label class="pickrow"><input type="checkbox" value="' + esc(l.id) + '"' + (chosen[l.id] ? ' checked' : '') + '><span>' + esc(l.name) + '</span></label>';
+  }).join('');
+  $('sheet').hidden = false;
+}
+async function savePick(){
+  var ids = Array.prototype.slice.call($('pickList').querySelectorAll('input:checked')).map(function(i){ return i.value; });
+  try {
+    await api('/api/admin/line-log/lines', { ids: ids });
+    $('sheet').hidden = true;
+    await boot();
+    toast(ids.length ? 'اتحفظ اختيار ' + ids.length + ' خط' : 'بيظهر كل الخطوط');
+  } catch (e) { if (e.message !== 'auth') toast('ما اتحفظش: ' + e.message); }
+}
+
+/* ---- login ---- */
+async function doLogin(){
+  $('lerr').textContent = '';
+  var u = $('lu').value.trim(), p = $('lp').value;
+  if (!u || !p) { $('lerr').textContent = 'اكتب الاسم وكلمة السر'; return; }
+  try {
+    var r = await fetch('/api/login', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u, password: p }) });
+    if (!r.ok) { $('lerr').textContent = 'الاسم أو كلمة السر غلط'; return; }
+    $('lp').value = '';
+    await boot();
+  } catch (e) { $('lerr').textContent = 'ما قدرتش أدخل، جرّب تاني'; }
+}
+
+$('tabDay').onclick = function(){ show('day'); };
+$('tabMonth').onclick = function(){ show('month'); };
+$('expBtn').onclick = doExport;
+$('mPrev').onclick = function(){ shiftMonth(-1); };
+$('mNext').onclick = function(){ shiftMonth(1); };
+$('pickBtn').onclick = openPick;
+$('pickSave').onclick = savePick;
+$('pickAll').onclick = function(){ $('pickList').querySelectorAll('input').forEach(function(i){ i.checked = true; }); };
+$('pickNone').onclick = function(){ $('pickList').querySelectorAll('input').forEach(function(i){ i.checked = false; }); };
+$('sheet').addEventListener('click', function(ev){ if (ev.target === $('sheet')) $('sheet').hidden = true; });
+$('lgo').onclick = doLogin;
+$('lp').addEventListener('keydown', function(ev){ if (ev.key === 'Enter') doLogin(); });
+
+/* the page rolls to a new day by itself: reload just after Cairo midnight, and when it comes back to the screen */
+function msToCairoMidnight(){
+  var now = Date.now();
+  var c = new Date(now + 2 * 3600e3);
+  var next = Date.UTC(c.getUTCFullYear(), c.getUTCMonth(), c.getUTCDate() + 1);
+  return next - (now + 2 * 3600e3);
+}
+function rollTimer(){ boot(); setTimeout(rollTimer, msToCairoMidnight() + 3000); }
+setTimeout(rollTimer, msToCairoMidnight() + 3000);
+var lastBoot = Date.now();
+document.addEventListener('visibilitychange', function(){
+  if (!document.hidden && Date.now() - lastBoot > 60000) { lastBoot = Date.now(); boot(); }
+});
+
+boot();
+</script>
+</body>
+</html>
