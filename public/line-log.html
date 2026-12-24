@@ -367,8 +367,10 @@ function renderMonth(){
     var th = $('monthHost').querySelector('th[data-day="' + todayNum + '"]');
     var wrap = document.querySelector('.mwrap');
     if (th && wrap) {
+      var mh = $('monthHost').querySelector('thead th.mh');
       var wr = wrap.getBoundingClientRect(), tr = th.getBoundingClientRect();
-      wrap.scrollLeft += (tr.left + tr.width / 2) - (wr.left + wr.width / 2);
+      var sticky = mh ? mh.getBoundingClientRect().width : 0;
+      wrap.scrollLeft += (tr.left + tr.width / 2) - (wr.left + (wr.width - sticky) / 2);
     }
   }
 }
