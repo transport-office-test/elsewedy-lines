@@ -674,6 +674,173 @@ async function handle(req, res) {
   const needAdmin = () => { if (!user) { send(res, 401, { error: 'auth' }); return false; } return true; };
   const needWrite = () => { if (!needAdmin()) return false; if (user && user.role === 'viewer') { send(res, 403, { error: 'ro' }); return false; } return true; };
 
+  /* ---------------- سجل الخطوط اليومي (daily line log) ----------------
+     Additive only. state.lineLog = { pick:[lineId], entries:{ 'YYYY-MM-DD': { lineId: {1:'06:12',2:'',3:'',m:true} } } }.
+     It never reads or writes riders, lines, users or any registration data. */
+  const LL_SHIFT_NAMES = ['وردية أولى', 'وردية ثانية', 'وردية ثالثة'];
+  const LL_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  const llGuard = () => (reportTokenOk(req) ? true : needAdmin());
+  const llReadOnly = () => !!(user && user.role === 'viewer') && !reportTokenOk(req);
+  const llOkDate = s => /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(String(s || ''));
+  const llOkMonth = s => /^[0-9]{4}-[0-9]{2}$/.test(String(s || ''));
+  const llStore = () => {
+    if (!state.lineLog || typeof state.lineLog !== 'object') state.lineLog = { pick: [], entries: {} };
+    if (!Array.isArray(state.lineLog.pick)) state.lineLog.pick = [];
+    if (!state.lineLog.entries || typeof state.lineLog.entries !== 'object') state.lineLog.entries = {};
+    return state.lineLog;
+  };
+  const llActive = () => state.lines.filter(l => l.active !== false).sort((a, b) => (a.position || 0) - (b.position || 0));
+  const llChosen = () => {
+    const st = llStore();
+    const act = llActive();
+    const byId = new Map(act.map(l => [l.id, l]));
+    const out = st.pick.map(id => byId.get(id)).filter(Boolean);
+    return out.length ? out : act;
+  };
+  const llEntryOf = (date, lineId, create) => {
+    const st = llStore();
+    if (!st.entries[date]) { if (!create) return null; st.entries[date] = {}; }
+    if (!st.entries[date][lineId]) { if (!create) return null; st.entries[date][lineId] = {}; }
+    return st.entries[date][lineId];
+  };
+  const llNormTime = v => {
+    const x = cleanTimeText(v);
+    if (!x) return '';
+    const m = /^([01]?[0-9]|2[0-3])[:.]([0-5][0-9])$/.exec(x);
+    if (m) return String(+m[1]).padStart(2, '0') + ':' + m[2];
+    const h = /^([01]?[0-9]|2[0-3])$/.exec(x);
+    if (h) return String(+h[1]).padStart(2, '0') + ':00';
+    return x.slice(0, 5);
+  };
+  function llMonthDays(mstr) {
+    const y = +mstr.slice(0, 4), mo = +mstr.slice(5, 7);
+    const last = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+    const out = [];
+    for (let i = 1; i <= last; i++) {
+      const ds = mstr + '-' + String(i).padStart(2, '0');
+      out.push({ d: ds, num: i, name: arDay(ds) });
+    }
+    return out;
+  }
+  const llDateLabel = ds => arDay(ds) + ' ' + (+ds.slice(8, 10)) + ' ' + LL_MONTHS[(+ds.slice(5, 7)) - 1] + ' ' + ds.slice(0, 4);
+  const llMonthLabel = mstr => LL_MONTHS[(+mstr.slice(5, 7)) - 1] + ' ' + mstr.slice(0, 4);
+
+  if (p === '/api/admin/line-log' && req.method === 'GET') {
+    if (!llGuard()) return;
+    const today = cairoDay();
+    const qd = u.searchParams.get('date') || '';
+    const date = (llOkDate(qd) && qd <= today) ? qd : today;
+    const qm = u.searchParams.get('month') || '';
+    const month = llOkMonth(qm) ? qm : date.slice(0, 7);
+    const days = llMonthDays(month);
+    const chosen = llChosen();
+    const dayRow = llStore().entries[date] || {};
+    let nShifts = 0, nMissed = 0;
+    const lines = chosen.map(l => {
+      const e = dayRow[l.id] || {};
+      const sh = { 1: e[1] || '', 2: e[2] || '', 3: e[3] || '' };
+      if (e.m) nMissed++;
+      if (sh[1]) nShifts++;
+      if (sh[2]) nShifts++;
+      if (sh[3]) nShifts++;
+      return { id: l.id, name: l.name, shifts: sh, missed: !!e.m };
+    });
+    const monthCells = {};
+    chosen.forEach(l => { monthCells[l.id] = {}; });
+    days.forEach(dd => {
+      const row = llStore().entries[dd.d];
+      if (!row) return;
+      chosen.forEach(l => {
+        const e = row[l.id];
+        if (!e) return;
+        const o = {};
+        if (e[1]) o[1] = e[1];
+        if (e[2]) o[2] = e[2];
+        if (e[3]) o[3] = e[3];
+        if (e.m) o.m = true;
+        if (Object.keys(o).length) monthCells[l.id][dd.num] = o;
+      });
+    });
+    return send(res, 200, {
+      today: today, date: date, dateLabel: llDateLabel(date),
+      month: month, monthLabel: llMonthLabel(month),
+      counts: { lines: lines.length, shifts: nShifts, missed: nMissed },
+      lines: lines, days: days, monthCells: monthCells,
+      pick: llStore().pick.slice(),
+      allActive: llActive().map(l => ({ id: l.id, name: l.name })),
+      canWrite: !llReadOnly()
+    });
+  }
+
+  if (p === '/api/admin/line-log/set' && req.method === 'POST') {
+    if (!llGuard()) return;
+    if (llReadOnly()) return send(res, 403, { error: 'ro' });
+    const b = await readBody(req);
+    const date = clean(b.date, 10);
+    if (!llOkDate(date)) return send(res, 400, { error: 'date' });
+    if (date > cairoDay()) return send(res, 400, { error: 'future' });
+    const line = state.lines.find(l => l.id === String(b.lineId || ''));
+    if (!line) return send(res, 404, { error: 'line' });
+    const e = llEntryOf(date, line.id, true);
+    if (typeof b.missed === 'boolean') {
+      if (b.missed) { e.m = true; delete e[1]; delete e[2]; delete e[3]; }
+      else delete e.m;
+    } else {
+      const sh = Number(b.shift);
+      if (!(sh === 1 || sh === 2 || sh === 3)) return send(res, 400, { error: 'shift' });
+      const t = llNormTime(b.time);
+      if (t) { e[sh] = t; delete e.m; } else delete e[sh];
+    }
+    const st = llStore();
+    if (!e[1] && !e[2] && !e[3] && !e.m) {
+      delete st.entries[date][line.id];
+      if (!Object.keys(st.entries[date]).length) delete st.entries[date];
+    }
+    await saveNow();
+    const saved = (llStore().entries[date] || {})[line.id] || {};
+    return send(res, 200, { ok: true, date: date, lineId: line.id, entry: saved });
+  }
+
+  if (p === '/api/admin/line-log/lines' && req.method === 'POST') {
+    if (!llGuard()) return;
+    if (llReadOnly()) return send(res, 403, { error: 'ro' });
+    const b = await readBody(req);
+    const ids = Array.isArray(b.ids) ? b.ids.map(x => String(x)) : [];
+    const act = new Set(llActive().map(l => l.id));
+    const pick = [];
+    ids.forEach(id => { if (act.has(id) && pick.indexOf(id) < 0) pick.push(id); });
+    const st = llStore();
+    st.pick = pick;
+    await saveNow();
+    return send(res, 200, { ok: true, pick: st.pick, lines: llChosen().length });
+  }
+
+  if (p === '/api/admin/line-log.xlsx' && req.method === 'GET') {
+    if (!llGuard()) return;
+    const qm = u.searchParams.get('month') || '';
+    const month = llOkMonth(qm) ? qm : cairoDay().slice(0, 7);
+    const days = llMonthDays(month);
+    const chosen = llChosen();
+    const rows = [['التاريخ', 'اليوم', 'الخط', 'الوردية', 'الوقت']];
+    let nShifts = 0, nMissed = 0;
+    days.forEach(dd => {
+      const row = llStore().entries[dd.d] || {};
+      chosen.forEach(l => {
+        const e = row[l.id];
+        if (!e) return;
+        if (e.m) { nMissed++; rows.push([dd.d, dd.name, l.name, 'مجاش', '']); return; }
+        [1, 2, 3].forEach(k => {
+          if (e[k]) { nShifts++; rows.push([dd.d, dd.name, l.name, LL_SHIFT_NAMES[k - 1], e[k]]); }
+        });
+      });
+    });
+    const title = 'سجل الخطوط — ' + llMonthLabel(month) + ' · ' + chosen.length + ' خط · '
+      + nShifts + ' وردية مسجّلة · ' + nMissed + ' مجاش';
+    const buf = buildXlsx('سجل الخطوط', rows, { title: title, centerCols: [0, 1, 3, 4] });
+    res.writeHead(200, { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': 'attachment; filename="line-log-' + month + '.xlsx"' });
+    return res.end(buf);
+  }
+
   if (p === '/api/admin/lines') {
     if (!needAdmin()) return;
     const out = state.lines.slice().sort((a, b) => a.position - b.position).map(l => ({
@@ -1514,7 +1681,7 @@ async function handle(req, res) {
   if (p === '/api/version') return send(res, 200, { build: BUILD });
 
   // static
-  let fp = p === '/' ? '/index.html' : p;
+  let fp = p === '/' ? '/index.html' : (p === '/log' ? '/line-log.html' : p);
   const file = path.join(PUBLIC_DIR, path.normalize(fp).replace(/^(\.\.[/\\])+/, ''));
   if (file.startsWith(PUBLIC_DIR) && fs.existsSync(file) && fs.statSync(file).isFile()) {
     const st = fs.statSync(file);
