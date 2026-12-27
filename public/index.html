@@ -67,6 +67,14 @@
   .dlcard-btns .btn{width:100%;margin:0;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}
   .dlcard-note{font-size:11px;color:#7d8aa0;text-align:center;margin:0;line-height:1.7}
   @media(max-width:420px){.dlcard{margin:14px 12px 20px}}
+body.dx #checkCard{padding:0!important;overflow:hidden}
+body.dx #checkHead{padding:15px 16px!important;width:100%;text-align:right}
+body.dx #checkHead>em{display:grid!important;place-items:center;width:34px;height:34px;flex:none;
+  border-radius:11px;font-size:10.5px;font-weight:800;letter-spacing:.04em;font-style:normal;color:#FFA6B0;
+  background:linear-gradient(160deg,#3A1B23,#170B0F);border:1px solid #55222C;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 8px 16px rgba(0,0,0,.45)}
+#checkCard #checkBody{padding:0 16px 16px!important}
+#checkCard .md-ic{display:none}
 </style>
 <style>
 /* ===== design direction A (deployed): قيادة + كروت زجاج ===== */
@@ -281,6 +289,20 @@ body.dx #edShiftCard #edShiftSave{min-height:48px;border-radius:13px!important;f
       </div>
     </div>
     </div>
+    <div class="card" id="checkCard">
+      <button type="button" class="md-row on" id="checkHead" style="width:100%">
+        <span class="md-t"><b>هل إنت مسجل؟</b><small>اعرف خطك ومحطتك وميعادك في ثانية</small></span>
+        <em>03</em>
+      </button>
+      <div id="checkBody" class="hidden" style="margin-top:10px">
+        <div class="mut" style="font-size:12px;margin-bottom:8px">اكتب كودك أو اسمك الثلاثي — واحد منهم يكفي.</div>
+        <label>كودك أو اسمك الثلاثي</label>
+        <input id="checkQuery" autocomplete="off" placeholder="مثال: 2826 أو كريم عادل حسن">
+        <div style="margin-top:12px"><button class="btn" id="checkBtn" style="width:100%">اعرض بياناتي</button></div>
+        <div class="err hidden" id="checkErr"></div>
+        <div id="checkRes"></div>
+      </div>
+    </div>
     <div class="card" id="regFormCard">
       <h2 data-i18n="regTitle">تسجيل موظف في خط سير</h2>
       <div class="mut" data-i18n="regHint">اختار الخط ومحطة الركوب، واكتب اسمك وكودك. هتظهر في قايمة الخط فورًا.</div>
@@ -321,6 +343,16 @@ body.dx #edShiftCard #edShiftSave{min-height:48px;border-radius:13px!important;f
         <div class="opt" id="kindFlex" data-i18n="kFlex">متغير</div>
       </div>
       <div class="kind-note" data-i18n="kindNote"></div>
+      <div id="startShiftWrap" class="hidden" style="margin-top:14px">
+        <label style="display:block;margin-bottom:7px">ورديتك الحالية</label>
+        <div class="kind-row" id="startShiftRow">
+          <div class="opt" data-shift="1">١</div>
+          <div class="opt" data-shift="2">٢</div>
+          <div class="opt" data-shift="3">٣</div>
+        </div>
+        <div class="mut" style="font-size:11.5px;margin-top:7px;line-height:1.7">بتتثبت مرة واحدة، والنظام بيحرّكها كل سبت: ١ ← ٢ ← ٣ ← ١</div>
+        <div class="mut hidden" id="startShiftErr" style="color:#e05252;font-size:12px;margin-top:4px">اختار ورديتك الحالية عشان تكمل التسجيل</div>
+      </div>
       <div id="flex2" class="hidden" style="margin-top:14px;border-top:1px dashed var(--line);padding-top:14px">
         <div class="shift-h" data-i18n="shift2">الوردية التانية</div>
         <label data-i18n="fLine">خط السير</label>
@@ -367,7 +399,7 @@ body.dx #edShiftCard #edShiftSave{min-height:48px;border-radius:13px!important;f
     <button class="msr-admin" id="goLogin" type="button">
       <span class="md-ic msr-ic"></span>
       <span class="md-t"><b data-i18n="adminLogin">دخول المسؤول</b><small data-i18n="adminSub">متابعة الخطوط وتسجيل الحضور</small></span>
-      <em>03</em>
+      <em>04</em>
     </button>
       <div class="dx-svc-h">محتاج مساعدة؟</div>
       <div style="padding:14px 15px;background:linear-gradient(180deg,#101419,#0C1015);border:1px solid #1C2230;border-radius:15px;box-shadow:none"><div style="font-weight:700;font-size:14px;color:#F4F6F9;margin-bottom:11px">لو عندك مشكلة كلّم المسؤول</div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" id="helpCallHome" href="tel:+201064901442" style="width:auto;padding:10px 16px;font-size:12.5px;margin:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;background:#0F131A;border:1px solid #262E3C;color:#C9CFDA;text-decoration:none"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))"><defs><linearGradient id="phGradH" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#ffffff"/><stop offset="100%" stop-color="#dfe7f5"/></linearGradient></defs><path fill="url(#phGradH)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg> اتصال</a><a class="btn" id="helpWaHome" href="https://wa.me/201064901442?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%B9%D9%86%D8%AF%D9%8A%20%D9%85%D8%B4%D9%83%D9%84%D8%A9%20%D9%81%D9%8A%20%D8%AE%D8%B7%20%D8%A7%D9%84%D8%B3%D9%8A%D8%B1%20%D9%88%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20%D8%A3%D8%B3%D8%A3%D9%84%20%D9%81%D9%8A%D9%87%D8%A7." target="_blank" rel="noopener" aria-label="كلّم المسؤول على واتساب" style="width:auto;padding:10px 16px;font-size:12.5px;margin:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;background:linear-gradient(180deg,#25D366,#128C4A);border:1px solid transparent;color:#fff;text-decoration:none"><svg viewBox="0 0 16 16" aria-hidden="true" style="width:16px;height:16px;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))"><defs><linearGradient id="waGradH" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="42%" stop-color="#f2fff8"/><stop offset="100%" stop-color="#8ee6b4"/></linearGradient></defs><path fill="url(#waGradH)" d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/></svg> واتساب</a></div></div>
@@ -626,6 +658,107 @@ body.dx #edShiftCard #edShiftSave{min-height:48px;border-radius:13px!important;f
   setTimeout(check, 2500);
   if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); }).catch(function(){}); }
   if (window.caches && caches.keys) { caches.keys().then(function(ks){ ks.forEach(function(k){ caches.delete(k); }); }).catch(function(){}); }
+})();
+</script>
+
+<script>
+/* وردية البداية في التسجيل + «هل إنت مسجل؟» — بيستخدم مسارات الموقع الموجودة */
+(function(){
+  var startShift = 0;
+  var wrap = document.getElementById('startShiftWrap');
+  var errS = document.getElementById('startShiftErr');
+  function flexOn(){ var k=document.getElementById('kindFlex'); return !!(k && k.classList.contains('on')); }
+
+  /* السؤال بيظهر مع «متغير» بس */
+  var kf = document.getElementById('kindFixed'), kx = document.getElementById('kindFlex');
+  if (wrap && kf && kx) {
+    var of = kf.onclick, ox = kx.onclick;
+    kf.onclick = function(ev){ if (of) of.call(this, ev); wrap.classList.add('hidden'); };
+    kx.onclick = function(ev){ if (ox) ox.call(this, ev); wrap.classList.remove('hidden'); };
+    wrap.querySelectorAll('.opt').forEach(function(o){
+      o.addEventListener('click', function(){
+        startShift = +o.getAttribute('data-shift');
+        wrap.querySelectorAll('.opt').forEach(function(x){ x.classList.toggle('on', x === o); });
+        if (errS) errS.classList.add('hidden');
+      });
+    });
+  }
+
+  /* الزرار: يوقف لو متغير وما اختارش، وبعد نجاح التسجيل يثبّت الوردية بنفس مسار صفحة «تسجيل ورديتي» */
+  var regBtn = document.getElementById('regBtn');
+  if (regBtn) {
+    var origReg = regBtn.onclick;
+    regBtn.onclick = async function(ev){
+      var flex = flexOn();
+      if (flex && !(startShift === 1 || startShift === 2 || startShift === 3)) {
+        if (errS) errS.classList.remove('hidden');
+        if (wrap) wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      var name = (document.getElementById('nameIn') || {}).value || '';
+      var code = (document.getElementById('codeIn') || {}).value || '';
+      var prof = (document.getElementById('companySel') || {}).value === 'بروفيشنال';
+      if (prof) code = (document.getElementById('workplaceSel') || {}).value || '';
+      var res = origReg ? await origReg.call(this, ev) : undefined;
+      var done = document.getElementById('doneCard');
+      var ok = done && !done.classList.contains('hidden');
+      if (ok && flex && startShift) {
+        try { await api('/api/public/my-shift', { code: code.trim(), name: name.trim(), shift: startShift }); } catch (e) {}
+      }
+      return res;
+    };
+  }
+
+  /* «هل إنت مسجل؟» */
+  var card = document.getElementById('checkCard');
+  if (card) {
+    var head = document.getElementById('checkHead'), body = document.getElementById('checkBody'),
+        q = document.getElementById('checkQuery'), res2 = document.getElementById('checkRes'),
+        err2 = document.getElementById('checkErr'), btn = document.getElementById('checkBtn');
+    var esc2 = function(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+    var row = function(k, v){ return '<div style="display:flex;gap:8px;justify-content:space-between;padding:9px 0;border-bottom:1px solid #1C2230;font-size:13px"><span style="color:#8B96A8">' + k + '</span><b style="color:#F4F6F9;font-weight:700">' + v + '</b></div>'; };
+    if (head) head.addEventListener('click', function(){
+      body.classList.toggle('hidden');
+      if (!body.classList.contains('hidden')) setTimeout(function(){ card.scrollIntoView({ block: 'start' }); if (q) q.focus(); }, 60);
+    });
+    if (btn) btn.addEventListener('click', async function(){
+      var v = (q.value || '').trim();
+      res2.innerHTML = ''; err2.classList.add('hidden');
+      if (!v) { err2.textContent = 'اكتب كودك أو اسمك الثلاثي'; err2.classList.remove('hidden'); return; }
+      btn.disabled = true; var was = btn.textContent; btn.textContent = 'بيدوّر…';
+      try {
+        var d = await api('/api/public/my-line', { code: v });
+        if (!d.found) {
+          res2.innerHTML = '<div style="margin-top:14px;padding:14px;border:1px solid #2B3444;border-radius:14px;background:#0C1015">'
+            + '<div style="font-weight:800;font-size:14px;margin-bottom:6px">إنت مسجلتش قبل كده</div>'
+            + '<div class="mut" style="font-size:12px;margin-bottom:12px">مفيش تسجيل بالكود أو الاسم ده. تقدر تسجل دلوقتي في دقيقة.</div>'
+            + '<button class="btn" id="checkGoReg" style="width:100%">سجّل دلوقتي</button></div>';
+          document.getElementById('checkGoReg').addEventListener('click', function(){
+            card.classList.add('hidden');
+            document.documentElement.classList.add('form-open');
+            var f = document.getElementById('regFormCard'); if (f) f.scrollIntoView({ block: 'start' });
+          });
+        } else {
+          var sh = (d.shift && d.shift.now) ? ('وردية ' + d.shift.now) : 'لسه ما اختارش ورديته';
+          var kd = d.kind === 'flex' ? 'ورادي' : 'ثابت';
+          res2.innerHTML = '<div style="margin-top:14px;padding:14px;border:1px solid #2B3444;border-radius:14px;background:#0C1015">'
+            + '<div style="font-weight:800;font-size:15px;margin-bottom:8px">' + esc2(d.name) + '</div>'
+            + row('الكود', esc2(d.code)) + row('الخط', esc2(d.line)) + row('المحطة', esc2(d.stop))
+            + row('الميعاد', esc2(String(d.time || '').replace(/:00$/, ''))) + row('الحالة', kd)
+            + (d.kind === 'flex' ? row('ورديتك', sh) : '') + '</div>';
+        }
+      } catch (e) {
+        err2.textContent = 'ما قدرتش أدوّر، جرّب تاني'; err2.classList.remove('hidden');
+      }
+      btn.disabled = false; btn.textContent = was || 'اعرض بياناتي';
+    });
+  }
+
+  /* الكارت يتحط بعد «تعديل خط السير» اللي الصفحة بتبنيه */
+  (function place(){
+    var link = document.getElementById('editCard'), c = document.getElementById('checkCard');
+    if (link && c && link.parentNode) link.parentNode.insertBefore(c, link.nextSibling);
+  })();
 })();
 </script>
 </body>
