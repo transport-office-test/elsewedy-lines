@@ -5,182 +5,259 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="shortcut icon" href="/favicon.ico">
-<title>ورديتي — خطوط السير</title>
+<title>تسجيل ورديتي — خطوط السير</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <style>
-  :root{--card:#151d33;--line:#26314e;--red:#c8102e;--gold:#E8A632;--ok:#2fbf71;--ink:#eef2f8;--mut:#9aa7bf}
+  :root{--bg:#F4F5F8;--card:#FFFFFF;--line:#E7EBF1;--red:#C8102E;--ink:#0F172A;--mut:#5B6472;
+        --soft:#FDF2F4;--softline:#F3D6DB;--ok:#0B7A45;--okbg:#ECFDF5;--okline:#A7F3D0}
   *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
-  body{margin:0;background:radial-gradient(120% 90% at 50% 0%,#1b2a55 0%,#0b1220 55%,#070b14 100%);color:var(--ink);font-family:"Noto Sans Arabic","Segoe UI",system-ui,sans-serif;min-height:100vh}
-  .wrap{max-width:460px;margin:0 auto;padding:18px 16px 30px}
-  .brand{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;font-size:13px;color:var(--mut)}
-  h1{font-size:23px;margin:0 0 6px}
-  .sub{color:var(--mut);font-size:12.5px;line-height:1.8;margin-bottom:14px}
-  .card{background:linear-gradient(180deg,#182241,#131b30);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
-  .row{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--mut);gap:10px}
-  .row b{color:var(--ink);font-size:13.5px}
-  .inp{width:100%;background:#0e1628;border:1px solid #2b3852;border-radius:11px;padding:12px;font-size:14px;color:var(--ink);font-family:inherit;margin-top:6px}
-  .lbl{font-size:12px;color:var(--mut);margin-top:10px;display:block}
-  .shifts{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px}
-  .sh{border:1px solid var(--line);background:#101830;border-radius:14px;padding:13px 6px;text-align:center;cursor:pointer;font-family:inherit;color:var(--ink)}
-  .sh .n{font-size:11px;color:var(--mut);margin-bottom:6px}
-  .sh .v{font-size:19px;font-weight:700}
-  .sh.on{border-color:var(--red);background:linear-gradient(180deg,rgba(200,16,46,.35),rgba(200,16,46,.12))}
-  .btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(180deg,#e01434,#a80c25);font-family:inherit;margin-top:14px;cursor:pointer;text-align:center;text-decoration:none}
-  .btn.ghost{background:#101830;border:1px solid var(--line);color:var(--ink);font-size:14px;padding:13px}
-  .btn.wa{background:linear-gradient(180deg,#25D366,#128C4A)}
-  .btn:disabled{background:#1a2338;color:#5f6d88;border:1px solid #26314e;cursor:default}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans Arabic','Segoe UI',Tahoma,sans-serif;min-height:100vh}
+  .wrap{max-width:560px;margin:0 auto;padding:14px 14px 28px}
+  .off{display:none!important}
+
+  /* ---------- الهيدر ---------- */
+  .brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#FFFFFF;border:1px solid var(--line);
+    border-bottom:2px solid var(--red);border-radius:14px;padding:11px 14px;
+    box-shadow:inset 0 1px 0 #FFFFFF,0 1px 2px rgba(16,24,40,.05)}
+  .brand .elogo{height:22px;width:auto;display:block}
+  .brand-txt{font-size:12px;font-weight:700;color:#334155}
+  .brand-acts{margin-inline-start:auto;display:inline-flex;align-items:center;gap:8px}
+  .brand-back{font-size:12px;font-weight:700;color:#C8102E;text-decoration:none}
+  .qr-open{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 10px;background:#FFFFFF;
+    border:1px solid #E2E7EF;border-radius:10px;color:#475569;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
+  .qr-open:hover{border-color:var(--red);color:var(--red)}
+  .qr-open svg{width:13px;height:13px;display:block;color:var(--red)}
+
+  h1{font-size:23px;font-weight:800;margin:16px 2px 6px;letter-spacing:-.01em}
+  .sub{color:var(--mut);font-size:12.5px;line-height:1.85;margin:0 2px 14px}
+
+  /* ---------- الكارت المرقّم ---------- */
+  .scard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;
+    box-shadow:inset 0 1px 0 #FFFFFF,0 1px 2px rgba(16,24,40,.06),0 10px 22px -18px rgba(16,24,40,.4)}
+  .scard-h{display:flex;align-items:center;gap:9px}
+  .scard-h em{width:26px;height:26px;min-width:26px;border-radius:8px;display:grid;place-items:center;
+    background:var(--soft);border:1px solid var(--softline);color:var(--red);
+    font-family:'DejaVu Sans Mono',ui-monospace,monospace;font-size:10.5px;font-weight:700;font-style:normal}
+  .scard-h b{font-size:13px;font-weight:800;color:var(--ink)}
+  .scard-h .pill{margin-inline-start:auto}
+  .scard-d{font-size:11.5px;color:var(--mut);line-height:1.75;margin:6px 0 0;padding-inline-start:35px}
+
+  .lbl{display:block;font-size:11.5px;font-weight:700;color:#475569;margin:14px 0 7px}
+  .inp{width:100%;min-height:50px;padding:0 14px;border:1px solid #DFE4EC;border-radius:13px;background:#FFFFFF;
+    color:var(--ink);font-family:inherit;font-size:15px;box-shadow:inset 0 2px 4px rgba(16,24,40,.05)}
+  .inp::placeholder{color:#9AA3AF}
+  .inp:focus{outline:0;border-color:var(--red);box-shadow:0 0 0 3px rgba(200,16,46,.12)}
+  select.inp{-webkit-appearance:none;appearance:none;cursor:pointer;padding-inline:42px 14px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:left 14px center;background-size:16px 16px}
+
+  .btn{display:block;width:100%;min-height:54px;border-radius:14px;border:1px solid var(--red);background:var(--red);
+    color:#FFFFFF;font-family:inherit;font-size:16px;font-weight:800;margin-top:14px;cursor:pointer;
+    box-shadow:0 10px 20px -12px rgba(200,16,46,.7),inset 0 1px 0 rgba(255,255,255,.28)}
+  .btn.ghost{background:#FFFFFF;border:1px solid #DDE1E8;color:#334155;box-shadow:inset 0 1px 0 #FFFFFF,0 1px 2px rgba(16,24,40,.05);
+    font-size:13.5px;min-height:46px;font-weight:700}
+  .btn.wa{background:#128C4A;border-color:#128C4A;color:#FFFFFF;box-shadow:0 10px 20px -12px rgba(18,140,74,.6)}
+  .btn:disabled{background:#E5E8EE;border-color:#E5E8EE;color:#8A93A3;box-shadow:none;cursor:default}
+
+  .kv{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;
+    border-top:1px solid #EEF1F5;font-size:12.5px;color:var(--mut)}
+  .kv:first-child{border-top:0;padding-top:2px}
+  .kv b{color:var(--ink);font-size:13.5px;font-weight:800;text-align:left}
+
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;
+    border:1px solid var(--line);color:#64748B;background:#F1F3F7;white-space:nowrap}
+  .pill.ok{border-color:var(--okline);background:var(--okbg);color:var(--ok)}
+  .pill.wait{border-color:var(--softline);background:var(--soft);color:var(--red)}
+  .pill.gray{background:#F1F3F7;border-color:#E6E9EF;color:#64748B}
+
+  .wk{border:1px solid #EEF1F5;background:#FBFCFD;border-radius:13px;padding:12px 13px;margin-top:10px}
+  .wk-t{display:block;font-size:12px;color:var(--mut);font-weight:700}
+  .wk-t small{display:block;margin-top:3px;font-size:11px;color:#8A93A3;font-weight:600}
+  .wk-v{font-size:15.5px;font-weight:800;color:var(--red);margin-top:7px}
+  .wk-v.mut{color:#8A93A3;font-size:13px;font-weight:700}
+
+  .pickbox{display:flex;align-items:center;gap:10px;border:1px solid var(--softline);background:var(--soft);
+    border-radius:13px;padding:13px 14px;margin-top:12px}
+  .pickbox b{font-size:17px;font-weight:800;color:var(--red)}
+  .pickbox span{font-size:13px;font-weight:700;color:#B42318}
   .note{font-size:11.5px;color:var(--mut);line-height:1.8;margin-top:10px}
-  .pill{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid rgba(232,166,50,.4);background:rgba(232,166,50,.12);color:var(--gold)}
-  .pill.ok{color:var(--ok);border-color:rgba(47,191,113,.4);background:rgba(47,191,113,.1)}
-  .pill.off{color:#8e9bb3;border-color:#2b3852;background:#141c2e}
-  .big{font-size:30px;font-weight:800;line-height:1}
-  .box{background:#0e1628;border:1px solid #2b3852;border-radius:12px;padding:11px 12px;font-size:12.5px;line-height:1.8;color:#c7d2e4}
-  .log{display:flex;justify-content:space-between;padding:11px 2px;border-bottom:1px solid rgba(38,49,78,.6);font-size:12.5px}
-  .log:last-child{border-bottom:0}
-  .tag{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
-  .tag.gold{color:var(--gold);border-color:rgba(232,166,50,.4);background:rgba(232,166,50,.1)}
-  .msg{font-size:12.5px;padding:10px 12px;border-radius:11px;margin-top:10px;line-height:1.8}
-  .msg.err{background:rgba(200,16,46,.15);border:1px solid rgba(200,16,46,.4);color:#ffb3bf}
-  .msg.ok{background:rgba(47,191,113,.12);border:1px solid rgba(47,191,113,.4);color:#9be8bf}
-  .hide{display:none}
-</style>
-<style>
-/* ===== أبيض لصفحة «تسجيل ورديتي» — نفس لغة شاشات الأدمن ===== */
-html,body{background:#F4F5F8!important;background-image:none!important}
-body{color:#0F172A!important;font-family:'Noto Sans Arabic','Segoe UI',Tahoma,sans-serif!important}
-:root{--card:#FFFFFF;--line:#E7EBF1;--red:#C8102E;--gold:#B45309;--ok:#0B7A45;--ink:#0F172A;--mut:#5B6472}
-.wrap{max-width:460px;margin:0 auto;padding:16px 14px 30px}
-.brand{color:#6B7280!important;font-size:12px;font-weight:600}
-.brand a{color:#C8102E!important;font-weight:700;text-decoration:none}
-h1{color:#0F172A!important;font-size:24px!important;letter-spacing:-.01em;margin:2px 0 6px}
-.sub{color:#5B6472!important;font-size:12.5px!important}
-.card{background:#FFFFFF!important;background-image:none!important;border:1px solid #E7EBF1!important;
-  border-radius:16px!important;padding:16px!important;margin-bottom:12px!important;
-  box-shadow:inset 0 1px 0 #FFFFFF,0 1px 2px rgba(16,24,40,.06),0 10px 22px -16px rgba(16,24,40,.35)!important}
-.row{color:#5B6472!important;font-size:12.5px}
-.row b{color:#0F172A!important;font-size:13.5px}
-.lbl{color:#475569!important;font-size:12px!important;font-weight:700!important}
-.inp{background:#FFFFFF!important;border:1px solid #DFE4EC!important;color:#0F172A!important;
-  border-radius:12px!important;box-shadow:inset 0 2px 4px rgba(16,24,40,.05)!important;font-family:inherit!important}
-.inp::placeholder{color:#9AA3AF!important}
-.inp:focus{outline:0!important;border-color:#C8102E!important;box-shadow:0 0 0 3px rgba(200,16,46,.12)!important}
-.sh{background:#FFFFFF!important;background-image:none!important;border:1px solid #DFE4EC!important;
-  color:#0F172A!important;border-radius:14px!important;box-shadow:inset 0 2px 4px rgba(16,24,40,.04)!important}
-.sh .n{color:#6B7280!important}
-.sh.on{border-color:#C8102E!important;background:#FDF2F4!important;box-shadow:inset 0 0 0 1px #C8102E!important}
-.sh.on .v{color:#C8102E!important}
-.btn{background:#C8102E!important;background-image:none!important;border:1px solid #C8102E!important;color:#FFFFFF!important;
-  border-radius:14px!important;box-shadow:0 10px 20px -12px rgba(200,16,46,.7),inset 0 1px 0 rgba(255,255,255,.28)!important}
-.btn.ghost{background:#FFFFFF!important;background-image:none!important;border:1px solid #DDE1E8!important;
-  color:#334155!important;box-shadow:inset 0 1px 0 #FFFFFF,0 1px 2px rgba(16,24,40,.05)!important}
-.btn.wa{background:#128C4A!important;border-color:#128C4A!important;color:#FFFFFF!important}
-.btn:disabled{background:#E5E8EE!important;border-color:#E5E8EE!important;color:#8A93A3!important;box-shadow:none!important}
-.note{color:#5B6472!important}
-.pill{background:#FEF3C7!important;border:1px solid #FDE68A!important;color:#B45309!important;font-weight:700}
-.pill.ok{background:#ECFDF5!important;border-color:#A7F3D0!important;color:#0B7A45!important}
-.pill.off{background:#F1F3F7!important;border-color:#E6E9EF!important;color:#64748B!important}
-.big{color:#C8102E!important}
-.box{background:#F8FAFC!important;border:1px solid #E7EBF1!important;color:#334155!important;border-radius:12px!important}
-.log{border-bottom:1px solid #EEF1F5!important;color:#334155!important}
-.tag{background:#F1F3F7!important;border:1px solid #E6E9EF!important;color:#475569!important}
-.tag.gold{background:#FEF3C7!important;border-color:#FDE68A!important;color:#B45309!important}
-.msg.err{background:#FEF3F2!important;border:1px solid #FECDCA!important;color:#B42318!important;font-weight:700}
-.msg.ok{background:#ECFDF5!important;border:1px solid #A7F3D0!important;color:#0B7A45!important;font-weight:700}
-#kindLbl{color:#334155!important}
-#shiftInfo{display:none}
+
+  .msg{font-size:12.5px;font-weight:700;padding:10px 12px;border-radius:11px;margin-top:10px;line-height:1.7}
+  .msg.err{background:#FEF3F2;border:1px solid #FECDCA;color:#B42318}
+  .msg.ok{background:var(--okbg);border:1px solid var(--okline);color:var(--ok)}
+
+  .log{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;
+    border-top:1px solid #EEF1F5;font-size:12.5px;color:#334155}
+  .log:first-child{border-top:0}
+  .tag{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid #E6E9EF;background:#F1F3F7;color:#475569}
+  .tag.gold{background:#FEF3C7;border-color:#FDE68A;color:#B45309}
+
+  .help-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .help-acts .btn{margin:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:48px}
+  .help-acts svg{width:16px;height:16px;flex:none}
+
+  .shift-foot{margin:20px auto 0;text-align:center;font-size:11px;color:#8A93A3;letter-spacing:.2px}
+
+  /* ---------- نافذة كود QR ---------- */
+  .qr-modal{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+    padding:20px;background:rgba(15,23,42,.55)}
+  .qr-modal.hide{display:none!important}
+  .qr-modal .qr-box{width:min(92vw,420px);max-height:92vh;overflow:auto;background:#FFFFFF;border-radius:20px;
+    padding:18px;box-shadow:0 30px 70px -30px rgba(15,23,42,.6);font-family:inherit}
+  .qr-modal .qr-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .qr-modal .qr-head b{font-size:13.5px;color:#0F172A}
+  .qr-modal .qr-close{width:34px;height:34px;border-radius:10px;border:1px solid #E7EBF1;background:#F8FAFC;
+    color:#475569;font-size:15px;cursor:pointer}
+  .qr-modal .qr-img{display:flex;align-items:center;justify-content:center;border:1px solid #EEF1F5;border-radius:16px;padding:14px}
+  .qr-modal .qr-img img{width:min(66vw,300px);height:auto;display:block}
+  .qr-modal .qr-host{margin-top:10px;text-align:center;font-size:12px;color:#5B6472;direction:ltr}
+  .qr-modal .qr-acts{display:flex;gap:10px;margin-top:16px}
+  .qr-modal .qr-dl{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:48px;border-radius:13px;
+    background:#C8102E;color:#FFFFFF;text-decoration:none;font-size:13.5px;font-weight:700}
+  .qr-modal .qr-cancel{min-width:96px;min-height:48px;border-radius:13px;border:1px solid #E2E7EF;background:#FFFFFF;
+    color:#475569;font-size:13px;font-weight:700;cursor:pointer}
+
+  /* ---------- ديسكتوب ---------- */
+  @media(min-width:1024px){
+    .wrap{max-width:760px;padding:20px 20px 34px}
+    h1{font-size:26px;margin-top:20px}
+    .sub{font-size:13px;max-width:640px}
+    .scard{padding:20px;margin-bottom:14px}
+    .scard-h em{width:28px;height:28px;min-width:28px;font-size:11px}
+    .scard-h b{font-size:14px}
+    .scard-d{font-size:12px;padding-inline-start:37px}
+    .inp{min-height:52px;font-size:15px}
+    .brand{padding:13px 18px}
+    .brand .elogo{height:26px}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="brand"><img class="elogo" src="/assets/logo.png?v=86dba2a5" alt="Elsewedy Electric"><span class="brand-txt">خطوط السير — السويدي إيجيتك</span><span style="display:inline-flex;align-items:center;gap:8px"><button type="button" id="qrOpenShift" class="qr-open"><span class="qr-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;display:block"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><path d="M14 14h3v3h-3zM20.5 14v2M14 20.5h2M20.5 19.5v1"/></svg></span><span>كود QR</span></button><a href="/" style="color:#9aa7bf;text-decoration:none;font-size:12px">رجوع للموقع</a></span></div>
-  <div class="card hero-card" id="shiftHero"><div class="hero-main"><span class="hero-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.6V12l3 1.8"/></svg></span><div class="hero-txt"><h1>ورديتي</h1><div class="sub" id="subLbl">ورديتك بتتسجل مرة واحدة، وبعد كده الدورة بتحرّكها لوحدها كل سبت. مفيش تغيير من هنا من غير موافقة المسؤول.</div></div></div><div class="hero-acts"><a class="hero-btn" href="/">→ رجوع للموقع</a><button type="button" class="hero-btn" id="heroQr">كود QR</button></div></div>
+  <header class="brand">
+    <img class="elogo" src="/assets/logo.png?v=86dba2a5" alt="Elsewedy Electric">
+    <span class="brand-txt">خطوط السير — السويدي إيجيتك</span>
+    <span class="brand-acts">
+      <button type="button" id="qrOpenShift" class="qr-open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><path d="M14 14h3v3h-3zM20.5 14v2M14 20.5h2M20.5 19.5v1"/></svg><span>كود QR</span></button>
+      <a href="/" class="brand-back">رجوع للموقع</a>
+    </span>
+  </header>
 
-  <div class="card" id="identCard">
-    <div class="row"><b>مين انت؟</b><span>بكودك أو اسمك الثلاثي</span></div>
-    <label class="lbl">الكود</label>
-    <input class="inp" id="code" inputmode="numeric" placeholder="مثال 10234">
-    <label class="lbl">الاسم الثلاثي</label>
-    <input class="inp" id="name" placeholder="مثال محمد عبد الحميد علي">
-    <button class="btn" id="goBtn">افتح صفحتي</button>
-    <div class="msg err hide" id="errBox"></div>
-  </div>
+  <h1>تسجيل ورديتي</h1>
+  <p class="sub">ورديتك بتتسجل مرة واحدة، وبعد كده الدورة بتحرّكها لوحدها كل سبت (١ ← ٢ ← ٣ ← ١). أي تبديل محتاج موافقة المسؤول.</p>
 
-  <div class="card side-info" id="shiftInfo">
-    <div class="row"><b>الورديات</b><span>٣ ورديات</span></div>
-    <div class="shift-list">
-      <div><span>وردية ١</span><b>٦:٠٠ ص</b></div>
-      <div><span>وردية ٢</span><b>٢:٠٠ م</b></div>
-      <div><span>وردية ٣</span><b>١٠:٠٠ م</b></div>
+  <!-- 01 بياناتك -->
+  <section class="scard" id="c01">
+    <div class="scard-h"><em>01</em><b>بياناتك</b><span class="pill gray" id="idPill">مطلوب</span></div>
+    <p class="scard-d" id="idDesc">اكتب كودك أو اسمك الثلاثي — واحد منهم يكفي.</p>
+    <div id="identForm">
+      <label class="lbl" for="code">الكود</label>
+      <input class="inp" id="code" inputmode="numeric" autocomplete="off" placeholder="مثال 10234">
+      <label class="lbl" for="name">الاسم الثلاثي</label>
+      <input class="inp" id="name" autocomplete="off" placeholder="مثال محمد عبد الحميد علي">
+      <button class="btn" id="goBtn">افتح صفحتي</button>
+      <div class="msg err off" id="errBox"></div>
     </div>
-    <div class="note">الوردية بتتسجل مرة واحدة، والدورة بتحرّكها لوحدها كل سبت. أي تبديل محتاج موافقة مسؤول النقل.</div>
-  </div>
-
-  <div id="main" class="hide">
-    <div class="card">
-      <div class="row"><span>الأسبوع الحالي</span><b id="weekLbl">—</b></div>
-      <div class="row" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)"><span>النهاردة</span><b id="todayLbl">—</b></div>
-      <div class="row" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)"><span>نوع ورديتك</span><b id="kindLbl">—</b></div>
+    <div id="identDone" class="off">
+      <div class="kv"><span>الاسم</span><b id="whoName">—</b></div>
+      <div class="kv"><span>خط السير</span><b id="whoLine">—</b></div>
+      <div class="kv"><span>نوع الوردية</span><b id="whoKind">—</b></div>
+      <button class="btn ghost" id="whoChange">تغيير البيانات</button>
     </div>
+  </section>
 
-    <div class="card hide" id="pickCard">
-      <div class="row" style="margin-bottom:2px"><b id="pickTitle">ورديتك</b><span class="pill">مرة واحدة</span></div>
-      <div class="note" id="pickNote" style="margin-top:8px">—</div>
-      <div class="shifts" id="pickShifts">
-        <button class="sh" data-p="1"><div class="n">وردية ١</div><div class="v">٦ص</div></button>
-        <button class="sh" data-p="2"><div class="n">وردية ٢</div><div class="v">٢م</div></button>
-        <button class="sh" data-p="3"><div class="n">وردية ٣</div><div class="v">١٠م</div></button>
-      </div>
-      <button class="btn" id="pickBtn">سجّل ورديتي</button>
-      <div class="msg hide" id="pickMsg"></div>
+  <!-- 02 ورديتك الحالية -->
+  <section class="scard off" id="c02">
+    <div class="scard-h"><em>02</em><b>ورديتك الحالية</b><span class="pill wait" id="pickPill">مرة واحدة</span></div>
+    <p class="scard-d" id="pickDesc">اختار ورديتك من القايمة وسجّلها — بعد كده بتتحرك لوحدها كل سبت.</p>
+    <div id="pickForm">
+      <label class="lbl" for="pickSel">ورديتك</label>
+      <select class="inp" id="pickSel">
+        <option value="">اختار ورديتك</option>
+        <option value="1">الوردية الأولى — ٦:٠٠ ص</option>
+        <option value="2">الوردية التانية — ٢:٠٠ م</option>
+        <option value="3">الوردية التالتة — ١٠:٠٠ م</option>
+      </select>
+      <button class="btn" id="pickBtn" disabled>تسجيل</button>
+      <div class="msg off" id="pickMsg"></div>
     </div>
-
-    <div class="card hide" id="regCard">
-      <div class="row" style="margin-bottom:2px"><b>ورديتك المسجلة</b><span class="pill ok" id="regPill">مسجّلة</span></div>
-      <div style="display:flex;align-items:center;gap:10px;margin-top:10px"><div class="big" id="regVal">—</div><div class="note" style="margin:0" id="regNote">—</div></div>
-      <div class="note" id="regRot">—</div>
+    <div id="pickDone" class="off">
+      <div class="pickbox"><b id="pickVal">—</b><span id="pickTime">—</span></div>
+      <div class="note" id="pickLock">مسجّلة — الاختيار مرة واحدة بس. أي تبديل بعد كده محتاج موافقة المسؤول.</div>
     </div>
+  </section>
 
-    <div class="card" id="todayCard">
-      <div class="row" style="margin-bottom:10px"><b>ورديتك النهاردة</b><span class="pill ok" id="expPill">من الدورة</span></div>
-      <div class="box" id="expectedBox">—</div>
-      <button class="btn" id="confirmBtn">أنا راكب النهاردة</button>
-      <div class="msg hide" id="confirmMsg"></div>
+  <!-- 03 الأسبوع -->
+  <section class="scard off" id="c03">
+    <div class="scard-h"><em>03</em><b>الأسبوع</b><span class="pill gray" id="weekPill">—</span></div>
+    <div class="wk">
+      <div class="wk-t"><span>الأسبوع الحالي</span><small id="wkNowRange">—</small></div>
+      <div class="wk-v" id="wkNowShift">—</div>
     </div>
-
-
-    <div class="card" id="swapCard">
-      <div class="row" style="margin-bottom:8px"><b>تبديل الوردية</b><span class="pill off" id="swapPill">مقفول دلوقتي</span></div>
-      <div class="note" id="swapNote">التبديل مقفول من المسؤول. لما يفتحه، هتقدر تختار زميل من نفس خطك وتطلب التبديل، والطلب يوصل للمسؤول ويستنى موافقته.</div>
-
-      <div id="swapForm" class="hide">
-        <label class="lbl">عايز وردية</label>
-        <div class="shifts" id="swapShifts">
-          <button class="sh" data-s="1"><div class="n">وردية ١</div><div class="v">٦ص</div></button>
-          <button class="sh" data-s="2"><div class="n">وردية ٢</div><div class="v">٢م</div></button>
-          <button class="sh" data-s="3"><div class="n">وردية ٣</div><div class="v">١٠م</div></button>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
-          <div><label class="lbl">مع مين؟</label><input class="inp" id="partner" placeholder="اسم الزميل"></div>
-          <div><label class="lbl">أنهي يوم؟</label><select class="inp" id="swapDay"></select></div>
-        </div>
-        <button class="btn" id="swapBtn">ابعت طلب تبديل للمسؤول</button>
-        <div class="msg hide" id="swapMsg"></div>
-      </div>
-
+    <div class="wk">
+      <div class="wk-t"><span>الأسبوع الجاي</span><small id="wkNextRange">—</small></div>
+      <div class="wk-v" id="wkNextShift">—</div>
     </div>
+  </section>
 
-    <div class="card" id="helpCard">
-      <div style="font-weight:700;font-size:14.5px;margin-bottom:12px">لو عندك مشكلة كلّم المسؤول</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <a class="btn ghost" id="helpCall" href="tel:+201064901442" style="width:auto;padding:10px 16px;font-size:12.5px;margin:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))"><defs><linearGradient id="phGradE" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#ffffff"/><stop offset="100%" stop-color="#dfe7f5"/></linearGradient></defs><path fill="url(#phGradE)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg> اتصال</a>
-        <a class="btn wa" id="helpWa" href="https://wa.me/201064901442" target="_blank" rel="noopener" aria-label="كلّم المسؤول على واتساب" style="width:auto;padding:10px 16px;font-size:12.5px;margin:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px"><svg viewBox="0 0 16 16" aria-hidden="true" style="width:16px;height:16px;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))"><defs><linearGradient id="waGradE" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="42%" stop-color="#f2fff8"/><stop offset="100%" stop-color="#8ee6b4"/></linearGradient></defs><path fill="url(#waGradE)" d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/></svg> واتساب</a>
-      </div>
-    </div>
+  <!-- 04 ورديتك النهاردة -->
+  <section class="scard off" id="c04">
+    <div class="scard-h"><em>04</em><b>ورديتك النهاردة</b><span class="pill ok" id="todayPill">من الدورة</span></div>
+    <p class="scard-d">سجّل إنك راكب النهاردة عشان المسؤول يتابع الحضور.</p>
+    <div class="kv" style="margin-top:10px"><span>النهاردة</span><b id="todayLbl">—</b></div>
+    <div class="kv"><span>ورديتك</span><b id="todayShift">—</b></div>
+    <button class="btn" id="confirmBtn">أنا راكب النهاردة</button>
+    <div class="msg off" id="confirmMsg"></div>
+  </section>
 
-    <div class="card">
-      <div class="row" style="margin-bottom:6px"><b>آخر تسجيلاتك</b><span id="logCount"></span></div>
-      <div id="logList"></div>
+  <!-- 05 تبديل الوردية -->
+  <section class="scard off" id="c05">
+    <div class="scard-h"><em>05</em><b>تبديل الوردية</b><span class="pill gray" id="swapPill">مقفول دلوقتي</span></div>
+    <p class="scard-d" id="swapNote">التبديل مقفول من المسؤول. لما يفتحه هتقدر تطلب تبديل مع زميل، والطلب يستنى موافقته.</p>
+    <div id="swapForm" class="off">
+      <label class="lbl" for="swapSel">عايز وردية</label>
+      <select class="inp" id="swapSel">
+        <option value="">اختار الوردية</option>
+        <option value="1">الوردية الأولى — ٦:٠٠ ص</option>
+        <option value="2">الوردية التانية — ٢:٠٠ م</option>
+        <option value="3">الوردية التالتة — ١٠:٠٠ م</option>
+      </select>
+      <label class="lbl" for="partner">مع مين؟</label>
+      <input class="inp" id="partner" placeholder="اسم الزميل">
+      <label class="lbl" for="swapDay">أنهي يوم؟</label>
+      <select class="inp" id="swapDay"></select>
+      <button class="btn" id="swapBtn">ابعت طلب تبديل للمسؤول</button>
+      <div class="msg off" id="swapMsg"></div>
     </div>
+  </section>
+
+  <!-- 06 آخر تسجيلاتك -->
+  <section class="scard off" id="c06">
+    <div class="scard-h"><em>06</em><b>آخر تسجيلاتك</b><span class="pill gray" id="logCount"></span></div>
+    <div id="logList" style="margin-top:8px"></div>
+  </section>
+
+  <!-- 07 محتاج مساعدة -->
+  <section class="scard off" id="c07">
+    <div class="scard-h"><em>07</em><b>محتاج مساعدة؟</b></div>
+    <p class="scard-d">لو عندك مشكلة في ورديتك أو خطك، كلّم المسؤول.</p>
+    <div class="help-acts">
+      <a class="btn ghost" id="helpCall" href="tel:+201064901442"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg> اتصال</a>
+      <a class="btn wa" id="helpWa" href="https://wa.me/201064901442" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/></svg> واتساب</a>
+    </div>
+  </section>
+
+  <footer class="shift-foot">ELSEWEDY ELECTRIC — Egytech Transport Lines</footer>
+</div>
+
+<div class="qr-modal hide" id="qrModal">
+  <div class="qr-box" role="dialog" aria-modal="true" aria-label="كود QR">
+    <div class="qr-head"><b>امسح الكود تفتح الموقع على موبايلك</b>
+      <button type="button" class="qr-close" id="qrClose" aria-label="إغلاق">✕</button></div>
+    <div class="qr-img"><img src="/qr.svg" alt="QR"></div>
+    <div class="qr-host" id="qrHost"></div>
+    <div class="qr-acts"><a class="qr-dl" href="/qr.svg" download="elsewedy-lines-qr.svg">تحميل الكود</a>
+      <button type="button" class="qr-cancel" id="qrCancel">إغلاق</button></div>
   </div>
 </div>
 
@@ -188,91 +265,154 @@ h1{color:#0F172A!important;font-size:24px!important;letter-spacing:-.01em;margin
 (function () {
   var AR = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
   var MON = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-  var TIMES = { 1: '٦:٠٠ ص', 2: '٢:٠٠ م', 3: '١٠:٠٠ م' };
-  var st = { code: '', name: '', line: '', week: '', days: [], today: '', registered: 0, expected: 0, next: 0, kind: 'fixed', picked: 0, swapOpen: false, logs: [], pick: 0, pickPick: 0, supervisor: null };
+  var NAME = { 1: 'الوردية الأولى', 2: 'الوردية التانية', 3: 'الوردية التالتة' };
+  var TIME = { 1: '٦:٠٠ ص', 2: '٢:٠٠ م', 3: '١٠:٠٠ م' };
+  var SHORT = { 1: 'الأولى', 2: 'التانية', 3: 'التالتة' };
+  var st = { code: '', name: '', line: '', week: '', days: [], today: '', registered: 0, expected: 0,
+             next: 0, kind: 'fixed', picked: 0, swapOpen: false, logs: [], swapPick: 0 };
 
   function $(id) { return document.getElementById(id); }
+  function on(el, cls) { if (el) el.classList.remove('off'); }
+  function off(el) { if (el) el.classList.add('off'); }
   function arDate(d) { var x = new Date(d + 'T00:00:00Z'); return AR[x.getUTCDay()] + ' ' + x.getUTCDate() + ' ' + MON[x.getUTCMonth()]; }
-  function show(el, cls, txt) { el.className = 'msg ' + cls; el.textContent = txt; el.classList.remove('hide'); }
+  function addDays(d, n) { var x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+  function shiftLabel(n) { return n ? (NAME[n] + ' · ' + TIME[n]) : 'لسه مختارش'; }
+  function show(el, cls, txt) { if (!el) return; el.className = 'msg ' + cls; el.textContent = txt; on(el); }
+
+  /* الأرقام بتتسلسل من فوق لتحت على الكروت الظاهرة بس */
+  function renum() {
+    var n = 0;
+    [].forEach.call(document.querySelectorAll('.scard'), function (c) {
+      if (c.classList.contains('off')) return;
+      n++;
+      var e = c.querySelector('.scard-h em');
+      if (e) e.textContent = (n < 10 ? '0' + n : '' + n);
+    });
+  }
 
   function helpLink() {
     var parts = ['السلام عليكم،'];
-    if (st.name || st.code) {
-      parts.push('أنا' + (st.name ? (' ' + st.name) : '') + (st.code ? (' — كود ' + st.code) : '') + '،');
-    }
+    if (st.name || st.code) parts.push('أنا' + (st.name ? (' ' + st.name) : '') + (st.code ? (' — كود ' + st.code) : '') + '،');
     if (st.line) parts.push(st.line + '،');
-    parts.push('وعندي مشكلة محتاج أسأل فيها.');
+    parts.push('وعندي مشكلة في ورديتي محتاج أسأل فيها.');
     return 'https://wa.me/201064901442?text=' + encodeURIComponent(parts.join(' '));
   }
 
   function render() {
-    $('weekLbl').textContent = st.days.length ? (arDate(st.days[0]) + ' ← ' + arDate(st.days[5])) : '—';
-    $('todayLbl').textContent = arDate(st.today);
     var isFixed = st.kind !== 'flex';
-    $('subLbl').textContent = isFixed
-      ? 'ورديتك ثابتة: بتتسجل مرة واحدة وبتفضل زي ما هي. مفيش تغيير من هنا من غير موافقة المسؤول.'
-      : 'ورديتك بتتسجل مرة واحدة، وبعد كده الدورة بتحرّكها لوحدها كل سبت. مفيش تغيير من هنا من غير موافقة المسؤول.';
-    $('todayCard').classList.toggle('hide', !st.registered);
-    $('kindLbl').textContent = isFixed ? 'ثابت' : 'ورادي';
-    $('kindLbl').style.color = isFixed ? '#E8A632' : '#7fb2ff';
+    var locked = !!st.registered;
 
-    if (st.registered) {
-      $('pickCard').classList.add('hide'); $('regCard').classList.remove('hide');
-      $('regVal').textContent = st.registered;
-      $('regNote').textContent = isFixed ? 'وردية ثابتة' : 'وردية ورادي';
-      $('regRot').textContent = isFixed
-        ? 'ثابتة — مش بتتحرك. أي تغيير محتاج موافقة المسؤول.'
-        : ('الأسبوع ده: وردية ' + st.expected + ' · الأسبوع الجاي: وردية ' + st.next + ' — بتتحرك لوحدها كل سبت.');
+    /* 01 بياناتك */
+    $('whoName').textContent = st.name || '—';
+    $('whoLine').textContent = st.line || '—';
+    $('whoKind').textContent = isFixed ? 'ثابتة' : 'ورادي';
+    var pill = $('idPill');
+    pill.textContent = 'تم'; pill.className = 'pill ok';
+
+    /* 02 ورديتك الحالية */
+    if (locked) {
+      off($('pickForm')); on($('pickDone'));
+      /* الكارت بيقول «ورديتك الحالية» — يعني وردية الأسبوع اللي احنا فيه، مش الاختيار الأصلي */
+      var cur = st.expected || st.registered;
+      $('pickVal').textContent = NAME[cur] || '—';
+      $('pickTime').textContent = TIME[cur] || '';
+      $('pickPill').textContent = 'مسجّلة';
+      $('pickPill').className = 'pill ok';
+      $('pickDesc').textContent = isFixed
+        ? 'ورديتك ثابتة — مسجّلة مرة واحدة ومش بتتحرك.'
+        : 'ورديتك مسجّلة. الدورة بتحرّكها لوحدها كل سبت، وأي تبديل محتاج موافقة المسؤول.';
+      if (isFixed) {
+        $('pickLock').textContent = 'ثابتة — مش بتتحرك. أي تغيير محتاج موافقة المسؤول.';
+      } else if (st.registered && st.expected && st.registered !== st.expected) {
+        $('pickLock').textContent = 'اختيارك الأصلي الوردية ' + SHORT[st.registered] + '، والدورة حرّكتها لـ' + SHORT[st.expected] +
+          ' الأسبوع ده. الاختيار مرة واحدة بس، وأي تبديل بعد كده محتاج موافقة المسؤول.';
+      } else {
+        $('pickLock').textContent = 'مسجّلة — الاختيار مرة واحدة بس. أي تبديل بعد كده محتاج موافقة المسؤول.';
+      }
     } else {
-      $('regCard').classList.add('hide'); $('pickCard').classList.remove('hide');
-      $('pickTitle').textContent = isFixed ? 'اكتب ورديتك الثابتة' : 'اختار ورديتك';
-      $('pickNote').textContent = isFixed
-        ? 'انت مسجّل «ثابت» — اختار ورديتك مرة واحدة وبتفضل زي ما هي، مفيش تحريك أسبوعي.'
-        : 'انت مسجّل «ورادي» — اختار الوردية اللي انت فيها الأسبوع ده، وبعد كده بتتحرك لوحدها كل سبت (١ ← ٢ ← ٣ ← ١).';
+      on($('pickForm')); off($('pickDone'));
+      $('pickPill').textContent = 'مطلوبة';
+      $('pickPill').className = 'pill wait';
+      $('pickDesc').textContent = isFixed
+        ? 'اختار ورديتك الثابتة من القايمة وسجّلها — بتفضل زي ما هي.'
+        : 'اختار ورديتك من القايمة وسجّلها — بعد كده بتتحرك لوحدها كل سبت (١ ← ٢ ← ٣ ← ١).';
+      $('pickBtn').disabled = !$('pickSel').value;
     }
 
-    $('expPill').textContent = isFixed ? 'ثابتة' : 'من الدورة';
-    $('expectedBox').textContent = st.expected
-      ? ('وردية ' + st.expected + ' · ' + (TIMES[st.expected] || '') + (st.line ? (' — ' + st.line) : ''))
-      : 'اختار ورديتك الأول من الكارت اللي فوق';
+    /* 03 الأسبوع */
+    var range = st.days.length ? (arDate(st.days[0]) + ' ← ' + arDate(st.days[st.days.length - 1])) : '—';
+    var nextRange = st.days.length ? (arDate(addDays(st.days[0], 7)) + ' ← ' + arDate(addDays(st.days[st.days.length - 1], 7))) : '—';
+    $('wkNowRange').textContent = range;
+    $('wkNextRange').textContent = nextRange;
+    $('wkNowShift').textContent = shiftLabel(st.expected);
+    $('wkNextShift').textContent = shiftLabel(st.next);
+    $('wkNowShift').className = st.expected ? 'wk-v' : 'wk-v mut';
+    $('wkNextShift').className = st.next ? 'wk-v' : 'wk-v mut';
+    $('weekPill').textContent = isFixed ? 'ثابتة' : 'دورة كل سبت';
 
+    /* 04 ورديتك النهاردة */
+    if (locked) {
+      on($('c04'));
+      $('todayLbl').textContent = arDate(st.today);
+      $('todayShift').textContent = shiftLabel(st.expected);
+      var todayLog = st.logs.filter(function (x) { return x.day === st.today; }).pop();
+      $('confirmBtn').textContent = todayLog ? 'مسجّل النهاردة ✓' : 'أنا راكب النهاردة';
+      $('confirmBtn').disabled = !!todayLog || !st.expected;
+      $('todayPill').textContent = isFixed ? 'ثابتة' : 'من الدورة';
+    } else {
+      off($('c04'));
+    }
+
+    /* 05 تبديل الوردية */
+    if (isFixed) {
+      off($('c05'));
+    } else {
+      on($('c05'));
+      if (st.swapOpen) {
+        $('swapPill').className = 'pill ok'; $('swapPill').textContent = 'مفتوح';
+        $('swapNote').textContent = 'التبديل مفتوح من المسؤول. اختار الوردية والزميل واليوم، والطلب هيستنى موافقته.';
+        on($('swapForm'));
+      } else {
+        $('swapPill').className = 'pill gray'; $('swapPill').textContent = 'مقفول دلوقتي';
+        $('swapNote').textContent = 'التبديل مقفول من المسؤول. لما يفتحه هتقدر تطلب تبديل مع زميل، والطلب يستنى موافقته.';
+        off($('swapForm'));
+      }
+    }
+
+    /* 06 آخر تسجيلاتك */
+    var list = st.logs.slice().reverse();
+    $('logCount').textContent = list.length ? (list.length + ' تسجيل') : 'فاضي';
+    $('logList').innerHTML = list.length ? list.map(function (x) {
+      return '<div class="log"><span>' + arDate(x.day) + ' · ' + NAME[x.shift] + '</span><span class="tag' + (x.changed ? ' gold' : '') + '">' + (x.changed ? 'تغيير بموافقة' : 'سجّل') + '</span></div>';
+    }).join('') : '<div class="note" style="margin-top:2px">مفيش تسجيلات الأسبوع ده لسه.</div>';
+
+    /* 07 محتاج مساعدة */
     $('helpWa').href = helpLink();
-    var todayLog = st.logs.filter(function (x) { return x.day === st.today; }).pop();
-    $('confirmBtn').textContent = todayLog ? 'مسجّل النهاردة ✓' : 'أنا راكب النهاردة';
-    $('confirmBtn').disabled = !!todayLog || !st.expected;
 
     var days = st.days.slice();
     $('swapDay').innerHTML = days.map(function (d) { return '<option value="' + d + '">' + arDate(d) + '</option>'; }).join('');
     if (days.indexOf(st.today) >= 0) $('swapDay').value = st.today;
 
-    if (isFixed) { $('swapCard').classList.add('hide'); }
-    else if (st.swapOpen) {
-      $('swapPill').className = 'pill ok'; $('swapPill').textContent = 'مفتوح';
-      $('swapNote').textContent = 'التبديل مفتوح من المسؤول. اختار زميل من نفس خطك والوردية واليوم، والطلب هيستنى موافقته.';
-      $('swapForm').classList.remove('hide');
-    } else {
-      $('swapPill').className = 'pill off'; $('swapPill').textContent = 'مقفول دلوقتي';
-      $('swapNote').textContent = 'التبديل مقفول من المسؤول. لما يفتحه هتقدر تطلب تبديل مع زميل على نفس خطك.';
-      $('swapForm').classList.add('hide');
-    }
-
-    var list = st.logs.slice().reverse();
-    $('logCount').textContent = list.length ? (list.length + ' تسجيل') : '';
-    $('logList').innerHTML = list.length ? list.map(function (x) {
-      return '<div class="log"><span>' + arDate(x.day) + ' · وردية ' + x.shift + '</span><span class="tag' + (x.changed ? ' gold' : '') + '">' + (x.changed ? 'تغيير بموافقة' : 'سجّل') + '</span></div>';
-    }).join('') : '<div class="note">مفيش تسجيلات الأسبوع ده لسه.</div>';
+    renum();
   }
 
   function load() {
     var q = '/api/public/shift-log?code=' + encodeURIComponent(st.code) + '&name=' + encodeURIComponent(st.name);
     fetch(q, { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
-      if (!d.ok) { show($('errBox'), 'err', d.error === 'multi' ? 'فيه أكتر من موظف بالبيانات دي، اكتب الكود.' : 'مفيش موظف بالبيانات دي.'); return; }
-      st.line = d.line || ''; st.week = d.week; st.days = d.days; st.today = d.today;
-      st.registered = d.registered; st.expected = d.expected; st.next = d.next || 0; st.kind = d.kind || 'fixed'; st.picked = d.picked || 0;
-      st.swapOpen = !!d.swapOpen; st.logs = d.logs || []; st.supervisor = d.supervisor || null;
+      if (!d.ok) {
+        show($('errBox'), 'err', d.error === 'multi' ? 'فيه أكتر من موظف بالبيانات دي، اكتب الكود.' : 'مفيش موظف بالبيانات دي.');
+        return;
+      }
+      st.line = d.line || ''; st.week = d.week; st.days = d.days || []; st.today = d.today;
+      st.registered = d.registered; st.expected = d.expected; st.next = d.next || 0;
+      st.kind = d.kind || 'fixed'; st.picked = d.picked || 0;
+      st.swapOpen = !!d.swapOpen; st.logs = d.logs || [];
       st.name = d.name; st.code = d.code;
-      $('identCard').classList.add('hide'); $('main').classList.remove('hide');
+      off($('identForm')); on($('identDone'));
+      off($('idDesc'));
+      ['c02', 'c03', 'c06', 'c07'].forEach(function (id) { on($(id)); });
       render();
+      window.scrollTo(0, 0);
     }).catch(function () { show($('errBox'), 'err', 'مش قادر أوصل للسيرفر، جرب تاني.'); });
   }
 
@@ -285,423 +425,72 @@ h1{color:#0F172A!important;font-size:24px!important;letter-spacing:-.01em;margin
   }
 
   $('goBtn').addEventListener('click', function () {
-    st.code = ($('code').value || '').trim(); st.name = ($('name').value || '').trim();
+    st.code = ($('code').value || '').trim();
+    st.name = ($('name').value || '').trim();
     if (!st.code && !st.name) { show($('errBox'), 'err', 'اكتب الكود أو الاسم الثلاثي.'); return; }
     load();
+  });
+  $('name').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('goBtn').click(); });
+  $('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('goBtn').click(); });
+
+  $('whoChange').addEventListener('click', function () {
+    st.code = ''; st.name = '';
+    $('code').value = ''; $('name').value = '';
+    on($('identForm')); off($('identDone')); on($('idDesc'));
+    $('idPill').textContent = 'مطلوب'; $('idPill').className = 'pill gray';
+    ['c02', 'c03', 'c04', 'c05', 'c06', 'c07'].forEach(function (id) { off($(id)); });
+    renum();
+    $('code').focus();
+  });
+
+  $('pickSel').addEventListener('change', function () { $('pickBtn').disabled = !this.value; });
+
+  $('pickBtn').addEventListener('click', function () {
+    var n = Number($('pickSel').value);
+    if (!n) { show($('pickMsg'), 'err', 'اختار ورديتك الأول.'); return; }
+    post({ code: st.code, name: st.name, shift: n }, '/api/public/my-shift').then(function (d) {
+      if (!d.ok) { show($('pickMsg'), 'err', d.error === 'locked' ? 'ورديتك مسجّلة بالفعل.' : 'التسجيل ما تمش، جرب تاني.'); return; }
+      show($('pickMsg'), 'ok', 'اتسجلت: ' + shiftLabel(d.shift.now));
+      $('pickSel').value = '';
+      setTimeout(load, 700);
+    }).catch(function () { show($('pickMsg'), 'err', 'مش قادر أوصل للسيرفر.'); });
   });
 
   $('confirmBtn').addEventListener('click', function () {
     post({ code: st.code, name: st.name, shift: st.expected }).then(function (d) {
-      if (!d.ok) { show($('confirmMsg'), 'err', d.error === 'swap_closed' ? 'ورديتك النهاردة مش زي المسجلة، والتبديل مقفول. كلّم المسؤول.' : d.error === 'nopick' ? 'اختار ورديتك الأول من الكارت اللي فوق.' : 'التسجيل ما تمش، جرب تاني.'); return; }
-      show($('confirmMsg'), 'ok', 'اتسجل: وردية ' + d.shift);
-      load();
+      if (!d.ok) {
+        show($('confirmMsg'), 'err', d.error === 'swap_closed' ? 'ورديتك النهاردة مش زي المسجلة، والتبديل مقفول. كلّم المسؤول.' : d.error === 'nopick' ? 'اختار ورديتك الأول من كارت ٠٢.' : 'التسجيل ما تمش، جرب تاني.');
+        return;
+      }
+      show($('confirmMsg'), 'ok', 'اتسجل: ' + shiftLabel(d.shift));
+      setTimeout(load, 700);
     }).catch(function () { show($('confirmMsg'), 'err', 'مش قادر أوصل للسيرفر.'); });
   });
 
-  [].forEach.call(document.querySelectorAll('#pickShifts .sh'), function (b) {
-    b.addEventListener('click', function () {
-      st.pickPick = Number(b.getAttribute('data-p'));
-      [].forEach.call(document.querySelectorAll('#pickShifts .sh'), function (x) { x.classList.toggle('on', x === b); });
-    });
-  });
-
-  $('pickBtn').addEventListener('click', function () {
-    if (!st.pickPick) { show($('pickMsg'), 'err', 'اختار الوردية الأول.'); return; }
-    post({ code: st.code, name: st.name, shift: st.pickPick }, '/api/public/my-shift').then(function (d) {
-      if (!d.ok) { show($('pickMsg'), 'err', d.error === 'locked' ? 'ورديتك مسجّلة بالفعل.' : 'التسجيل ما تمش، جرب تاني.'); return; }
-      st.pickPick = 0;
-      show($('pickMsg'), 'ok', 'اتسجلت: وردية ' + d.shift.now);
-      load();
-    }).catch(function () { show($('pickMsg'), 'err', 'مش قادر أوصل للسيرفر.'); });
-  });
-
-  [].forEach.call(document.querySelectorAll('#swapShifts .sh'), function (b) {
-    b.addEventListener('click', function () {
-      st.pick = Number(b.getAttribute('data-s'));
-      [].forEach.call(document.querySelectorAll('#swapShifts .sh'), function (x) { x.classList.toggle('on', x === b); });
-    });
-  });
-
   $('swapBtn').addEventListener('click', function () {
-    if (!st.pick) { show($('swapMsg'), 'err', 'اختار الوردية اللي عايزها الأول.'); return; }
+    var n = Number($('swapSel').value);
+    if (!n) { show($('swapMsg'), 'err', 'اختار الوردية اللي عايزها الأول.'); return; }
     if (!$('partner').value.trim()) { show($('swapMsg'), 'err', 'اكتب اسم الزميل.'); return; }
-    post({ code: st.code, name: st.name, shift: st.pick, partner: $('partner').value.trim(), day: $('swapDay').value }).then(function (d) {
+    post({ code: st.code, name: st.name, shift: n, partner: $('partner').value.trim(), day: $('swapDay').value }).then(function (d) {
       if (d.pending) { show($('swapMsg'), 'ok', 'الطلب اتبعت للمسؤول ومستني موافقته. مش هيتنفّذ غير لما يوافق.'); }
       else if (d.error === 'swap_closed') { show($('swapMsg'), 'err', 'التبديل اتقفل، كلّم المسؤول.'); }
       else { show($('swapMsg'), 'err', 'الطلب ما اتبعتش، جرب تاني.'); }
     }).catch(function () { show($('swapMsg'), 'err', 'مش قادر أوصل للسيرفر.'); });
   });
+
+  /* كود QR */
+  var m = $('qrModal'), o = $('qrOpenShift');
+  if (m && o) {
+    $('qrHost').textContent = location.host;
+    function openQr() { m.classList.remove('hide'); }
+    function closeQr() { m.classList.add('hide'); }
+    o.addEventListener('click', openQr);
+    m.addEventListener('click', function (e) { if (e.target === m) closeQr(); });
+    $('qrClose').addEventListener('click', closeQr);
+    $('qrCancel').addEventListener('click', closeQr);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeQr(); });
+  }
 })();
 </script>
-<footer class="shift-foot">ELSEWEDY ELECTRIC — Egytech Transport Lines</footer>
-<style>
-#helpCall{background:#FFFFFF!important;border:1px solid #DDE1E8!important;color:#334155!important;box-shadow:inset 0 1px 0 #FFFFFF,0 1px 2px rgba(16,24,40,.05)!important}
-#helpCall svg path{fill:#334155!important}
-/* ---- ديسكتوب: كارت الهوية في عمود وكروت الحالة في عمود ---- */
-@media(min-width:1000px){
-  .wrap{max-width:1020px!important;display:grid!important;grid-template-columns:392px minmax(0,1fr)!important;
-    grid-template-areas:"brand brand" "title title" "sub sub" "ident main"!important;
-    gap:14px 22px!important;align-items:start!important}
-  .brand{grid-area:brand!important;margin:0!important}
-  h1{grid-area:title!important;margin:0!important;font-size:26px!important}
-  .sub{grid-area:sub!important;margin:0 0 4px!important;max-width:760px}
-  #identCard{grid-area:ident!important;margin:0!important;padding:20px 18px!important}
-  #main{grid-area:main!important;margin:0!important}
-  #main>.card{margin:0 0 14px!important;padding:18px!important}
-  #shiftInfo{display:block!important;grid-area:info!important;margin:0!important;padding:18px!important}
-  .side-info .shift-list{margin-top:6px}
-  .side-info .shift-list>div{display:flex;align-items:center;justify-content:space-between;gap:10px;
-    padding:12px 2px;border-bottom:1px solid #EEF1F5;font-size:13px;color:#5B6472}
-  .side-info .shift-list>div:last-child{border-bottom:0}
-  .side-info .shift-list b{color:#0F172A;font-size:14px}
-  .side-info .note{margin-top:10px}
-  .wrap:has(#main.hide){grid-template-areas:"brand brand" "title title" "sub sub" "ident info"!important;max-width:1020px!important}
-  .wrap:has(#main:not(.hide)) #shiftInfo{display:none!important}
-  #identCard .btn{margin-top:16px!important;min-height:50px!important}
-  .inp{min-height:48px!important;padding:0 14px!important;font-size:14px!important}
-  .lbl{margin-top:14px!important}
-  .shifts{gap:12px!important}
-  .sh{min-height:84px!important;display:flex!important;flex-direction:column!important;justify-content:center!important}
-}
-</style>
-
-<style>
-/* شكل فقط: زر كود QR + نافذة الكود */
-.qr-open{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:6px 11px;
-  background:#FFFFFF;border:1px solid #E2E7EF;border-radius:10px;color:#475569;
-  font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
-.qr-open:hover{border-color:#C8102E;color:#C8102E}
-.qr-open .qr-ico{font-size:14px;line-height:1;color:#C8102E}
-.qr-modal{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
-  padding:20px;background:rgba(15,23,42,.55)}
-.qr-modal.hide{display:none!important}
-.qr-modal .qr-box{width:min(92vw,420px);max-height:92vh;overflow:auto;background:#FFFFFF;border-radius:20px;
-  padding:18px;box-shadow:0 30px 70px -30px rgba(15,23,42,.6);animation:qrIn .18s ease-out both;font-family:inherit}
-@keyframes qrIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
-.qr-modal .qr-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
-.qr-modal .qr-head b{font-size:13.5px;color:#0F172A}
-.qr-modal .qr-close{width:34px;height:34px;border-radius:10px;border:1px solid #E7EBF1;background:#F8FAFC;
-  color:#475569;font-size:15px;cursor:pointer}
-.qr-modal .qr-img{display:flex;align-items:center;justify-content:center;border:1px solid #EEF1F5;border-radius:16px;padding:14px}
-.qr-modal .qr-img img{width:min(66vw,300px);height:auto;display:block}
-.qr-modal .qr-host{margin-top:10px;text-align:center;font-size:12px;color:#5B6472;direction:ltr}
-.qr-modal .qr-acts{display:flex;gap:10px;margin-top:16px}
-.qr-modal .qr-dl{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:48px;border-radius:13px;
-  background:#C8102E;color:#FFFFFF;text-decoration:none;font-size:13.5px;font-weight:700}
-.qr-modal .qr-cancel{min-width:96px;min-height:48px;border-radius:13px;border:1px solid #E2E7EF;background:#FFFFFF;
-  color:#475569;font-size:13px;font-weight:700;cursor:pointer}
-</style>
-<div class="qr-modal hide" id="qrModal">
-  <div class="qr-box" role="dialog" aria-modal="true" aria-label="كود QR">
-    <div class="qr-head"><b>امسح الكود تفتح الموقع على موبايلك</b>
-      <button type="button" class="qr-close" id="qrClose" aria-label="إغلاق">✕</button></div>
-    <div class="qr-img"><img src="/qr.svg" alt="QR"></div>
-    <div class="qr-host" id="qrHost"></div>
-    <div class="qr-acts"><a class="qr-dl" href="/qr.svg" download="elsewedy-lines-qr.svg">تحميل الكود</a>
-      <button type="button" class="qr-cancel" id="qrCancel">إغلاق</button></div>
-  </div>
-</div>
-<script>
-(function(){
-  var m=document.getElementById('qrModal'), o=document.getElementById('qrOpenShift');
-  if(!m||!o) return;
-  document.getElementById('qrHost').textContent=location.host;
-  function open(){m.classList.remove('hide');}
-  function close(){m.classList.add('hide');}
-  o.addEventListener('click',open);
-  m.addEventListener('click',function(e){ if(e.target===m) close(); });
-  document.getElementById('qrClose').addEventListener('click',close);
-  document.getElementById('qrCancel').addEventListener('click',close);
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
-})();
-</script>
-
-<style>
-/* ===== جولة ٤: هرم بصري أوضح + استغلال المساحة + توافق مع باقي الصفحات ===== */
-/* الهيدر: نفس شريط الصفحات التانية (كارت أبيض بخط أحمر) */
-.brand{background:#FFFFFF!important;border:1px solid #E7EBF1!important;border-bottom:2px solid #C8102E!important;
-  border-radius:14px!important;padding:12px 16px!important;box-shadow:inset 0 1px 0 #FFFFFF,0 1px 2px rgba(16,24,40,.05)!important}
-.brand>span:first-child{font-size:12.5px!important;font-weight:700!important;color:#334155!important}
-h1{font-size:25px!important;margin:6px 0 6px!important}
-.sub{max-width:640px}
-.card{padding:18px!important}
-#identCard .row b{font-size:14.5px!important;color:#0F172A!important}
-#identCard .btn,#pickBtn,#confirmBtn,#swapBtn{min-height:50px!important;border-radius:13px!important}
-#shiftInfo .shift-list>div{font-size:13px}
-.shift-foot{margin:20px auto 0;text-align:center;font-size:11px;color:#8A93A3;letter-spacing:.2px;font-family:inherit}
-@media(min-width:1024px){
-  .wrap{max-width:920px!important;padding:20px 20px 30px!important;gap:16px 18px!important}
-  h1{font-size:27px!important}
-  #identCard,#shiftInfo{align-self:stretch!important;display:flex!important;flex-direction:column!important}
-  #identCard .btn{margin-top:auto!important}
-  /* بعد الدخول: عمودين متوازنين بدل عمود رفيع في النص */
-  #main.hide{display:none!important}
-  #main:not(.hide){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
-    gap:14px!important;align-items:start!important;width:100%!important}
-  #main>#pickCard,#main>#regCard{grid-column:1/-1!important}
-  #main>.card{margin:0!important;padding:18px!important}
-  #main>#helpCard{grid-column:1/-1!important}
-}
-@media(max-width:1023px){
-  .brand{padding:11px 14px!important;margin-bottom:12px!important}
-  .wrap{padding:14px 14px 26px!important}
-  h1{font-size:23px!important}
-}
-</style>
-
-<style>
-/* ===== تصحيح حالات الصفحة (قبل/بعد الدخول) + فوتر مثبّت ===== */
-#identCard.hide,#shiftInfo.hide,#main.hide{display:none!important}
-body{display:flex!important;flex-direction:column!important;min-height:100vh!important}
-.wrap{flex:1 0 auto!important;width:100%!important}
-.shift-foot{flex:0 0 auto!important;padding:12px 0 20px!important}
-@media(min-width:1024px){
-  .wrap{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
-    grid-template-areas:"brand brand" "title title" "sub sub" "ident info"!important;
-    gap:16px 18px!important;max-width:920px!important}
-  .wrap:has(#main:not(.hide)){grid-template-columns:minmax(0,1fr)!important;
-    grid-template-areas:"brand" "title" "sub" "main"!important}
-  #main:not(.hide){grid-area:main!important;display:block!important;width:100%!important}
-  #main:not(.hide)>.card{margin:0 0 14px!important;padding:20px 22px!important}
-  #main>#pickCard,#main>#regCard,#main>#helpCard{grid-column:1/-1!important}
-  .wrap>.brand{grid-area:brand!important}
-  .wrap>h1{grid-area:title!important}
-  .wrap>.sub{grid-area:sub!important}
-  #identCard{grid-area:ident!important}
-  #shiftInfo{grid-area:info!important}
-}
-</style>
-
-<style>
-/* ===== موبايل: هيدر مضبوط + كارت الورديات يظهر (مش سايب فراغ) ===== */
-@media(max-width:1023px){
-  .brand{flex-wrap:nowrap!important;gap:8px!important;align-items:center!important}
-  .brand>span:first-child{font-size:11px!important;white-space:nowrap!important;overflow:hidden!important;
-    text-overflow:ellipsis!important;min-width:0!important}
-  .brand a{white-space:nowrap!important;font-size:11px!important}
-  .brand .qr-open{flex:none!important;padding:6px 9px!important;font-size:11px!important;min-height:32px!important}
-  #shiftInfo{display:block!important;margin-top:12px!important}
-}
-</style>
-<style>
-/* ===== جولة ٥: ديسكتوب متوازن — ارتفاع متساوي للكارتين، توسيط رأسي، هيدر على نفس الشبكة ===== */
-@media(min-width:1000px){
-  .wrap{max-width:1040px!important;padding-inline:24px!important;min-height:100vh!important;
-    align-content:center!important;gap:16px 22px!important}
-  .wrap>.brand{width:100%!important;padding-inline:0!important;margin:0!important}
-  .wrap>h1{font-size:30px!important}
-  #identCard,#shiftInfo{align-self:stretch!important}
-  #identCard{display:flex!important;flex-direction:column!important}
-  #identCard #goBtn{margin-top:auto!important}
-  #shiftInfo{display:flex!important;flex-direction:column!important}
-  #shiftInfo .shift-list{flex:1 1 auto!important}
-}
-</style>
 </body>
 </html>
-<style>
-/* ===== «ورديتي» بنفس نظام تصميم الموقع (أبيض، نفس الكروت والخانات والزرار) ===== */
-html{background:#F4F5F8}
-body{background:#F4F5F8!important;color:#0F172A!important;
-  font-family:"Noto Kufi Arabic","Noto Sans Arabic","Segoe UI",system-ui,sans-serif!important}
-.wrap{max-width:520px!important;margin:0 auto!important;padding:0 14px 40px!important}
-/* هيدر زي الرئيسية */
-.brand{background:#fff!important;border:0!important;border-bottom:1px solid #E3E7EE!important;border-radius:0!important;
-  box-shadow:0 1px 0 rgba(15,23,42,.03)!important;padding:12px 16px!important;margin:0 -14px 16px!important;
-  color:#0F172A!important;font-size:12.5px!important;font-weight:700!important}
-.brand .qr-open{background:#FBFCFE!important;border:1px solid #E8ECF2!important;color:#2B3A4F!important;border-radius:12px!important}
-h1{font-size:23px!important;font-weight:600!important;line-height:1.45!important;color:#0F172A!important;margin:0 0 8px!important}
-.sub{color:#5B6472!important;font-size:12.5px!important;line-height:1.9!important;margin:0 0 16px!important}
-/* الكروت */
-.card{background:#fff!important;background-image:none!important;border:1px solid #E7EAF0!important;border-radius:16px!important;
-  padding:16px!important;margin:0 0 12px!important;box-shadow:0 4px 10px rgba(15,23,42,.05)!important;color:#0F172A!important}
-.row{color:#5A6577!important;font-size:12px!important}
-.row b{color:#0F172A!important;font-size:15px!important;font-weight:700!important}
-/* الليبل والخانات */
-.lbl{display:block!important;font-size:12px!important;font-weight:700!important;color:#334155!important;margin:14px 0 6px!important}
-.inp,select.inp,textarea.inp{width:100%!important;height:46px!important;background:#fff!important;border:1px solid #DFE4EC!important;
-  border-radius:13px!important;padding:0 13px!important;font-size:13.5px!important;color:#0F172A!important;
-  box-shadow:inset 0 2px 4px rgba(16,24,40,.05)!important;font-family:inherit!important}
-.inp::placeholder{color:#9AA6B8!important}
-/* الزرار الأحمر */
-.btn{width:100%!important;min-height:46px!important;height:46px!important;border:0!important;border-radius:13px!important;
-  background:#C8102E!important;background-image:none!important;color:#fff!important;font-size:14px!important;font-weight:700!important;
-  font-family:inherit!important;box-shadow:0 6px 14px rgba(200,16,46,.18)!important;margin-top:14px!important;display:flex!important;
-  align-items:center!important;justify-content:center!important;cursor:pointer!important}
-.btn.ghost{background:#fff!important;color:#334155!important;border:1px solid #DDE1E8!important;box-shadow:none!important}
-.btn.wa{background:#128C4A!important;color:#fff!important}
-/* قايمة الورديات */
-.shift-list>div{display:flex!important;align-items:center!important;justify-content:space-between!important;
-  border:1px solid #E7EAF0!important;border-radius:12px!important;padding:10px 12px!important;margin-top:8px!important;
-  background:#FBFCFE!important;color:#334155!important;font-size:12.5px!important}
-.shift-list>div b{color:#0F172A!important;font-size:14px!important}
-.note{color:#5B6472!important;font-size:11.5px!important;line-height:1.9!important;margin-top:10px!important}
-/* ترتيب الخطوات: ١ الكود ← ٢ الورديات ← ٣ التأكيد */
-#identCard,#shiftInfo,#main>.card{position:relative!important}
-#identCard:before,#shiftInfo:before{position:absolute!important;inset-inline-start:16px!important;top:14px!important;
-  width:26px!important;height:26px!important;border-radius:9px!important;display:grid!important;place-items:center!important;
-  background:#FDF2F4!important;border:1px solid #F3D6DB!important;color:#C8102E!important;
-  font-size:11.5px!important;font-weight:800!important}
-#identCard:before{content:"١"}
-#shiftInfo:before{content:"٢"}
-.msg.err{color:#B91C1C!important;background:#FEF2F2!important;border:1px solid #FBD5D5!important;border-radius:12px!important;
-  padding:10px 12px!important;font-size:12px!important;margin-top:12px!important}
-@media(min-width:1024px){
-  .wrap{max-width:760px!important}
-  h1{font-size:26px!important}
-  .card{padding:20px 22px!important}
-}
-</style>
-<style>
-/* البادج على الشمال عشان ميزحمش العنوان، ومساحة للعنوان */
-#identCard:before,#shiftInfo:before{right:auto!important;left:16px!important}
-#identCard .row,#shiftInfo .row{padding-left:36px!important}
-#identCard .row b,#shiftInfo .row b{font-size:15px!important}
-/* هيدر أنضف: نص الموقع في الوسط زي الرئيسية */
-.brand{gap:10px!important}
-.brand>span:first-child{flex:1 1 auto!important;text-align:center!important;color:#0F172A!important}
-.brand a,.brand button{font-size:11.5px!important;font-weight:700!important}
-</style>
-<style>
-/* هيدر قسم زي «تعديل خط السير» بالظبط: رقم صغير + عنوان + خط رفيع + السطر التوضيحي تحته */
-#identCard:before,#shiftInfo:before{display:none!important;content:none!important}
-#identCard .row,#shiftInfo .row{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:9px!important;
-  padding:0!important;margin:0 0 4px!important;border:0!important;background:none!important}
-#identCard .row:before,#shiftInfo .row:before{flex:none!important;display:grid!important;place-items:center!important;
-  min-width:30px!important;height:24px!important;padding:0 7px!important;border-radius:8px!important;
-  background:#FDF2F4!important;border:1px solid #F3D6DB!important;color:#C8102E!important;
-  font-size:11px!important;font-weight:800!important;letter-spacing:.03em!important}
-#identCard .row:before{content:"01"}
-#shiftInfo .row:before{content:"02"}
-#identCard .row b,#shiftInfo .row b{order:2!important;font-size:14px!important;font-weight:800!important;color:#0F172A!important}
-#identCard .row:after,#shiftInfo .row:after{content:""!important;order:3!important;flex:1 1 24px!important;height:1px!important;background:#E7EAF0!important}
-#identCard .row span,#shiftInfo .row span{order:4!important;flex:0 0 100%!important;margin-top:2px!important;
-  font-size:12px!important;line-height:1.8!important;color:#5B6472!important}
-</style>
-<style>
-/* ===== كروت ما بعد الدخول بنفس نظام الموقع ===== */
-.pill{border-radius:999px!important;font-size:11px!important;font-weight:700!important;padding:3px 10px!important;
-  border:1px solid #E7EAF0!important;color:#5A6577!important;background:#FBFCFE!important}
-.pill.ok{color:#15803D!important;background:#F0FDF4!important;border-color:#BBF7D0!important}
-.pill.off{color:#9A3412!important;background:#FFF7ED!important;border-color:#FED7AA!important}
-.shifts{display:flex!important;gap:8px!important;margin:12px 0 2px!important}
-.sh{flex:1 1 0!important;border:1px solid #DFE4EC!important;border-radius:13px!important;background:#fff!important;
-  padding:10px 6px!important;text-align:center!important;font-family:inherit!important;cursor:pointer!important;
-  box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(16,24,40,.04)!important;color:#334155!important}
-.sh.on,.sh.sel{border-color:#C8102E!important;background:#FDF2F4!important}
-.sh .n{font-size:12px!important;font-weight:700!important;color:#334155!important}
-.sh .v{font-size:14px!important;font-weight:800!important;color:#0F172A!important;margin-top:3px!important}
-.box{border:1px solid #E7EAF0!important;background:#FBFCFE!important;border-radius:13px!important;padding:12px!important;
-  font-size:13px!important;color:#0F172A!important;line-height:1.9!important}
-.big{font-size:26px!important;font-weight:800!important;color:#C8102E!important;line-height:1.3!important}
-.msg{font-size:12px!important;line-height:1.8!important;border-radius:12px!important;padding:10px 12px!important;margin-top:12px!important}
-.msg.ok{background:#F0FDF4!important;border:1px solid #BBF7D0!important;color:#15803D!important}
-/* ترقيم الأقسام 03..07 زي 01/02 */
-#pickCard .row:before,#regCard .row:before,#todayCard .row:before,#swapCard .row:before{flex:none!important;
-  display:grid!important;place-items:center!important;min-width:30px!important;height:24px!important;padding:0 7px!important;
-  border-radius:8px!important;background:#FDF2F4!important;border:1px solid #F3D6DB!important;color:#C8102E!important;
-  font-size:11px!important;font-weight:800!important}
-#pickCard .row:before{content:"03"}
-#regCard .row:before{content:"04"}
-#todayCard .row:before{content:"05"}
-#swapCard .row:before{content:"06"}
-#pickCard .row,#regCard .row,#todayCard .row,#swapCard .row{display:flex!important;flex-wrap:wrap!important;align-items:center!important;
-  gap:9px!important;padding:0!important;margin:0 0 8px!important;border:0!important}
-#pickCard .row b,#regCard .row b,#todayCard .row b,#swapCard .row b{order:2!important;font-size:14px!important;font-weight:800!important;color:#0F172A!important}
-#pickCard .row .pill,#regCard .row .pill,#todayCard .row .pill,#swapCard .row .pill{order:3!important}
-#pickCard .row:after,#regCard .row:after,#todayCard .row:after,#swapCard .row:after{content:""!important;order:4!important;
-  flex:1 1 20px!important;height:1px!important;background:#E7EAF0!important}
-#helpCard>div:first-child{font-size:14px!important;font-weight:800!important;color:#0F172A!important}
-</style>
-
-<style>
-/* هيدر الموقع نفسه + كارت الهيرو + عمود واحد على الديسكتوب */
-.brand{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;
-  background:#fff!important;border-bottom:1px solid #E3E7EE!important;padding:10px 16px!important;margin:0 -14px 16px!important;
-  position:relative!important}
-.brand:after{content:""!important;position:absolute!important;left:0!important;right:0!important;bottom:-1px!important;height:2px!important;
-  background:linear-gradient(90deg,#F7C9D0,#C8102E 50%,#F7C9D0)!important}
-.brand .elogo{display:block!important;height:40px!important;width:auto!important;margin:0 auto!important;order:2!important}
-.brand .brand-txt{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;order:3!important}
-.brand .qr-open{order:1!important}
-/* كارت الهيرو */
-.hero-card{padding:16px!important}
-.hero-main{display:flex!important;align-items:center!important;gap:12px!important}
-.hero-ic{flex:none!important;width:44px!important;height:44px!important;border-radius:14px!important;display:grid!important;place-items:center!important;
-  background:#FDF2F4!important;border:1px solid #F3D6DB!important;color:#C8102E!important}
-.hero-ic svg{width:22px!important;height:22px!important}
-.hero-txt{flex:1 1 auto!important;min-width:0!important}
-.hero-txt h1{margin:0 0 4px!important}
-.hero-txt .sub{margin:0!important}
-.hero-acts{display:flex!important;gap:8px!important;margin-top:14px!important}
-.hero-btn{flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  min-height:38px!important;padding:0 14px!important;border-radius:11px!important;border:1px solid #DDE1E8!important;
-  background:#fff!important;color:#334155!important;font-size:12.5px!important;font-weight:700!important;
-  font-family:inherit!important;text-decoration:none!important;cursor:pointer!important}
-/* ديسكتوب: عمود واحد بعرض فورم الموقع */
-@media(min-width:1024px){
-  .wrap{display:block!important;max-width:620px!important;margin:0 auto!important}
-  #main:not(.hide){display:block!important}
-  .card{margin-bottom:12px!important}
-}
-</style>
-<script>
-document.addEventListener('click',function(e){
-  var b=e.target.closest&&e.target.closest('#heroQr');
-  if(b){ e.preventDefault(); var q=document.getElementById('qrOpenShift'); if(q) q.click(); }
-});
-</script>
-<style>
-@media(min-width:1024px){ body .wrap{max-width:620px!important;margin-left:auto!important;margin-right:auto!important} }
-</style>
-
-<style>
-/* ديسكتوب: الهيدر بعرض كونتينر الموقع، والكروت 620 في النص تحته */
-@media(min-width:1024px){
-  body .wrap{max-width:1140px!important;width:100%!important;margin:0 auto!important;padding:0 20px 40px!important}
-  body .wrap>.brand{margin:0 -20px 18px!important}
-  body .wrap>.card,
-  body .wrap>#main>.card,
-  body .wrap>.hero-card{max-width:620px!important;margin-left:auto!important;margin-right:auto!important}
-  body .wrap>#main{max-width:620px!important;margin:0 auto!important}
-}
-</style>
-<style>
-@media(min-width:1024px){
-  body .wrap{display:block!important;grid-template-columns:none!important;grid-template-areas:none!important}
-  body .wrap>#main{display:block!important;grid-template-columns:none!important}
-  body .wrap>.card,body .wrap>#main>.card{width:100%!important;box-sizing:border-box!important}
-}
-</style>
-<style>
-@media(min-width:1024px){
-  body .wrap>.card,body .wrap>#main,body .wrap>#main>.card{
-    margin-left:auto!important;margin-right:auto!important;float:none!important;inset:auto!important;
-    position:static!important;max-width:620px!important;width:620px!important}
-  body .wrap>#main{width:620px!important}
-}
-</style>
-<style>
-@media(min-width:1024px){
-  #main,#identCard,#shiftInfo,#shiftHero{
-    margin-left:auto!important;margin-right:auto!important;position:static!important;
-    max-width:620px!important;width:620px!important;box-sizing:border-box!important;float:none!important}
-  #main>*{max-width:100%!important}
-  body .wrap>.brand{width:100%!important;max-width:none!important}
-}
-</style>
-<style>
-@media(min-width:1024px){
-  body .wrap>.brand{display:grid!important;grid-template-columns:1fr auto 1fr!important;
-    align-items:center!important;margin:0 0 18px!important;width:100%!important}
-  body .wrap>.brand>.elogo{grid-column:2!important;order:0!important;margin:0 auto!important}
-  body .wrap>.brand>span:last-child{grid-column:1!important;justify-self:start!important;order:0!important}
-  body .wrap>.brand>.brand-txt{grid-column:3!important;order:0!important}
-}
-</style>
-<style>
-@media(min-width:1024px){
-  body .wrap>.brand{padding:10px 18px!important;box-sizing:border-box!important}
-  body .wrap>.brand>span:last-child{justify-self:start!important;padding-inline-end:2px!important}
-}
-</style>
