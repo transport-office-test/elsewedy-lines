@@ -1618,6 +1618,9 @@ html.hv3 .hd-bar .icon-btn:active,html.hv3 .hd-bar .adm-menu-btn:active{backgrou
 .st-chip{flex:0 0 auto;font-family:'Noto Kufi Arabic',sans-serif;font-size:11px;font-weight:600;color:#3A4657;background:#fff;border:1px solid #E7EAF0;border-radius:999px;padding:6px 11px;cursor:pointer;white-space:nowrap}
 .st-chip.on{background:#C8102E;border-color:#C8102E;color:#fff}
 .st-list{flex:1;overflow-y:auto;padding:12px 14px 22px;background:#F4F5F8}
+.rw-tap{position:relative;padding-left:30px;cursor:pointer}
+.rw-tap:after{content:'\2039';position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#B6BECB;font-size:17px;line-height:1}
+.rw-tap:active{transform:translateY(1px)}
 @media(min-width:760px){
   #stSheet{align-items:center;padding:24px}
   .st-card{border-radius:18px;max-height:78vh}
@@ -1752,9 +1755,10 @@ html.hv3 .hd-bar .icon-btn:active,html.hv3 .hd-bar .adm-menu-btn:active{backgrou
       if(r.company) meta.push(r.company);
       if(r.stop) meta.push('محطة: '+r.stop);
       if(r.time) meta.push(hhmm(r.time));
-      return '<div class="rw"><div class="rw-t"><b>'+esc(r.name||'—')+'</b>'+(r.code?'<i>'+esc(r.code)+'</i>':'')+'</div>'
+      return '<div class="rw rw-tap" data-rid="'+esc(r.id||'')+'"><div class="rw-t"><b>'+esc(r.name||'—')+'</b>'+(r.code?'<i>'+esc(r.code)+'</i>':'')+'</div>'
         +(meta.length?'<div class="rw-s">'+esc(meta.join(' · '))+'</div>':'')+'</div>';
     }).join('');
+    bindRiderTaps(box, arr);
   }
 
   /* ===== شيت المحطة: أسماء اللي بيركبوا من المحطة ===== */
@@ -1770,9 +1774,19 @@ html.hv3 .hd-bar .icon-btn:active,html.hv3 .hd-bar .adm-menu-btn:active{backgrou
       if(r.company) meta.push(r.company);
       if(r.department) meta.push(r.department);
       if(r.time) meta.push(hhmm(r.time));
-      return '<div class="rw"><div class="rw-t"><b>'+esc(r.name||'—')+'</b>'+(r.code?'<i>'+esc(r.code)+'</i>':'')+'</div>'
+      return '<div class="rw rw-tap" data-rid="'+esc(r.id||'')+'"><div class="rw-t"><b>'+esc(r.name||'—')+'</b>'+(r.code?'<i>'+esc(r.code)+'</i>':'')+'</div>'
         +(meta.length?'<div class="rw-s">'+esc(meta.join(' · '))+'</div>':'')+'</div>';
     }).join('');
+  }
+  function bindRiderTaps(box, list){
+    if(!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll('.rw-tap'),function(row){
+      row.onclick=function(){
+        var id=row.getAttribute('data-rid'); var r=null;
+        for(var i=0;i<list.length;i++){ if(String(list[i].id)===String(id)){ r=list[i]; break; } }
+        if(r&&window.openRiderDetail){ try{ window.openRiderDetail(r); }catch(e){} }
+      };
+    });
   }
   function openStation(st){
     var p=panelEl('stSheet');
@@ -1790,6 +1804,7 @@ html.hv3 .hd-bar .icon-btn:active,html.hv3 .hd-bar .adm-menu-btn:active{backgrou
     Array.prototype.forEach.call(p.querySelectorAll('.st-chip'),function(b){
       b.onclick=function(){ openStation(b.getAttribute('data-st')); };
     });
+    bindRiderTaps(p.querySelector('.st-list'), LS.riders);
     var _on=p.querySelector('.st-chip.on');
     if(_on&&_on.scrollIntoView){ try{ _on.scrollIntoView({block:'nearest',inline:'center'}); }catch(e){} }
     var l=p.querySelector('.st-list'); if(l) l.scrollTop=0;
