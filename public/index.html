@@ -406,6 +406,13 @@ html[data-view="admin"] #adminView .cat-row .cat-n{grid-area:count!important;ali
 html[data-view="admin"] #adminView .cat-row .cat-ch{display:none!important}
 </style>
 <link rel="stylesheet" href="/employee-white.css?v=__BUILD__">
+<style>
+/* حقل «ورديتك الحالية» في التسجيل — نفس ستايل حقول الفورم */
+#startShiftRow .opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:9px 4px}
+#startShiftRow .sh-n{font-size:12.5px;font-weight:700;line-height:1.2}
+#startShiftRow .sh-t{font-size:11px;font-weight:600;color:#6B7280;line-height:1.2}
+#startShiftRow .opt.on .sh-t{color:#C8102E}
+</style>
 </head>
 <body class="dx">
 <div class="wrap">
@@ -566,14 +573,14 @@ html[data-view="admin"] #adminView .cat-row .cat-ch{display:none!important}
       <div class="fld-msg hidden" id="kindErr" data-i18n="errKind">اختار الحالة: ثابت أو متغير</div>
       <div class="kind-note" data-i18n="kindNote"></div>
       <div id="startShiftWrap" class="hidden" style="margin-top:14px">
-        <label style="display:block;margin-bottom:7px">ورديتك الحالية</label>
-        <div class="kind-row" id="startShiftRow">
-          <div class="opt" data-shift="1">١</div>
-          <div class="opt" data-shift="2">٢</div>
-          <div class="opt" data-shift="3">٣</div>
+        <label data-i18n="fMyShift">ورديتك الحالية</label>
+        <div class="kind-row shift3" id="startShiftRow">
+          <div class="opt" data-shift="1"><span class="sh-n" data-i18n="shN1">الأولى</span><span class="sh-t">٦:٠٠ ص</span></div>
+          <div class="opt" data-shift="2"><span class="sh-n" data-i18n="shN2">التانية</span><span class="sh-t">٢:٠٠ م</span></div>
+          <div class="opt" data-shift="3"><span class="sh-n" data-i18n="shN3">التالتة</span><span class="sh-t">١٠:٠٠ م</span></div>
         </div>
-        <div class="mut" style="font-size:11.5px;margin-top:7px;line-height:1.7">بتتثبت مرة واحدة، والنظام بيحرّكها كل سبت: ١ ← ٢ ← ٣ ← ١</div>
-        <div class="fld-msg hidden" id="startShiftErr">اختار ورديتك الحالية عشان تكمل التسجيل</div>
+        <div class="mut" data-i18n="shiftNote2" style="font-size:11.5px;margin-top:7px;line-height:1.7">بتتثبت مرة واحدة، وبعدها بتتحرك لوحدها كل سبت.</div>
+        <div class="fld-msg hidden" id="startShiftErr" data-i18n="errStartShift">اختار ورديتك الحالية عشان تكمل التسجيل</div>
       </div>
       <div id="flex2" class="hidden" style="margin-top:14px;border-top:1px dashed var(--line);padding-top:14px">
         <div class="shift-h" data-i18n="shift2">الوردية التانية</div>
