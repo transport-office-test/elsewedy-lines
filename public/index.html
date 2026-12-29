@@ -427,6 +427,35 @@ html[data-view="admin"] #adminView .cat-row .cat-ch{display:none!important}
 .wr-banner:hover .wr-btn{background:#B00D28}
 .wr-banner.personal{margin:0 0 10px}
 #shiftBanner{display:none!important}
+/* ===== بانر الهيرو: قطعة تصميم رفيعة، من غير زر ولا شريط حالة ===== */
+html[data-view="reg"] body.dx #regView .dxA-hero>section.md-hero.hero-banner{
+  display:block!important;position:relative!important;overflow:hidden!important;text-align:center!important;
+  padding:7px 16px 9px!important;margin:0 0 10px!important;border-radius:15px!important;
+  border:1px solid #232B38!important;
+  background:radial-gradient(120% 180% at 88% -20%,rgba(200,16,46,.30),rgba(200,16,46,0) 58%),
+             radial-gradient(90% 140% at 8% 120%,rgba(46,86,160,.20),rgba(46,86,160,0) 60%),
+             linear-gradient(160deg,#1A2230 0%,#0D1117 52%,#151B26 100%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -1px 0 rgba(255,255,255,.03),
+             0 12px 26px -20px rgba(15,23,42,.9)!important}
+html[data-view="reg"] body.dx #regView .hero-banner:before,
+html[data-view="reg"] body.dx #regView .hero-banner:after{content:none!important;display:none!important;background:none!important;background-image:none!important}
+html[data-view="reg"] body.dx #regView .hero-banner>*{position:relative!important;z-index:2!important}
+html[data-view="reg"] body.dx #regView .hero-banner .hb-line{
+  display:block!important;width:34px!important;height:3px!important;border-radius:99px!important;
+  background:#C8102E!important;margin:0 auto 5px!important;
+  box-shadow:0 0 12px rgba(200,16,46,.75),0 0 2px rgba(255,90,110,.9)!important}
+html[data-view="reg"] body.dx #regView .hero-banner .hb-t{
+  font-size:14px!important;font-weight:800!important;line-height:1.35!important;color:#F4F7FB!important;
+  margin:0!important;padding:0!important;letter-spacing:-.01em!important}
+html[data-view="reg"] body.dx #regView .hero-banner .hb-s{
+  font-size:11.5px!important;font-weight:600!important;line-height:1.45!important;color:#A9B4C6!important;margin-top:2px!important}
+@media(min-width:1024px){
+  html[data-view="reg"]:not(.form-open) body.dx #regView .dxA-hero>section.md-hero.hero-banner{
+    padding:13px 22px 15px!important;margin-bottom:0!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView .hero-banner .hb-line{width:40px!important;margin-bottom:9px!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView .hero-banner .hb-t{font-size:15.5px!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView .hero-banner .hb-s{font-size:12px!important;margin-top:4px!important}
+}
 </style>
 </head>
 <body class="dx">
@@ -448,70 +477,13 @@ html[data-view="admin"] #adminView .cat-row .cat-ch{display:none!important}
 
   <!-- registration -->
   <div id="regView">
-<div class="dxA-hero">    <section class="md-hero" id="mdHero">
-      <div class="md-copy">
-        <h1 data-i18n="heroTitle">سجّل خط سيرك</h1>
-        <p data-i18n="heroLede">اختار الخط، حدّد محطة الركوب والميعاد، وأكّد بياناتك في صفحة واحدة.</p>
-        <div style="margin-top:14px"><a class="btn" id="heroCta" href="#" data-i18n="heroCta" style="display:inline-block;text-decoration:none">تسجيل خط سيرك</a></div></div>
-      <div class="md-stage"><svg viewBox="0 0 360 200" role="img" aria-label="">
-        <defs>
-          <radialGradient id="msrhalo" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#ff2d46" stop-opacity=".55"/>
-            <stop offset="42%" stop-color="#c8102e" stop-opacity=".24"/>
-            <stop offset="100%" stop-color="#7c0a1c" stop-opacity="0"/>
-          </radialGradient>
-          <linearGradient id="msrroad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#2c1e26" stop-opacity="0"/>
-            <stop offset="16%" stop-color="#241c25" stop-opacity=".95"/>
-            <stop offset="58%" stop-color="#191621"/>
-            <stop offset="100%" stop-color="#12101a"/>
-          </linearGradient>
-          <linearGradient id="msredge" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
-            <stop offset="20%" stop-color="#ffffff" stop-opacity=".42"/>
-            <stop offset="70%" stop-color="#ff5568" stop-opacity=".26"/>
-            <stop offset="100%" stop-color="#ffffff" stop-opacity=".10"/>
-          </linearGradient>
-          <linearGradient id="msrfade" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#fff" stop-opacity="1"/>
-            <stop offset="72%" stop-color="#fff" stop-opacity="1"/>
-            <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
-          </linearGradient>
-          <mask id="msrroadFade"><rect x="0" y="0" width="360" height="200" fill="url(#msrfade)"/></mask>
-          <radialGradient id="msrball" cx="34%" cy="27%" r="74%">
-            <stop offset="0%" stop-color="#ff9aa2"/>
-            <stop offset="22%" stop-color="#f5384e"/>
-            <stop offset="58%" stop-color="#c4112a"/>
-            <stop offset="100%" stop-color="#6b0712"/>
-          </radialGradient>
-          <filter id="msrsoft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
-          <filter id="msrsoft2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3"/></filter>
-        </defs>
-
-        <ellipse cx="180" cy="70" rx="132" ry="82" fill="url(#msrhalo)"/>
-
-        <g mask="url(#msrroadFade)">
-          <path d="M176.6 76L183.4 76L348 232L12 232Z" fill="url(#msrroad)"/>
-          <path d="M176.6 76L183.4 76L348 232L12 232Z" fill="none" stroke="url(#msredge)" stroke-width="1.6"/>
-          <path d="M177.2 76L177.9 76L26 232L20 232Z" fill="url(#msredge)"/>
-          <path d="M182.1 76L182.8 76L340 232L334 232Z" fill="url(#msredge)"/>
-          <path d="M178.8 76.5L181.2 76.5L181.4 77.9L178.6 77.9Z" fill="#ffffff" fill-opacity="0.29"/>
-          <path d="M178.6 78.6L181.4 78.6L181.7 81.5L178.3 81.5Z" fill="#ffffff" fill-opacity="0.27"/>
-          <path d="M178.1 85.0L181.9 85.0L182.2 90.0L177.8 90.0Z" fill="#ffffff" fill-opacity="0.25"/>
-          <path d="M177.3 99.1L182.7 99.1L183.0 107.3L177.0 107.3Z" fill="#ffffff" fill-opacity="0.22"/>
-          <path d="M176.2 125.8L183.8 125.8L184.3 138.2L175.7 138.2Z" fill="#ffffff" fill-opacity="0.18"/>
-          <path d="M174.7 170.9L185.3 170.9L185.9 188.9L174.1 188.9Z" fill="#ffffff" fill-opacity="0.13"/>
-          <path d="M60 76L300 76" stroke="#ffffff" stroke-opacity=".07" stroke-width="1.4" filter="url(#msrsoft2)"/>
-          <ellipse cx="180" cy="88" rx="34" ry="11" fill="#ff2d46" opacity=".30" filter="url(#msrsoft)"/>
-        </g>
-
-        <circle cx="180" cy="70" r="40" fill="#8f0d1e" opacity=".55" filter="url(#msrsoft)"/>
-        <circle cx="180" cy="66" r="26" fill="url(#msrball)"/>
-        <ellipse cx="171" cy="55" rx="8" ry="5.5" fill="#fff" opacity=".6" filter="url(#msrsoft2)"/>
-      </svg></div>
-      <div class="md-status"><s></s><span data-i18n="heroStatus">الخدمة متاحة · تسجيل في خط سير</span></div>
-    </section>
-</div>
+<div class="dxA-hero">
+      <section class="md-hero hero-banner" id="mdHero">
+        <span class="hb-line" aria-hidden="true"></span>
+        <div class="hb-t" data-i18n="hbT">كل حاجة تخص خط سيرك في مكان واحد</div>
+        <div class="hb-s" data-i18n="hbS">اختار خطك ومحطتك واعرف معادك</div>
+      </section>
+    </div>
     <div id="dxShiftSlot"></div>
     <div class="dx-tiles">
     <button type="button" class="md-row on" id="mdGoReg">
@@ -538,7 +510,7 @@ html[data-view="admin"] #adminView .cat-row .cat-ch{display:none!important}
     </div>
     <div class="card" id="checkCard">
       <button type="button" class="md-row on" id="checkHead" style="width:100%">
-        <span class="md-t"><b>هل إنت مسجل؟</b><small>اعرف خطك ومحطتك وميعادك في ثانية</small></span>
+        <span class="md-t"><b>عرض بياناتي</b><small>اكتب كودك أو اسمك واعرف خطك ومحطتك ومعادك</small></span>
         <em>04</em>
       </button>
       <div id="checkBody" class="hidden" style="margin-top:10px">
