@@ -7,6 +7,21 @@ const I = {
 };
 let lang = localStorage.getItem('els-lang') || 'ar';
 const t = k => (I[lang] && I[lang][k]) || I.ar[k] || k;
+/* مفاتيح الفورم المحسّن: تحقق شامل + تلميحات الميعاد */
+Object.assign(I.ar, {
+  errKind: 'اختار الحالة: ثابت أو متغير',
+  errStartShift: 'اختار ورديتك الحالية عشان تكمل التسجيل',
+  timeFormats: 'الصيغ المقبولة: 07:30 أو 7:30 أو 7 — الساعة من 0 لـ 23 والدقايق من 0 لـ 59',
+  errSumTitle: 'فيه {n} حاجة محتاجة تتظبط قبل التسجيل',
+  errSumOne: 'فيه حاجة واحدة محتاجة تتظبط قبل التسجيل'
+});
+Object.assign(I.en, {
+  errKind: 'Choose your status: fixed or variable',
+  errStartShift: 'Pick your current shift to finish registering',
+  timeFormats: 'Accepted: 07:30, 7:30 or 7 - hour 0-23, minutes 0-59',
+  errSumTitle: 'Fix {n} things before registering',
+  errSumOne: 'Fix one thing before registering'
+});
 function applyLang(){
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -32,7 +47,7 @@ async function api(p, body){
 }
 
 /* ---------- registration ---------- */
-let LINES = [], kind = 'fixed';
+let LINES = [], kind = null;
 let COMPANIES = [];
 async function loadPublic(){
   const j = await api('/api/public/lines');
@@ -235,33 +250,97 @@ function syncCodeRow(){
 }
 $('companySel').addEventListener('change', syncCodeRow);
 $('codeIn').addEventListener('input', e => { const el = e.target; if ($('companySel').value === 'بروفيشنال') return; el.value = el.value.replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x6F0)).replace(/[^0-9]/g, ''); });
-function showFieldError(id, key){
-  const err = $('regErr');
-  err.textContent = t(key);
-  err.classList.remove('hidden');
-  const el = $(id);
-  el.classList.add('field-err');
-  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  if (el.focus) el.focus({ preventScroll: true });
+/* ---- تحقق شامل: كل الأخطاء مرة واحدة، وكل خطأ جنب حقله ---- */
+function regMsgSlot(fieldId){
+  if (fieldId === 'startShiftRow') return $('startShiftErr');
+  if (fieldId === 'kindRow') return $('kindErr');
+  const el = $(fieldId);
+  if (!el) return null;
+  const anchor = el.classList.contains('dd-field') ? el.closest('.dd') : el;
+  if (!anchor || !anchor.parentNode) return null;
+  let box = anchor.nextElementSibling;
+  if (!box || !box.classList.contains('fld-msg') || box.dataset.for !== fieldId) {
+    box = document.createElement('div');
+    box.className = 'fld-msg';
+    box.dataset.for = fieldId;
+    anchor.parentNode.insertBefore(box, anchor.nextSibling);
+  }
+  return box;
 }
-$('kindFixed').onclick = () => { kind = 'fixed'; $('kindFixed').classList.add('on'); $('kindFlex').classList.remove('on'); $('flex2').classList.add('hidden'); };
-$('kindFlex').onclick = () => { kind = 'flex'; $('kindFlex').classList.add('on'); $('kindFixed').classList.remove('on'); $('flex2').classList.remove('hidden'); };
-$('regBtn').onclick = async () => {
-  const err = $('regErr'); err.classList.add('hidden'); clearFieldErrs();
-  const l = curLine(), stopName = stopValue('stopSel','stopIn'), btime = normTime($('timeIn').value) || $('timeIn').value.trim(), name = $('nameIn').value.trim(), isProfNow = $('companySel').value === 'بروفيشنال', code = isProfNow ? $('workplaceSel').value : $('codeIn').value.trim();
+function regFieldErr(fieldId, msg){
+  const el = $(fieldId);
+  if (el) el.classList.add('field-err');
+  const box = regMsgSlot(fieldId);
+  if (box) { box.textContent = msg; box.classList.remove('hidden'); }
+}
+function clearRegErrs(){
+  clearFieldErrs();
+  document.querySelectorAll('#regFormCard .fld-msg[data-for]').forEach(x => x.remove());
+  ['timeBad','time2Bad','time3Bad','kindErr','startShiftErr'].forEach(id => { const el = $(id); if (el) el.classList.add('hidden'); });
+  const box = $('regErr'); if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
+}
+function timeLooksOk(v){
+  const x = String(v || '').replace(/[٠-٩۰-۹]/g, d => AR_D[d]).trim();
+  if (!x) return false;
+  if (normTime(x)) return true;
+  return /^\d{1,2}$/.test(x);
+}
+function collectRegErrs(){
+  const out = [];
+  const add = (f, m) => out.push({ f: f, m: m });
+  const l = curLine();
+  const stopName = stopValue('stopSel','stopIn');
+  const rawTime = $('timeIn').value.trim();
+  const name = $('nameIn').value.trim();
+  const company = $('companySel').value;
+  const prof = company === 'بروفيشنال';
+  const code = prof ? $('workplaceSel').value : $('codeIn').value.trim();
+  const department = $('deptIn').value.trim();
   const flex = kind === 'flex';
+  const stopFieldId = (stopPickerOn('stopSel') && $('stopSel').value !== OTHER) ? 'stopSel' : 'stopIn';
   const l2id = flex ? dd2.getId() : null;
   const l3id = flex ? dd3.getId() : null;
   const stop2 = flex ? stopValue('stop2Sel','stop2In') : '';
-  const btime2 = flex ? (normTime($('time2In').value) || $('time2In').value.trim()) : '';
+  const raw2 = flex ? $('time2In').value.trim() : '';
   const stop3 = flex ? stopValue('stop3Sel','stop3In') : '';
-  const btime3 = flex ? (normTime($('time3In').value) || $('time3In').value.trim()) : '';
-  const company = $('companySel').value;
-  const department = $('deptIn').value.trim();
-  const prof = company === 'بروفيشنال';
-  const stopFieldId = (stopPickerOn('stopSel') && $('stopSel').value !== OTHER) ? 'stopSel' : 'stopIn';
-  const bad = !l ? ['lineField','errLine'] : !stopName ? [stopFieldId,'errStop'] : !btime ? ['timeIn', 'errTime'] : !validTripleName(name) ? ['nameIn','errNameTriple'] : !company ? ['companySel','errCompany'] : (!code) ? [prof ? 'workplaceSel' : 'codeIn', prof ? 'errWorkplace' : 'errCode'] : !department ? ['deptIn','errDept'] : (flex && !l2id) ? ['line2Field','errLine2'] : (flex && !stop2) ? [(stopPickerOn('stop2Sel') && $('stop2Sel').value !== OTHER) ? 'stop2Sel' : 'stop2In','errStop2'] : (flex && !btime2) ? ['time2In', 'errTime2'] : (flex && !l3id) ? ['line3Field','errLine3'] : (flex && !stop3) ? [(stopPickerOn('stop3Sel') && $('stop3Sel').value !== OTHER) ? 'stop3Sel' : 'stop3In','errStop3'] : (flex && !btime3) ? ['time3In', 'errTime3'] : null;
-  if (bad) { showFieldError(bad[0], bad[1]); return; }
+  const raw3 = flex ? $('time3In').value.trim() : '';
+  if (!l) add('lineField', t('errLine'));
+  if (!stopName) add(stopFieldId, t('errStop'));
+  if (!rawTime) add('timeIn', t('errTime')); else if (!timeLooksOk(rawTime)) add('timeIn', t('errTimeBad'));
+  if (!validTripleName(name)) add('nameIn', t('errNameTriple'));
+  if (!company) add('companySel', t('errCompany'));
+  if (!code) add(prof ? 'workplaceSel' : 'codeIn', prof ? t('errWorkplace') : t('errCode'));
+  if (!department) add('deptIn', t('errDept'));
+  if (!kind) add('kindRow', t('errKind'));
+  if (flex) {
+    const ss = (typeof window.__elsStartShift === 'function') ? window.__elsStartShift() : 0;
+    if (!(ss === 1 || ss === 2 || ss === 3)) add('startShiftRow', t('errStartShift'));
+    if (!l2id) add('line2Field', t('errLine2'));
+    if (!stop2) add((stopPickerOn('stop2Sel') && $('stop2Sel').value !== OTHER) ? 'stop2Sel' : 'stop2In', t('errStop2'));
+    if (!raw2) add('time2In', t('errTime2')); else if (!timeLooksOk(raw2)) add('time2In', t('errTimeBad'));
+    if (!l3id) add('line3Field', t('errLine3'));
+    if (!stop3) add((stopPickerOn('stop3Sel') && $('stop3Sel').value !== OTHER) ? 'stop3Sel' : 'stop3In', t('errStop3'));
+    if (!raw3) add('time3In', t('errTime3')); else if (!timeLooksOk(raw3)) add('time3In', t('errTimeBad'));
+  }
+  return { errs: out, l: l, stopName: stopName, btime: normTime(rawTime) || rawTime, name: name, company: company, code: code, department: department, flex: flex, l2id: l2id, l3id: l3id, stop2: stop2, btime2: normTime(raw2) || raw2, stop3: stop3, btime3: normTime(raw3) || raw3, prof: prof };
+}
+$('kindFixed').onclick = () => { kind = 'fixed'; $('kindFixed').classList.add('on'); $('kindFlex').classList.remove('on'); $('flex2').classList.add('hidden'); clearRegErrs(); };
+$('kindFlex').onclick = () => { kind = 'flex'; $('kindFlex').classList.add('on'); $('kindFixed').classList.remove('on'); $('flex2').classList.remove('hidden'); clearRegErrs(); };
+$('regBtn').onclick = async () => {
+  clearRegErrs();
+  const v = collectRegErrs();
+  if (v.errs.length) {
+    v.errs.forEach(e => regFieldErr(e.f, e.m));
+    const box = $('regErr');
+    const head = v.errs.length === 1 ? t('errSumOne') : t('errSumTitle').replace('{n}', String(v.errs.length));
+    box.innerHTML = '<div class="rs-t">' + esc(head) + '</div><ul>' + v.errs.map(e => '<li>' + esc(e.m) + '</li>').join('') + '</ul>';
+    box.classList.remove('hidden');
+    const first = $(v.errs[0].f);
+    if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  const l = v.l, stopName = v.stopName, btime = v.btime, name = v.name, code = v.code, company = v.company, department = v.department, flex = v.flex, l2id = v.l2id, l3id = v.l3id, stop2 = v.stop2, btime2 = v.btime2, stop3 = v.stop3, btime3 = v.btime3, prof = v.prof;
+  const err = $('regErr');
   if (btime) $('timeIn').value = btime;
   if (btime2) $('time2In').value = btime2;
   if (btime3) $('time3In').value = btime3;
@@ -300,7 +379,7 @@ $('regBtn').onclick = async () => {
       : t('fillAll');
     err.classList.remove('hidden');
     const fid = { name:'nameIn', code:'codeIn', company:'companySel', stop: ((stopPickerOn('stopSel') && $('stopSel').value !== OTHER) ? 'stopSel' : 'stopIn'), stopPick: ((stopPickerOn('stopSel') && $('stopSel').value !== OTHER) ? 'stopSel' : 'stopIn'), stopPick2: ((stopPickerOn('stop2Sel') && $('stop2Sel').value !== OTHER) ? 'stop2Sel' : 'stop2In'), stopPick3: ((stopPickerOn('stop3Sel') && $('stop3Sel').value !== OTHER) ? 'stop3Sel' : 'stop3In'), time:'timeIn', department:'deptIn', line:'lineField', line2:'line2Field', line3:'line3Field', stop2:'stop2In', time2:'time2In', stop3:'stop3In', time3:'time3In' }[code];
-    if (fid) { const el = $(fid); el.classList.add('field-err'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    if (fid) { const el = $(fid); el.classList.add('field-err'); regMsgSlot(fid); regFieldErr(fid, err.textContent); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   } finally { $('regBtn').disabled = false; }
 };
 $('againBtn').onclick = () => { $('doneCard').classList.add('hidden'); $('regBtn').closest('.card').classList.remove('hidden'); };
