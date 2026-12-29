@@ -447,3 +447,226 @@ html[data-view="login"] body.dx .foot{color:#8A93A3!important}
 html[data-view="login"] body.dx:before,
 html[data-view="login"] body.dx:after,
 html[data-view="reg"] body.dx:after{background:none!important;background-image:none!important}
+
+/* ==========================================================================
+   جولة ٤ — فورم واحد بس ظاهر لوحده + تنسيق موحّد للقوايم
+   (شكل بس: مفيش أي تغيير في المنطق أو الحقول أو البيانات)
+   ========================================================================== */
+
+/* ---------- ١) فورم التسجيل: لما يفتح، هو بس اللي يظهر ---------- */
+html[data-view="reg"].form-open #regView>.dx-tiles,
+html[data-view="reg"].form-open #regView>#editCard,
+html[data-view="reg"].form-open #regView>#checkCard,
+html[data-view="reg"].form-open #regView>.dx-svc,
+html[data-view="reg"].form-open #regView>.dlcard,
+html[data-view="reg"].form-open #regView>.dxA-hero,
+html[data-view="reg"].form-open #regView>#dxShiftSlot{display:none!important}
+html[data-view="reg"].form-open #regView{display:block!important}
+html[data-view="reg"].form-open body.dx #regView>#regFormCard,
+html[data-view="reg"].form-open body.dx #regView>#doneCard{
+  max-width:860px!important;margin:0 auto!important;padding:26px 28px 28px!important;border-radius:18px!important}
+html[data-view="reg"].form-open .wrap{max-width:920px!important;padding-inline:20px!important}
+@media(max-width:819px){
+  html[data-view="reg"].form-open body.dx #regView>#regFormCard,
+  html[data-view="reg"].form-open body.dx #regView>#doneCard{padding:20px 16px 22px!important;border-radius:16px!important}
+}
+
+/* زر الرجوع للقايمة (بيظهر جوه الفورم وقت الفتح بس) */
+html[data-view="reg"] #regBackBtn{display:none!important}
+html[data-view="reg"].form-open #regBackBtn{
+  display:inline-flex!important;align-items:center!important;gap:7px!important;
+  margin:0 0 14px!important;padding:8px 13px!important;min-height:38px!important;
+  background:#FFFFFF!important;background-image:none!important;border:1px solid #E2E7EF!important;
+  border-radius:11px!important;color:#475569!important;font-family:'Noto Kufi Arabic',sans-serif!important;
+  font-size:12px!important;font-weight:700!important;cursor:pointer!important;
+  box-shadow:0 1px 2px rgba(16,24,40,.05)!important;transition:border-color .15s ease,color .15s ease}
+html[data-view="reg"].form-open #regBackBtn:hover{border-color:#C8102E!important;color:#C8102E!important}
+html[data-view="reg"] #regBackBtn .ar{font-size:13px!important;line-height:1!important}
+
+/* ---------- ٢) صفحة تعديل الخط: الفورم لوحده ---------- */
+html[data-view="reg"] #editView:has(#edCard:not(.hidden)){
+  display:block!important;max-width:860px!important;margin:0 auto!important}
+html[data-view="reg"] #editView:has(#edCard:not(.hidden))>.card:not(#edCard){display:none!important}
+html[data-view="reg"] #editView:has(#edCard:not(.hidden))>#edCard{
+  max-width:860px!important;margin:0 auto!important;padding:26px 28px 28px!important;border-radius:18px!important}
+@media(max-width:819px){
+  html[data-view="reg"] #editView:has(#edCard:not(.hidden))>#edCard{padding:20px 16px 22px!important;border-radius:16px!important}
+}
+
+/* ---------- ٣) تسجيل ورديتي: صفحة الموظف لوحدها ---------- */
+.wrap:has(#main:not(.hide)) #identCard,
+.wrap:has(#main:not(.hide)) #shiftInfo{display:none!important}
+
+/* ---------- ٤) القوايم: شكل واحد لكل الـdropdowns ---------- */
+@keyframes ddIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+
+/* القايمة المنسدلة (الخطوط) — نفس المقاس والمسافات في التسجيل والتعديل */
+html[data-view="reg"] body.dx .dd-panel:not([hidden]){
+  animation:ddIn .16s ease-out both!important;
+  border-radius:14px!important;border:1px solid #E7EBF1!important;background:#FFFFFF!important;
+  padding:10px!important;margin-top:8px!important;
+  box-shadow:inset 0 1px 0 #FFFFFF,0 14px 30px -16px rgba(16,24,40,.5)!important}
+html[data-view="reg"] body.dx .dd-panel .search{
+  min-height:44px!important;border-radius:12px!important;background:#F8FAFC!important;
+  border:1px solid #E3E8EF!important;color:#0F172A!important;padding:0 13px!important;
+  font-size:13px!important;margin:0 0 8px!important;position:sticky!important;top:0!important;z-index:2!important}
+html[data-view="reg"] body.dx .dd-panel .search:focus{
+  outline:0!important;border-color:#C8102E!important;box-shadow:0 0 0 3px rgba(200,16,46,.10)!important}
+html[data-view="reg"] body.dx .dd-panel .line-list{
+  max-height:min(56vh,380px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+  margin:0!important;padding:0 2px 0 0!important;border:0!important;border-radius:0!important}
+html[data-view="reg"] body.dx .dd-panel .line-opt{
+  padding:11px 12px!important;border-radius:10px!important;border-bottom:1px solid #F1F4F8!important;
+  font-size:13.5px!important;line-height:1.55!important;color:#0F172A!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;cursor:pointer!important;
+  transition:background .12s ease,color .12s ease}
+html[data-view="reg"] body.dx .dd-panel .line-opt:last-child{border-bottom:0!important}
+html[data-view="reg"] body.dx .dd-panel .line-opt:hover{background:#F8FAFC!important}
+html[data-view="reg"] body.dx .dd-panel .line-opt.on{
+  background:#FDF2F4!important;color:#C8102E!important;font-weight:700!important;
+  box-shadow:inset 0 0 0 1px #F3D6DB!important;border-bottom-color:transparent!important}
+
+/* الـselects العادية (الشركة / نوع الحساب / الحالة / المحطة): نفس المقاس والسهم */
+html[data-view="reg"] body.dx #regFormCard select,
+html[data-view="reg"] body.dx #editView select,
+html[data-view="login"] body.dx #loginView select{
+  -webkit-appearance:none!important;appearance:none!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-position:left 14px center!important;
+  background-size:16px 16px!important;padding-inline:42px 14px!important;cursor:pointer!important}
+html[data-view="reg"] body.dx #regFormCard select:focus,
+html[data-view="reg"] body.dx #editView select:focus,
+html[data-view="login"] body.dx #loginView select:focus{
+  outline:0!important;border-color:#C8102E!important;box-shadow:0 0 0 3px rgba(200,16,46,.12)!important}
+
+/* ---------- ٥) شريط الفورم: رجوع + كود QR ---------- */
+html[data-view="reg"] body.dx #regFormCard .reg-topbar{
+  display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important;margin:0 0 16px!important}
+html[data-view="reg"] body.dx #regFormCard .reg-topbar #regBackBtn{margin:0!important}
+html[data-view="reg"] #regBackBtn{display:none!important}
+html[data-view="reg"].form-open #regBackBtn{display:inline-flex!important}
+
+html[data-view="reg"] .qr-open,
+html[data-view="login"] .qr-open,
+body.dx .qr-open{
+  display:inline-flex!important;align-items:center!important;gap:7px!important;
+  min-height:38px!important;padding:8px 13px!important;
+  background:#FFFFFF!important;background-image:none!important;border:1px solid #E2E7EF!important;
+  border-radius:11px!important;color:#475569!important;font-family:'Noto Kufi Arabic',sans-serif!important;
+  font-size:12px!important;font-weight:700!important;cursor:pointer!important;
+  box-shadow:0 1px 2px rgba(16,24,40,.05)!important;transition:border-color .15s ease,color .15s ease}
+html[data-view="reg"] .qr-open:hover,
+html[data-view="login"] .qr-open:hover,
+body.dx .qr-open:hover{border-color:#C8102E!important;color:#C8102E!important}
+.qr-open .qr-ico{font-size:15px!important;line-height:1!important;color:#C8102E!important}
+html[data-view="reg"] #editView .ed-top{display:flex!important;align-items:center!important;gap:8px!important;
+  flex-wrap:wrap!important;margin:0 0 16px!important}
+
+/* ---------- ٦) نافذة كود QR ---------- */
+.qr-modal{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+  padding:20px;background:rgba(15,23,42,.55);backdrop-filter:blur(3px)}
+.qr-modal.hidden{display:none!important}
+.qr-modal .qr-box{width:min(92vw,420px);max-height:92vh;overflow:auto;background:#FFFFFF;
+  border-radius:20px;padding:18px;box-shadow:0 30px 70px -30px rgba(15,23,42,.6);
+  animation:qrIn .18s ease-out both;font-family:'Noto Kufi Arabic',sans-serif}
+@keyframes qrIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.qr-modal .qr-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.qr-modal .qr-head b{font-size:13.5px;color:#0F172A;line-height:1.6}
+.qr-modal .qr-close{width:34px;height:34px;flex:none;border-radius:10px;border:1px solid #E7EBF1;
+  background:#F8FAFC;color:#475569;font-size:15px;line-height:1;cursor:pointer}
+.qr-modal .qr-close:hover{border-color:#C8102E;color:#C8102E}
+.qr-modal .qr-img{display:flex;align-items:center;justify-content:center;background:#FFFFFF;
+  border:1px solid #EEF1F5;border-radius:16px;padding:14px}
+.qr-modal .qr-img img{width:min(66vw,300px);height:auto;display:block}
+.qr-modal .qr-host{margin-top:10px;text-align:center;font-size:12px;color:#5B6472;
+  direction:ltr;letter-spacing:.2px}
+.qr-modal .qr-acts{display:flex;gap:10px;margin-top:16px}
+.qr-modal .qr-dl{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:48px;
+  border-radius:13px;background:#C8102E;color:#FFFFFF;text-decoration:none;font-size:13.5px;font-weight:700}
+.qr-modal .qr-dl:hover{background:#A90D26}
+.qr-modal .qr-cancel{min-width:96px;min-height:48px;border-radius:13px;border:1px solid #E2E7EF;
+  background:#FFFFFF;color:#475569;font-size:13px;font-weight:700;cursor:pointer}
+.qr-modal .qr-cancel:hover{border-color:#C8102E;color:#C8102E}
+
+/* ==========================================================================
+   جولة ٥ — ديسكتوب أوسع للكروت (2×2) + هيرو عمودين + قايمة بمؤشر «فيه المزيد»
+   (شكل بس: مفيش أي تغيير في المنطق أو الحقول أو البيانات)
+   ========================================================================== */
+
+/* ---------- ١) صفحة الكروت المقفولة على الديسكتوب ---------- */
+@media(min-width:1024px){
+  html[data-view="reg"]:not(.form-open) .wrap{max-width:1080px!important;padding-inline:24px!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-areas:
+      "hero hero"
+      "shift shift"
+      "t1 t2"
+      "t3 t4"
+      "svch svch"
+      "help dl"!important;
+    gap:16px 20px!important;align-items:start!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView>.dx-tiles>#mdGoReg,
+  html[data-view="reg"]:not(.form-open) body.dx #regView>#editCard,
+  html[data-view="reg"]:not(.form-open) body.dx #regView>#checkCard,
+  html[data-view="reg"]:not(.form-open) body.dx #regView>.dx-svc>#goLogin{height:84px!important;min-height:0!important;overflow:hidden!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView>#checkCard:has(#checkBody:not(.hidden)){height:auto!important;overflow:visible!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView>.dxA-hero{grid-area:hero!important;margin:0!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView>#dxShiftSlot{grid-area:shift!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView>#dxShiftSlot:empty{display:none!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView>#regFormCard,
+  html[data-view="reg"]:not(.form-open) body.dx #regView>#doneCard{grid-column:1/-1!important}
+  /* الكروت الأربعة: نفس المقاس بالظبط، 2×2 */
+  html[data-view="reg"]:not(.form-open) body.dx #regView>.dx-tiles{display:contents!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView>.dx-tiles>#mdGoReg{grid-area:t1!important;margin:0!important;width:auto!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView>.dx-tiles>#editCard,
+  html[data-view="reg"]:not(.form-open) body.dx #regView>#editCard{grid-area:t2!important;margin:0!important;width:auto!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView>.dx-tiles>#selfCard,
+  html[data-view="reg"]:not(.form-open) body.dx #regView>#selfCard{display:none!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView>#checkCard{grid-area:t3!important;margin:0!important;width:auto!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView>#checkCard>#checkHead{flex:0 0 auto!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView>.dx-svc{display:contents!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView>.dx-svc>#goLogin{grid-area:t4!important;margin:0!important;width:auto!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView>.dx-svc>.dx-svc-h{grid-area:svch!important;padding:14px 4px 2px!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView>.dx-svc>div:not(.dx-svc-h){
+    grid-area:help!important;display:flex!important;flex-direction:column!important;justify-content:center!important;height:100%!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView>.dlcard{grid-area:dl!important;margin:0!important}
+  /* صفحة تعديل الخط: الفورم لوحده بردو */
+  html[data-view="reg"].edit-mode body.dx #regView{display:block!important}
+  html[data-view="reg"].edit-mode body.dx #regView>:not(#editView){display:none!important}
+  /* الهيرو: العنوان يمين والزر شمال */
+  html[data-view="reg"]:not(.form-open) body.dx #regView .md-hero{
+    display:block!important;text-align:start!important;padding:26px 28px!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView .md-hero .md-copy{
+    display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+    grid-template-areas:"h cta" "p cta"!important;
+    column-gap:30px!important;row-gap:8px!important;align-items:center!important;
+    max-width:none!important;margin:0!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView .md-hero h1{grid-area:h!important;font-size:30px!important;margin:0!important;line-height:1.4!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView .md-hero p{grid-area:p!important;margin:0!important;max-width:none!important;font-size:13.5px!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView .md-hero .md-copy>div{grid-area:cta!important;margin:0!important;justify-self:end!important;align-self:center!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView .md-hero .md-status{justify-self:start!important;margin:10px 0 0!important}
+}
+
+/* ---------- ٢) القايمة: ارتفاع أقصى + مؤشر «فيه المزيد» ---------- */
+html[data-view="reg"] body.dx .dd-panel{position:relative!important}
+html[data-view="reg"] body.dx .dd-panel .line-list,
+html[data-view="reg"] body.dx #regFormCard .dd-panel .line-list,
+html[data-view="reg"] body.dx #editView .dd-panel .line-list{max-height:min(46vh,360px)!important;overflow-y:auto!important}
+html[data-view="reg"] body.dx .dd-panel.has-more::after{
+  content:"فيه المزيد — اسكرول ▾";position:absolute;inset-inline:12px;bottom:6px;z-index:3;
+  padding:18px 0 6px;text-align:center;pointer-events:none;
+  font-family:'Noto Kufi Arabic',sans-serif;font-size:10.5px;font-weight:700;color:#8A93A3;
+  background:linear-gradient(180deg,rgba(255,255,255,0) 0%,#FFFFFF 58%);
+  border-radius:0 0 12px 12px}
+
+/* ---------- تصحيح الأولوية: فورم التسجيل لوحده فعلاً ---------- */
+html[data-view="reg"].form-open body.dx #regView{display:block!important}
+html[data-view="reg"].form-open body.dx #regView>.dx-tiles,
+html[data-view="reg"].form-open body.dx #regView>#editCard,
+html[data-view="reg"].form-open body.dx #regView>#checkCard,
+html[data-view="reg"].form-open body.dx #regView>.dx-svc,
+html[data-view="reg"].form-open body.dx #regView>.dlcard,
+html[data-view="reg"].form-open body.dx #regView>.dxA-hero,
+html[data-view="reg"].form-open body.dx #regView>#dxShiftSlot{display:none!important}
