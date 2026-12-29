@@ -1595,7 +1595,33 @@ html.hv3 .hd-bar .icon-btn:active,html.hv3 .hd-bar .adm-menu-btn:active{backgrou
 .lp-sec b{font-family:'Noto Kufi Arabic',sans-serif;font-size:12.5px;font-weight:800;color:#0F172A}
 .lp-sec i{font-style:normal;font-family:'Noto Kufi Arabic',sans-serif;font-size:10.5px;font-weight:700;color:#3A4657;background:#F1F3F7;border:1px solid #E6E9EF;border-radius:999px;padding:2px 9px}
 .lp-stops{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px}
-.lp-stops span{font-family:'Noto Kufi Arabic',sans-serif;font-size:11px;font-weight:600;color:#3A4657;background:#fff;border:1px solid #E7EAF0;border-radius:999px;padding:5px 10px;line-height:1.3}
+.lp-stops span,.lp-stops .lp-stop{font-family:'Noto Kufi Arabic',sans-serif;font-size:11px;font-weight:600;color:#3A4657;background:#fff;border:1px solid #E7EAF0;border-radius:999px;padding:5px 10px;line-height:1.3}
+.lp-stops .lp-stop{cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:border-color .12s,color .12s,background .12s}
+.lp-stops .lp-stop:after{content:'';width:5px;height:5px;border-radius:999px;background:#D9DEE7;flex:0 0 auto}
+.lp-stops .lp-stop:active{transform:translateY(1px)}
+.lp-stops .lp-stop.has{border-color:#F3D6DB;background:#FDF7F8}
+.lp-stops .lp-stop.has:after{background:#C8102E}
+.lp-stops .lp-stop.on{border-color:#C8102E;color:#C8102E;background:#FDF2F4}
+
+/* شيت المحطة */
+#stSheet{position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,.38);display:flex;align-items:flex-end;justify-content:center}
+#stSheet.hidden{display:none!important}
+.st-card{width:100%;max-width:560px;max-height:84vh;background:#fff;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -18px 44px rgba(15,23,42,.22)}
+.st-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #EEF1F5;background:#fff}
+.st-x{width:34px;height:34px;flex:0 0 auto;border-radius:11px;background:#F4F5F8;border:1px solid #E3E7EE;color:#0F172A;display:grid;place-items:center;cursor:pointer;font-size:14px;padding:0;font-family:inherit}
+.st-ttl{flex:1;min-width:0}
+.st-ttl b{display:block;font-family:'Noto Kufi Arabic',sans-serif;font-size:14px;font-weight:800;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-ttl small{display:block;font-family:'Noto Kufi Arabic',sans-serif;font-size:10.5px;color:#5A6577;margin-top:2px}
+.st-n{font-family:'Noto Kufi Arabic',sans-serif;font-size:11px;font-weight:800;color:#C8102E;background:#FDF2F4;border:1px solid #F3D6DB;border-radius:999px;padding:4px 10px;flex:0 0 auto}
+.st-chips{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid #F1F4F8;background:#fff}
+.st-chips::-webkit-scrollbar{display:none}
+.st-chip{flex:0 0 auto;font-family:'Noto Kufi Arabic',sans-serif;font-size:11px;font-weight:600;color:#3A4657;background:#fff;border:1px solid #E7EAF0;border-radius:999px;padding:6px 11px;cursor:pointer;white-space:nowrap}
+.st-chip.on{background:#C8102E;border-color:#C8102E;color:#fff}
+.st-list{flex:1;overflow-y:auto;padding:12px 14px 22px;background:#F4F5F8}
+@media(min-width:760px){
+  #stSheet{align-items:center;padding:24px}
+  .st-card{border-radius:18px;max-height:78vh}
+}
 .lp-none{font-family:'Noto Kufi Arabic',sans-serif;font-size:11.5px;color:#5A6577;padding:0 14px}
 .rw{background:#fff;border:1px solid #E7EAF0;border-radius:14px;padding:10px 11px;margin:0 0 7px;box-shadow:0 4px 10px rgba(15,23,42,.05)}
 .rw-t{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
@@ -1680,6 +1706,8 @@ html.hv3 .hd-bar .icon-btn:active,html.hv3 .hd-bar .adm-menu-btn:active{backgrou
     var p=panelEl('lineScreen'); LQ='';
     var rs=(l.riders||[]).slice().sort(function(a,b){ return String(a.name||'').localeCompare(String(b.name||''),'ar'); });
     var stops=(l.stops||[]).map(function(s){ return (s&&s.name)?s.name:String(s); }).filter(Boolean);
+    var allStops=stops.slice();
+    rs.forEach(function(r){ var s=String(r.stop||'').trim(); if(s && !allStops.some(function(x){ return norm(x)===norm(s); })) allStops.push(s); });
     var sub=[];
     if(l.tripStatus) sub.push(l.tripStatus);
     sub.push(hhmm(l.time)); sub.push(stops.length+' محطة');
@@ -1697,13 +1725,17 @@ html.hv3 .hd-bar .icon-btn:active,html.hv3 .hd-bar .adm-menu-btn:active{backgrou
       +'<div class="lp-f"><span>نوع العربية</span><b>'+esc(kind)+'</b></div>'
       +'</div>'
       +'<div class="lp-sec"><b>المحطات</b><i>'+stops.length+'</i></div>'
-      +(stops.length? '<div class="lp-stops">'+stops.map(function(s){return '<span>'+esc(s)+'</span>';}).join('')+'</div>' : '<div class="lp-none">مفيش محطات مسجلة على الخط ده</div>')
+      +(stops.length? '<div class="lp-stops">'+stops.map(function(s){var _h=rs.some(function(r){return norm(r.stop)===norm(s);});return '<button class="lp-stop'+(_h?' has':'')+'" type="button" data-st="'+esc(s)+'">'+esc(s)+'</button>';}).join('')+'</div>' : '<div class="lp-none">مفيش محطات مسجلة على الخط ده</div>')
       +'<div class="lp-sec"><b>الموظفين المسجلين</b><i>'+rs.length+'</i></div>'
       +'<div class="cp-search" style="padding:0 14px 8px"><input id="lpQ" type="text" placeholder="ابحث باسم الموظف أو الكود…"></div>'
       +'<div class="lp-list" id="lpList"></div>'
       +'</div>';
+    LS={name:l.name||'', stops:allStops, riders:rs};
     p.classList.remove('hidden');
-    p.querySelector('.cp-back').onclick=function(){ p.classList.add('hidden'); };
+    p.querySelector('.cp-back').onclick=function(){ p.classList.add('hidden'); closeStation(); };
+    Array.prototype.forEach.call(p.querySelectorAll('.lp-stop'),function(b){
+      b.onclick=function(){ openStation(b.getAttribute('data-st')); };
+    });
     var qi=p.querySelector('#lpQ');
     if(qi) qi.oninput=function(){ LQ=this.value; renderRiders(rs); };
     renderRiders(rs);
@@ -1725,9 +1757,49 @@ html.hv3 .hd-bar .icon-btn:active,html.hv3 .hd-bar .adm-menu-btn:active{backgrou
     }).join('');
   }
 
+  /* ===== شيت المحطة: أسماء اللي بيركبوا من المحطة ===== */
+  var LS={name:'',stops:[],riders:[]};
+  function ridersAt(st){
+    var q=norm(st);
+    return LS.riders.filter(function(r){ return norm(r.stop)===q; });
+  }
+  function stRows(rs){
+    if(!rs.length) return '<div class="cp-empty">مفيش موظفين بيركبوا من المحطة دي</div>';
+    return rs.map(function(r){
+      var meta=[];
+      if(r.company) meta.push(r.company);
+      if(r.department) meta.push(r.department);
+      if(r.time) meta.push(hhmm(r.time));
+      return '<div class="rw"><div class="rw-t"><b>'+esc(r.name||'—')+'</b>'+(r.code?'<i>'+esc(r.code)+'</i>':'')+'</div>'
+        +(meta.length?'<div class="rw-s">'+esc(meta.join(' · '))+'</div>':'')+'</div>';
+    }).join('');
+  }
+  function openStation(st){
+    var p=panelEl('stSheet');
+    var rs=ridersAt(st);
+    p.className='st-bg';
+    p.innerHTML='<div class="st-card" role="dialog" aria-modal="true" aria-label="موظفي المحطة">'
+      +'<div class="st-head"><button class="st-x" type="button" aria-label="إغلاق">✕</button>'
+      +'<div class="st-ttl"><b>'+esc(st)+'</b><small>'+rs.length+' موظف بيركب من المحطة دي</small></div>'
+      +'<span class="st-n">'+rs.length+'</span></div>'
+      +'<div class="st-chips">'+LS.stops.map(function(s){ return '<button class="st-chip'+(norm(s)===norm(st)?' on':'')+'" type="button" data-st="'+esc(s)+'">'+esc(s)+'</button>'; }).join('')+'</div>'
+      +'<div class="st-list">'+stRows(rs)+'</div></div>';
+    p.classList.remove('hidden');
+    p.querySelector('.st-x').onclick=closeStation;
+    p.onclick=function(e){ if(e.target===p) closeStation(); };
+    Array.prototype.forEach.call(p.querySelectorAll('.st-chip'),function(b){
+      b.onclick=function(){ openStation(b.getAttribute('data-st')); };
+    });
+    var _on=p.querySelector('.st-chip.on');
+    if(_on&&_on.scrollIntoView){ try{ _on.scrollIntoView({block:'nearest',inline:'center'}); }catch(e){} }
+    var l=p.querySelector('.st-list'); if(l) l.scrollTop=0;
+  }
+  function closeStation(){ var p=document.getElementById('stSheet'); if(p) p.classList.add('hidden'); }
   window.openCat=openCat; window.openLinePanel=openLine;
   document.addEventListener('keydown',function(e){
     if(e.key!=='Escape') return;
+    var ss=document.getElementById('stSheet');
+    if(ss&&!ss.classList.contains('hidden')){ ss.classList.add('hidden'); return; }
     var lp=document.getElementById('lineScreen'), cp=document.getElementById('catPanel');
     if(lp&&!lp.classList.contains('hidden')){ lp.classList.add('hidden'); return; }
     if(cp&&!cp.classList.contains('hidden')){ closeCat(); }
