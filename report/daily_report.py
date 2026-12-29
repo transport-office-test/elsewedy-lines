@@ -88,7 +88,7 @@ HTML = """<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><
 <tbody>%(rows)s</tbody>
 </table>
 <div class="tot"><span>الإجمالي — %(n)d خط</span><span>%(riders)d موظف مسجل</span></div>
-<div class="foot"><span>تم إنشاء التقرير آليًا من لوحة تحكم خطوط السير — elsewedy-lines.onrender.com</span><span>%(date_num)s</span></div>
+<div class="foot"><span>تم إنشاء التقرير آليًا من لوحة تحكم خطوط السير — elsewedy-lines-live.onrender.com</span><span>%(date_num)s</span></div>
 </body></html>""" % {'css': CSS, 'date_ar': date_ar, 'date_num': date_num, 'active': active,
                     'riders': riders, 'n': n_lines, 'rows': '\n'.join(rows)}
 
