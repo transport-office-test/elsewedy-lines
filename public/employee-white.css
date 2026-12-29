@@ -721,6 +721,9 @@ html[data-view="admin"] .pv-modal .pv-dn{color:#B91C1C!important}
 }
 
 /* ===== ملف الموظف (rds): أبيض ومنظم في الأدمن ===== */
+/* الشيت لازم يظهر فوق شيت المحطة، وفورم التعديل فوق الاتنين */
+#rdsModal{z-index:10070!important}
+#editModal{z-index:10090!important}
 html[data-view="admin"] .rds-card{background:#FFFFFF!important;border:1px solid #E7EBF1!important;border-radius:18px!important;padding:0!important;overflow:hidden!important}
 html[data-view="admin"] .rds-card .modal-head{margin:0!important;padding:13px 16px!important;background:#FFFFFF!important;border-bottom:1px solid #EEF1F5!important}
 html[data-view="admin"] .rds-card .modal-head h2{color:#0F172A!important;font-size:15px!important;font-weight:800!important}
