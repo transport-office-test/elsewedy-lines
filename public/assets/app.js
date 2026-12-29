@@ -1074,9 +1074,33 @@ function renderEmpSearch(){
   const nq = normQ(q);
   const hits = [];
   ADMIN_DATA.lines.forEach(l => l.riders.forEach(r => { if (normQ(r.name).includes(nq) || (r.code && normQ(r.code).includes(nq))) hits.push({ r, l }); }));
-  sr.innerHTML = hits.length ? `<div class="card" style="margin-bottom:12px"><div class="line-head"><span class="nm">${t('searchResults')} (${hits.length})</span></div>` + hits.map(h => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap"><span><b>${esc(h.r.name)}</b>${h.r.code ? ' \u2022 ' + esc(h.r.code) : ''} \u2022 ${esc(h.l.name)} \u2022 ${esc(h.r.stop)} \u2022 ${esc(h.r.time || '')}</span><span style="display:flex;gap:6px"><button class="btn small" data-edit="${h.r.id}">${t('edit')}</button><button class="btn small danger" data-del="${h.r.id}">${t('del')}</button></span></div>`).join('') + '</div>' : `<div class="card mut" style="margin-bottom:12px">${t('mEmpty')}</div>`;
-  sr.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (!confirm(t('confirmDel'))) return; await api('/api/admin/rider/delete', { id: b.dataset.del }); await loadAdmin(); });
-  sr.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { const h = hits.find(x => x.r.id === b.dataset.edit); if (h) openEdit(h.r); });
+  if (!hits.length) { sr.innerHTML = `<div class="card mut" style="margin-bottom:12px">${t('mEmpty')}</div>`; return; }
+  sr.innerHTML = `<div class="card sr-hits" style="margin-bottom:12px">`
+    + `<div class="line-head"><span class="nm">${t('searchResults')} (${hits.length})</span></div>`
+    + hits.map(h => `<div class="rw rw-tap" data-rid="${esc(h.r.id)}">`
+        + `<div class="rw-t"><b>${esc(h.r.name)}</b>${h.r.code ? '<i>' + esc(h.r.code) + '</i>' : ''}</div>`
+        + `<div class="rw-s">${esc(h.l.name)}${h.r.stop ? ' \u00b7 ' + esc(h.r.stop) : ''}${h.r.time ? ' \u00b7 ' + esc(h.r.time) : ''}</div>`
+        + `<div class="sr-act" style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn small" type="button" data-edit="${esc(h.r.id)}">${t('edit')}</button>`
+        + `<button class="btn small danger" type="button" data-del="${esc(h.r.id)}">${t('del')}</button></div>`
+      + `</div>`).join('')
+    + `</div>`;
+  sr.querySelectorAll('[data-del]').forEach(b => b.onclick = async (ev) => {
+    if (ev) ev.stopPropagation();
+    if (!confirm(t('confirmDel'))) return;
+    await api('/api/admin/rider/delete', { id: b.dataset.del });
+    await loadAdmin();
+  });
+  sr.querySelectorAll('[data-edit]').forEach(b => b.onclick = (ev) => {
+    if (ev) ev.stopPropagation();
+    const h = hits.find(x => x.r.id === b.dataset.edit);
+    if (h) openEdit(h.r);
+  });
+  sr.querySelectorAll('.rw-tap').forEach(row => {
+    row.onclick = () => {
+      const h = hits.find(x => x.r.id === row.dataset.rid);
+      if (h && window.openRiderDetail) { try { window.openRiderDetail(h.r); } catch (e) {} }
+    };
+  });
 }
 let OPEN_STOPS = null;
 function renderLineSearch(box, lines){
@@ -2418,7 +2442,7 @@ $('dlPC').onclick = async () => {
 /* ===== preview additions: per-line share link, full line editor, add/delete with rider move ===== */
 (function(){
   'use strict';
-  var BASE = (location.protocol === 'file:') ? 'https://elsewedy-lines-c5qw.onrender.com' : location.origin;
+  var BASE = (location.protocol === 'file:') ? 'https://elsewedy-lines-live.onrender.com' : location.origin;
   function E(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function toast(msg){
     var t = document.getElementById('pvToast');
@@ -2994,7 +3018,7 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape') lsClose();
 (function(){
   if(document.getElementById('qrModal')) return;
   var img=document.querySelector('.dlcard-qr img');
-  var src=img?img.getAttribute('src'):'/qr.png';
+  var src=img?img.getAttribute('src'):'/qr.svg';
   var host=location.host;
 
   var m=document.createElement('div');
@@ -3004,7 +3028,7 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape') lsClose();
     +'<button type="button" class="qr-close" id="qrClose" aria-label="إغلاق">\u2715</button></div>'
     +'<div class="qr-img"><img src="'+src+'" alt="QR — '+host+'"></div>'
     +'<div class="qr-host">'+host+'</div>'
-    +'<div class="qr-acts"><a class="qr-dl" id="qrDownload" href="'+src+'" download="elsewedy-lines-qr.png">تحميل الكود</a>'
+    +'<div class="qr-acts"><a class="qr-dl" id="qrDownload" href="'+src+'" download="elsewedy-lines-qr.svg">تحميل الكود</a>'
     +'<button type="button" class="qr-print" id="qrPrint">طباعة</button>'
     +'<button type="button" class="qr-cancel" id="qrCancel">إغلاق</button></div>'
     +'</div>';
@@ -3051,4 +3075,39 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape') lsClose();
 
   var et=document.querySelector('#editView .ed-top');
   if(et&&!document.getElementById('qrOpenEdit')) et.appendChild(qrBtn('qrOpenEdit'));
+})();
+
+/* ===== أيقونات الكروت الأربعة + بادج الرقم جانب العنوان ===== */
+(function(){
+  var ICONS={
+    mdGoReg:'<path d="M12 5v14M5 12h14"/>',
+    editCard:'<path d="M4 20h4l10.5-10.5a2.9 2.9 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
+    checkCard:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    goLogin:'<path d="M12 3l7.5 3.2v5.3c0 4.6-3.2 8.2-7.5 10-4.3-1.8-7.5-5.4-7.5-10V6.2L12 3z"/><path d="M9.2 12.2l2 2 3.6-3.8"/>'
+  };
+  var CARDS=['mdGoReg','editCard','checkCard','goLogin'];
+  function fix(){
+    CARDS.forEach(function(id){
+      var card=document.getElementById(id); if(!card) return;
+      var head=card.querySelector('.md-rowhead')||card.querySelector('.md-row')||card.querySelector('#checkHead')||card;
+      var t=head.querySelector('.md-t')||card.querySelector('.md-t');
+      var em=head.querySelector('em')||card.querySelector('em');
+      var ic=head.querySelector('.md-ic')||card.querySelector('.md-ic');
+      if(!ic && ICONS[id]){
+        ic=document.createElement('span'); ic.className='md-ic';
+        if(t&&t.parentNode===head){ head.insertBefore(ic,t); } else { head.insertBefore(ic,head.firstChild); }
+      }
+      if(ic && !ic.querySelector('svg') && ICONS[id]){
+        ic.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICONS[id]+'</svg>';
+      }
+      if(t && em && !t.querySelector('.md-num')){
+        var b=document.createElement('i'); b.className='md-num'; b.textContent=(em.textContent||'').trim();
+        var ttl=t.querySelector('b');
+        if(ttl&&ttl.parentNode===t){ ttl.insertAdjacentElement('afterend', b); } else { t.appendChild(b); }
+        em.style.display='none';
+      }
+    });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(fix,80); });
+  else setTimeout(fix,80);
 })();
