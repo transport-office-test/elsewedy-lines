@@ -458,6 +458,25 @@ html[data-view="reg"] body.dx #regView .hero-banner .hb-s{
 }
 #checkRes .ck-row:last-child{border-bottom:0!important}
 </style>
+<style>
+/* ===== دخول المسؤول: أيقونة في الهيدر بدل الكارت ===== */
+html[data-view="reg"] header.brand{grid-template-columns:1fr auto 1fr!important}
+html[data-view="reg"] header.brand .hdr-end{grid-column:3;grid-row:1;justify-self:end;display:flex!important;align-items:center;gap:6px}
+html[data-view="reg"] header.brand #refreshBtn{grid-column:1;grid-row:1;justify-self:start!important;position:static!important;transform:none!important}
+html[data-view="reg"] header.brand .hdr-end #langBtn{position:static!important;transform:none!important}
+html[data-view="reg"] header.brand #goLogin{width:auto!important;min-width:38px!important;height:38px!important;padding:0 10px!important;
+  display:inline-flex!important;align-items:center;justify-content:center;gap:7px;flex:none;font-size:11.5px!important;font-weight:700!important;
+  background:#FBFCFE!important;background-image:none!important;border:1px solid #E8ECF2!important;border-radius:12px!important;color:#2B3A4F!important;
+  box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(16,24,40,.05)!important}
+html[data-view="reg"] header.brand #goLogin:hover{background:#F2F5FA!important;background-image:none!important;color:#0F172A!important}
+html[data-view="reg"] header.brand #goLogin:active{background:#E9EEF6!important;color:#0F172A!important}
+html[data-view="reg"] header.brand #goLogin .adm-lbl{display:none;white-space:nowrap;line-height:1}
+@media(min-width:760px){
+  html[data-view="reg"] header.brand #goLogin{padding:0 13px!important;font-size:12px!important}
+  html[data-view="reg"] header.brand #goLogin .adm-lbl{display:inline}
+}
+html:not([data-view="reg"]) header.brand #goLogin{display:none!important}
+</style>
 </head>
 <body class="dx">
 <div class="wrap">
@@ -471,7 +490,10 @@ html[data-view="reg"] body.dx #regView .hero-banner .hb-s{
     </div>
     <div class="chip-row">
       <button class="icon-btn" id="refreshBtn" type="button" title="تحديث" aria-label="تحديث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;display:block"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.8 3.6v5.2h-5.2"/></svg></button>
-      <button class="icon-btn" id="langBtn" type="button">EN</button>
+      <div class="hdr-end">
+        <button class="icon-btn" id="goLogin" type="button" title="دخول المسؤول" aria-label="دخول المسؤول"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;display:block"><path d="M12 3l7.5 3.2v5.3c0 4.6-3.2 8.2-7.5 10-4.3-1.8-7.5-5.4-7.5-10V6.2L12 3z"/><path d="M9.2 12.2l2 2 3.6-3.8"/></svg><span class="adm-lbl" data-i18n="adminLogin">دخول المسؤول</span></button>
+        <button class="icon-btn" id="langBtn" type="button">EN</button>
+      </div>
       <button class="icon-btn" id="themeBtn" type="button">☀</button>
     </div>
   </header>
@@ -620,11 +642,6 @@ html[data-view="reg"] body.dx #regView .hero-banner .hb-s{
       <div style="margin-top:12px;text-align:center"><button class="btn ghost small" id="againBtn" data-i18n="again">تسجيل موظف تاني</button></div>
     </div>
     <div class="dx-svc">
-    <button class="msr-admin" id="goLogin" type="button">
-      <span class="md-ic msr-ic"></span>
-      <span class="md-t"><b data-i18n="adminLogin">دخول المسؤول</b><small data-i18n="adminSub">متابعة الخطوط وتسجيل الحضور</small></span>
-      <em>05</em>
-    </button>
       <div class="dx-svc-h">محتاج مساعدة؟</div>
       <div style="padding:14px 15px;background:linear-gradient(180deg,#101419,#0C1015);border:1px solid #1C2230;border-radius:15px;box-shadow:none"><div style="font-weight:700;font-size:14px;color:#F4F6F9;margin-bottom:11px">لو عندك مشكلة كلّم المسؤول</div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" id="helpCallHome" href="tel:+201064901442" style="width:auto;padding:10px 16px;font-size:12.5px;margin:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;background:#0F131A;border:1px solid #262E3C;color:#C9CFDA;text-decoration:none"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))"><defs><linearGradient id="phGradH" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#ffffff"/><stop offset="100%" stop-color="#dfe7f5"/></linearGradient></defs><path fill="url(#phGradH)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg> اتصال</a><a class="btn" id="helpWaHome" href="https://wa.me/201064901442?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%B9%D9%86%D8%AF%D9%8A%20%D9%85%D8%B4%D9%83%D9%84%D8%A9%20%D9%81%D9%8A%20%D8%AE%D8%B7%20%D8%A7%D9%84%D8%B3%D9%8A%D8%B1%20%D9%88%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20%D8%A3%D8%B3%D8%A3%D9%84%20%D9%81%D9%8A%D9%87%D8%A7." target="_blank" rel="noopener" aria-label="كلّم المسؤول على واتساب" style="width:auto;padding:10px 16px;font-size:12.5px;margin:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;background:linear-gradient(180deg,#25D366,#128C4A);border:1px solid transparent;color:#fff;text-decoration:none"><svg viewBox="0 0 16 16" aria-hidden="true" style="width:16px;height:16px;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))"><defs><linearGradient id="waGradH" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="42%" stop-color="#f2fff8"/><stop offset="100%" stop-color="#8ee6b4"/></linearGradient></defs><path fill="url(#waGradH)" d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/></svg> واتساب</a></div></div>
     </div>

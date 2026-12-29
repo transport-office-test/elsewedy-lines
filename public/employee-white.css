@@ -604,14 +604,12 @@ html[data-view="reg"] #editView .ed-top{display:flex!important;align-items:cente
       "shift shift"
       "t1 t5"
       "t2 t3"
-      "t4 t4"
       "svch svch"
       "help dl"!important;
     gap:16px 20px!important;align-items:start!important}
   html[data-view="reg"]:not(.form-open) body.dx #regView>.dx-tiles>#mdGoReg,
   html[data-view="reg"]:not(.form-open) body.dx #regView>#editCard,
-  html[data-view="reg"]:not(.form-open) body.dx #regView>#checkCard,
-  html[data-view="reg"]:not(.form-open) body.dx #regView>.dx-svc>#goLogin{height:auto!important;min-height:114px!important;overflow:visible!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView>#checkCard{height:auto!important;min-height:114px!important;overflow:visible!important}
   html[data-view="reg"]:not(.form-open) body.dx #regView>#checkCard:has(#checkBody:not(.hidden)){height:auto!important;overflow:visible!important}
   html[data-view="reg"]:not(.form-open) body.dx #regView>.dxA-hero{grid-area:hero!important;margin:0!important}
   html[data-view="reg"]:not(.form-open) body.dx #regView>#dxShiftSlot{grid-area:shift!important}
@@ -629,7 +627,6 @@ html[data-view="reg"] #editView .ed-top{display:flex!important;align-items:cente
   html[data-view="reg"]:not(.form-open) body.dx #regView>#checkCard{grid-area:t3!important;margin:0!important;width:auto!important}
   html[data-view="reg"]:not(.form-open) body.dx #regView>#checkCard>#checkHead{flex:0 0 auto!important}
   html[data-view="reg"]:not(.form-open) body.dx #regView>.dx-svc{display:contents!important}
-  html[data-view="reg"]:not(.form-open) body.dx #regView>.dx-svc>#goLogin{grid-area:t4!important;margin:0!important;width:auto!important}
   html[data-view="reg"]:not(.form-open) body.dx #regView>.dx-svc>.dx-svc-h{grid-area:svch!important;padding:14px 4px 2px!important}
   html[data-view="reg"]:not(.form-open) body.dx #regView>.dx-svc>div:not(.dx-svc-h){
     grid-area:help!important;display:flex!important;flex-direction:column!important;justify-content:center!important;height:100%!important}
