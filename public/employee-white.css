@@ -602,8 +602,9 @@ html[data-view="reg"] #editView .ed-top{display:flex!important;align-items:cente
     grid-template-areas:
       "hero hero"
       "shift shift"
-      "t1 t2"
-      "t3 t4"
+      "t1 t5"
+      "t2 t3"
+      "t4 t4"
       "svch svch"
       "help dl"!important;
     gap:16px 20px!important;align-items:start!important}
@@ -620,6 +621,7 @@ html[data-view="reg"] #editView .ed-top{display:flex!important;align-items:cente
   /* الكروت الأربعة: نفس المقاس بالظبط، 2×2 */
   html[data-view="reg"]:not(.form-open) body.dx #regView>.dx-tiles{display:contents!important}
   html[data-view="reg"]:not(.form-open) body.dx #regView>.dx-tiles>#mdGoReg{grid-area:t1!important;margin:0!important;width:auto!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView>.dx-tiles>#mdGoShift{grid-area:t5!important;margin:0!important;width:auto!important}
   html[data-view="reg"]:not(.form-open) body.dx #regView>.dx-tiles>#editCard,
   html[data-view="reg"]:not(.form-open) body.dx #regView>#editCard{grid-area:t2!important;margin:0!important;width:auto!important}
   html[data-view="reg"]:not(.form-open) body.dx #regView>.dx-tiles>#selfCard,
@@ -893,3 +895,26 @@ html[data-view="reg"] body.dx #regView .md-hero h1{font-weight:600!important}
 html[data-view="reg"] body.dx #regView #checkCard,
 html[data-view="reg"] body.dx #regView .dx-svc>#goLogin{background:#fff!important;background-image:none!important;
   border:1px solid #E7EAF0!important;box-shadow:0 4px 10px rgba(15,23,42,.05)!important}
+
+/* ===== كارت «تسجيل ورديتي» في القايمة الرئيسية: نفس بلاطة «تسجيل في خط سير» بالظبط ===== */
+html[data-view="reg"] body.dx #regView #mdGoShift{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:14px!important;
+  width:100%!important;box-sizing:border-box!important;min-height:92px!important;height:92px!important;
+  padding:0 16px!important;margin:0!important;text-align:right!important;
+  background:#fff!important;background-image:none!important;border:1px solid #E7EAF0!important;border-radius:16px!important;
+  box-shadow:0 4px 10px rgba(15,23,42,.05)!important;overflow:hidden!important}
+html[data-view="reg"] body.dx #regView #mdGoShift .md-ic{
+  display:grid!important;place-items:center!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  flex:none!important;margin:0!important;border-radius:14px!important;background-color:#FDF2F4!important;
+  border:1px solid #F3D6DB!important;box-shadow:none!important;background-size:52% auto!important;
+  background-position:center!important;background-repeat:no-repeat!important;color:transparent!important;
+  background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8102E' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='8.4'/><path d='M12 7.4V12l3.1 1.9'/></svg>")!important}
+html[data-view="reg"] body.dx #regView #mdGoShift .md-t{display:flex!important;flex-direction:column!important;
+  justify-content:center!important;gap:4px!important;flex:1 1 auto!important;min-width:0!important;margin:0!important}
+html[data-view="reg"] body.dx #regView #mdGoShift .md-t b{font-size:15px!important;font-weight:700!important;line-height:1.5!important;color:#0F172A!important}
+html[data-view="reg"] body.dx #regView #mdGoShift .md-t small{font-size:12px!important;line-height:1.6!important;color:#5A6577!important}
+html[data-view="reg"] body.dx #regView #mdGoShift>em,
+html[data-view="reg"] body.dx #regView #mdGoShift .md-num{display:none!important}
+@media(min-width:1024px){
+  html[data-view="reg"]:not(.form-open) body.dx #regView>.dx-tiles>#mdGoShift{min-height:114px!important}
+}
