@@ -44,6 +44,51 @@
   .msg.ok{background:rgba(47,191,113,.12);border:1px solid rgba(47,191,113,.4);color:#9be8bf}
   .hide{display:none}
 </style>
+<style>
+/* ===== أبيض لصفحة «تسجيل ورديتي» — نفس لغة شاشات الأدمن ===== */
+html,body{background:#F4F5F8!important;background-image:none!important}
+body{color:#0F172A!important;font-family:'Noto Sans Arabic','Segoe UI',Tahoma,sans-serif!important}
+:root{--card:#FFFFFF;--line:#E7EBF1;--red:#C8102E;--gold:#B45309;--ok:#0B7A45;--ink:#0F172A;--mut:#5B6472}
+.wrap{max-width:460px;margin:0 auto;padding:16px 14px 30px}
+.brand{color:#6B7280!important;font-size:12px;font-weight:600}
+.brand a{color:#C8102E!important;font-weight:700;text-decoration:none}
+h1{color:#0F172A!important;font-size:24px!important;letter-spacing:-.01em;margin:2px 0 6px}
+.sub{color:#5B6472!important;font-size:12.5px!important}
+.card{background:#FFFFFF!important;background-image:none!important;border:1px solid #E7EBF1!important;
+  border-radius:16px!important;padding:16px!important;margin-bottom:12px!important;
+  box-shadow:inset 0 1px 0 #FFFFFF,0 1px 2px rgba(16,24,40,.06),0 10px 22px -16px rgba(16,24,40,.35)!important}
+.row{color:#5B6472!important;font-size:12.5px}
+.row b{color:#0F172A!important;font-size:13.5px}
+.lbl{color:#475569!important;font-size:12px!important;font-weight:700!important}
+.inp{background:#FFFFFF!important;border:1px solid #DFE4EC!important;color:#0F172A!important;
+  border-radius:12px!important;box-shadow:inset 0 2px 4px rgba(16,24,40,.05)!important;font-family:inherit!important}
+.inp::placeholder{color:#9AA3AF!important}
+.inp:focus{outline:0!important;border-color:#C8102E!important;box-shadow:0 0 0 3px rgba(200,16,46,.12)!important}
+.sh{background:#FFFFFF!important;background-image:none!important;border:1px solid #DFE4EC!important;
+  color:#0F172A!important;border-radius:14px!important;box-shadow:inset 0 2px 4px rgba(16,24,40,.04)!important}
+.sh .n{color:#6B7280!important}
+.sh.on{border-color:#C8102E!important;background:#FDF2F4!important;box-shadow:inset 0 0 0 1px #C8102E!important}
+.sh.on .v{color:#C8102E!important}
+.btn{background:#C8102E!important;background-image:none!important;border:1px solid #C8102E!important;color:#FFFFFF!important;
+  border-radius:14px!important;box-shadow:0 10px 20px -12px rgba(200,16,46,.7),inset 0 1px 0 rgba(255,255,255,.28)!important}
+.btn.ghost{background:#FFFFFF!important;background-image:none!important;border:1px solid #DDE1E8!important;
+  color:#334155!important;box-shadow:inset 0 1px 0 #FFFFFF,0 1px 2px rgba(16,24,40,.05)!important}
+.btn.wa{background:#128C4A!important;border-color:#128C4A!important;color:#FFFFFF!important}
+.btn:disabled{background:#E5E8EE!important;border-color:#E5E8EE!important;color:#8A93A3!important;box-shadow:none!important}
+.note{color:#5B6472!important}
+.pill{background:#FEF3C7!important;border:1px solid #FDE68A!important;color:#B45309!important;font-weight:700}
+.pill.ok{background:#ECFDF5!important;border-color:#A7F3D0!important;color:#0B7A45!important}
+.pill.off{background:#F1F3F7!important;border-color:#E6E9EF!important;color:#64748B!important}
+.big{color:#C8102E!important}
+.box{background:#F8FAFC!important;border:1px solid #E7EBF1!important;color:#334155!important;border-radius:12px!important}
+.log{border-bottom:1px solid #EEF1F5!important;color:#334155!important}
+.tag{background:#F1F3F7!important;border:1px solid #E6E9EF!important;color:#475569!important}
+.tag.gold{background:#FEF3C7!important;border-color:#FDE68A!important;color:#B45309!important}
+.msg.err{background:#FEF3F2!important;border:1px solid #FECDCA!important;color:#B42318!important;font-weight:700}
+.msg.ok{background:#ECFDF5!important;border:1px solid #A7F3D0!important;color:#0B7A45!important;font-weight:700}
+#kindLbl{color:#334155!important}
+#shiftInfo{display:none}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -59,6 +104,16 @@
     <input class="inp" id="name" placeholder="مثال محمد عبد الحميد علي">
     <button class="btn" id="goBtn">افتح صفحتي</button>
     <div class="msg err hide" id="errBox"></div>
+  </div>
+
+  <div class="card side-info" id="shiftInfo">
+    <div class="row"><b>الورديات</b><span>٣ ورديات</span></div>
+    <div class="shift-list">
+      <div><span>وردية ١</span><b>٦:٠٠ ص</b></div>
+      <div><span>وردية ٢</span><b>٢:٠٠ م</b></div>
+      <div><span>وردية ٣</span><b>١٠:٠٠ م</b></div>
+    </div>
+    <div class="note">الوردية بتتسجل مرة واحدة، والدورة بتحرّكها لوحدها كل سبت. أي تبديل محتاج موافقة مسؤول النقل.</div>
   </div>
 
   <div id="main" class="hide">
@@ -279,5 +334,35 @@
   });
 })();
 </script>
+<style>
+#helpCall{background:#FFFFFF!important;border:1px solid #DDE1E8!important;color:#334155!important;box-shadow:inset 0 1px 0 #FFFFFF,0 1px 2px rgba(16,24,40,.05)!important}
+#helpCall svg path{fill:#334155!important}
+/* ---- ديسكتوب: كارت الهوية في عمود وكروت الحالة في عمود ---- */
+@media(min-width:1000px){
+  .wrap{max-width:1020px!important;display:grid!important;grid-template-columns:392px minmax(0,1fr)!important;
+    grid-template-areas:"brand brand" "title title" "sub sub" "ident main"!important;
+    gap:14px 22px!important;align-items:start!important}
+  .brand{grid-area:brand!important;margin:0!important}
+  h1{grid-area:title!important;margin:0!important;font-size:26px!important}
+  .sub{grid-area:sub!important;margin:0 0 4px!important;max-width:760px}
+  #identCard{grid-area:ident!important;margin:0!important;padding:20px 18px!important}
+  #main{grid-area:main!important;margin:0!important}
+  #main>.card{margin:0 0 14px!important;padding:18px!important}
+  #shiftInfo{display:block!important;grid-area:info!important;margin:0!important;padding:18px!important}
+  .side-info .shift-list{margin-top:6px}
+  .side-info .shift-list>div{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:12px 2px;border-bottom:1px solid #EEF1F5;font-size:13px;color:#5B6472}
+  .side-info .shift-list>div:last-child{border-bottom:0}
+  .side-info .shift-list b{color:#0F172A;font-size:14px}
+  .side-info .note{margin-top:10px}
+  .wrap:has(#main.hide){grid-template-areas:"brand brand" "title title" "sub sub" "ident info"!important;max-width:1020px!important}
+  .wrap:has(#main:not(.hide)) #shiftInfo{display:none!important}
+  #identCard .btn{margin-top:16px!important;min-height:50px!important}
+  .inp{min-height:48px!important;padding:0 14px!important;font-size:14px!important}
+  .lbl{margin-top:14px!important}
+  .shifts{gap:12px!important}
+  .sh{min-height:84px!important;display:flex!important;flex-direction:column!important;justify-content:center!important}
+}
+</style>
 </body>
 </html>

@@ -1,0 +1,449 @@
+/* ===== أبيض لصفحات الموظفين — نفس لغة شاشات الأدمن ===== */
+html[data-view="reg"],html[data-view="line"],html[data-view="login"]{background:#F4F5F8!important}
+html[data-view="reg"] body.dx,html[data-view="line"] body.dx,html[data-view="login"] body.dx body{background:#F4F5F8!important;background-image:none!important;color:#0F172A!important}
+html[data-view="reg"] body.dx .wrap,html[data-view="line"] body.dx .wrap,html[data-view="login"] body.dx .wrap{background:transparent!important}
+html[data-view="reg"] body.dx header.brand,html[data-view="line"] body.dx header.brand,html[data-view="login"] body.dx header.brand{background:#fff!important;background-image:none!important;background-image:none!important;border:0!important;border-bottom:1px solid #E3E7EE!important;border-radius:0!important;box-shadow:0 1px 0 rgba(15,23,42,.03)!important;padding:10px 14px!important;margin:0 0 14px!important}
+html[data-view="reg"] body.dx header.brand img.elogo,html[data-view="line"] body.dx header.brand img.elogo,html[data-view="login"] body.dx header.brand img.elogo{display:block!important;height:40px!important;width:auto!important;margin:0 auto!important}
+html[data-view="reg"] body.dx header.brand svg.elogo-wide,html[data-view="line"] body.dx header.brand svg.elogo-wide,html[data-view="login"] body.dx header.brand svg.elogo-wide{display:none!important}
+html[data-view="reg"] body.dx header.brand .ttl h1,html[data-view="line"] body.dx header.brand .ttl h1,html[data-view="login"] body.dx header.brand .ttl h1{color:#0F172A!important;text-shadow:none!important}
+html[data-view="reg"] body.dx header.brand .sub{color:#5B6472!important}
+html[data-view="reg"] body.dx header.brand .icon-btn,html[data-view="line"] body.dx header.brand .icon-btn,html[data-view="login"] body.dx header.brand .icon-btn{background:#FBFCFE!important;border:1px solid #E8ECF2!important;color:#2B3A4F!important;border-radius:12px!important;width:38px!important;height:38px!important;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(16,24,40,.05)!important}
+html[data-view="reg"] body.dx .dxA-hero,html[data-view="reg"] body.dx .md-hero{background:none!important;background-image:none!important}
+html[data-view="reg"] body.dx .md-hero h1{color:#0F172A!important;text-shadow:none!important}
+html[data-view="reg"] body.dx .md-hero p{color:#5B6472!important}
+html[data-view="reg"] body.dx .md-stage{display:none!important}
+html[data-view="reg"] body.dx .md-status{background:#fff!important;background-image:none!important;border:1px solid #E7EAF0!important;color:#3A4657!important;border-radius:999px!important;padding:6px 12px!important;box-shadow:0 1px 2px rgba(16,24,40,.05)!important}
+html[data-view="reg"] body.dx .card,html[data-view="line"] body.dx .card,html[data-view="login"] body.dx .card{background:#fff!important;background-image:none!important;background-image:none!important;border:1px solid #E7EAF0!important;border-radius:16px!important;box-shadow:0 4px 10px rgba(15,23,42,.05)!important;color:#0F172A!important}
+html[data-view="reg"] body.dx .md-row,html[data-view="reg"] body.dx #selfCard .md-rowhead{background:#fff!important;background-image:none!important;background-image:none!important;border:1px solid #E7EAF0!important;border-radius:16px!important;box-shadow:0 4px 10px rgba(15,23,42,.05)!important;color:#0F172A!important}
+html[data-view="reg"] body.dx .md-row .md-t b{color:#0F172A!important}
+html[data-view="reg"] body.dx .md-row .md-t small{color:#5A6577!important}
+html[data-view="reg"] body.dx .md-row .md-ic{background:linear-gradient(180deg,#fff,#FDF2F4)!important;border:1px solid #F3D6DB!important;color:#C8102E!important}
+html[data-view="reg"] body.dx .md-row em{color:#C8102E!important;background:#FDF2F4!important;border-color:#F3D6DB!important}
+html[data-view="reg"] body.dx .md-row:active{background:#F7F9FC!important}
+html[data-view="reg"] body.dx .mut,html[data-view="line"] body.dx .mut,html[data-view="login"] body.dx .mut{color:#5B6472!important}
+html[data-view="reg"] body.dx h1,html[data-view="reg"] body.dx h2,html[data-view="reg"] body.dx h3,html[data-view="line"] body.dx h1,html[data-view="line"] body.dx h2,html[data-view="line"] body.dx h3{color:#0F172A!important}
+html[data-view="reg"] body.dx input,html[data-view="reg"] body.dx select,html[data-view="reg"] body.dx textarea,html[data-view="line"] body.dx input,html[data-view="line"] body.dx select,html[data-view="login"] body.dx input,html[data-view="login"] body.dx select{background:#fff!important;background-image:none!important;border:1px solid #DFE4EC!important;color:#0F172A!important;border-radius:13px!important;box-shadow:inset 0 2px 4px rgba(16,24,40,.05)!important}
+html[data-view="reg"] body.dx .dd-field{background:#fff!important;background-image:none!important;border:1px solid #DFE4EC!important;color:#3A4657!important;border-radius:13px!important;box-shadow:inset 0 2px 4px rgba(16,24,40,.05)!important}
+html[data-view="reg"] body.dx .dd-field.has-val{color:#0F172A!important}
+html[data-view="reg"] body.dx .dd-panel{background:#fff!important;background-image:none!important;border:1px solid #E7EAF0!important;box-shadow:0 14px 34px rgba(15,23,42,.14)!important}
+html[data-view="reg"] body.dx .dd-panel .search{background:#F8FAFC!important;border:1px solid #E3E7EE!important;color:#0F172A!important}
+html[data-view="reg"] body.dx .line-list{background:#fff!important;background-image:none!important;border:1px solid #EEF1F5!important}
+html[data-view="reg"] body.dx .line-list *{color:#0F172A!important}
+html[data-view="reg"] body.dx .kind-row .opt{background:#fff!important;background-image:none!important;border:1px solid #DFE4EC!important;color:#3A4657!important}
+html[data-view="reg"] body.dx .kind-row .opt.on{background:#FDF2F4!important;border-color:#C8102E!important;color:#C8102E!important}
+html[data-view="reg"] body.dx .md-sec b{color:#0F172A!important}
+html[data-view="reg"] body.dx .md-sec s{background:#E7EAF0!important}
+html[data-view="reg"] body.dx .shift-h{color:#C8102E!important}
+html[data-view="reg"] body.dx .dx-svc{background:none!important;background-image:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+html[data-view="reg"] body.dx .dx-svc>div{background:#fff!important;background-image:none!important;border:1px solid #E7EAF0!important;border-radius:16px!important;box-shadow:0 4px 10px rgba(15,23,42,.05)!important;padding:14px 15px!important}
+html[data-view="reg"] body.dx .dx-svc>div>div:first-child{color:#0F172A!important}
+html[data-view="reg"] body.dx .msr-admin{background:#fff!important;background-image:none!important;border:1px solid #E7EAF0!important;color:#0F172A!important;border-radius:14px!important;box-shadow:0 4px 10px rgba(15,23,42,.05)!important}
+html[data-view="reg"] body.dx .dlcard{background:#fff!important;background-image:none!important;border:1px solid #E7EAF0!important;border-radius:16px!important;box-shadow:0 4px 10px rgba(15,23,42,.05)!important}
+html[data-view="reg"] body.dx .dlcard-txt,html[data-view="reg"] body.dx .dlcard-txt *{color:#0F172A!important}
+html[data-view="reg"] body.dx .dlcard-note{color:#5B6472!important}
+html[data-view="reg"] body.dx footer,html[data-view="reg"] body.dx .foot{color:#8A93A3!important}
+html[data-view="reg"] body.dx .btn.ghost,html[data-view="line"] body.dx .btn.ghost,html[data-view="login"] body.dx .btn.ghost{background:#fff!important;background-image:none!important;border:1px solid #DDE1E8!important;color:#334155!important}
+html[data-view="reg"] body.dx .line-head,html[data-view="line"] body.dx .line-head{color:#0F172A!important}
+/* تغليب على قواعد body.dx #regView */
+html[data-view="reg"] body.dx #regView .md-row,
+html[data-view="reg"] body.dx #regView .card,
+html[data-view="reg"] body.dx #regView .msr-admin,
+html[data-view="reg"] body.dx #regView .dlcard{background:#fff!important;background-image:none!important;border:1px solid #E7EAF0!important;border-radius:16px!important;box-shadow:0 4px 10px rgba(15,23,42,.05)!important}
+html[data-view="reg"] body.dx #regView .md-row .md-ic{background:#FDF2F4!important;background-image:none!important;border:1px solid #F3D6DB!important;color:#C8102E!important}
+html[data-view="reg"] body.dx #regView .md-row .md-t b{color:#0F172A!important}
+html[data-view="reg"] body.dx #regView .md-row .md-t small{color:#5A6577!important}
+html[data-view="reg"] body.dx #regView .md-row em{background:#FDF2F4!important;border-color:#F3D6DB!important;color:#C8102E!important}
+html[data-view="reg"] body.dx #regView .msr-admin .md-t b{color:#0F172A!important}
+html[data-view="reg"] body.dx #regView .msr-admin .md-t small{color:#5A6577!important}
+html[data-view="reg"] body.dx #regView .msr-ic,
+html[data-view="reg"] body.dx #regView .md-row span[class*="ic"]{background:#FDF2F4!important;background-image:none!important;border:1px solid #F3D6DB!important;color:#C8102E!important}
+html[data-view="reg"] body.dx #regView .md-row em{background:#FDF2F4!important;background-image:none!important;border:1px solid #F3D6DB!important;color:#C8102E!important}
+html[data-view="reg"] body.dx #regView .dx-svc>div>div:first-child{color:#0F172A!important}
+
+/* ===== أيقونات الكروت: بلاطة فاتحة وأيقونة حمرا ===== */
+html[data-view="reg"] body.dx #regView #mdGoReg .md-ic,
+html[data-view="reg"] body.dx #regView #mdGoReg.on .md-ic{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8102E' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><rect x='4' y='3' width='16' height='15' rx='3.2'/><path d='M4 9.5h16'/><path d='M7.5 18v2.5M16.5 18v2.5'/><circle cx='8.2' cy='13.6' r='1' fill='%23C8102E' stroke='none'/><circle cx='15.8' cy='13.6' r='1' fill='%23C8102E' stroke='none'/></svg>")!important;background-color:#FDF2F4!important;background-size:50% auto!important;background-position:center!important;background-repeat:no-repeat!important;border:1px solid #F3D6DB!important;box-shadow:none!important;color:transparent!important}
+html[data-view="reg"] body.dx #regView #selfCard .md-ic{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8102E' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z'/><circle cx='12' cy='10' r='2.6'/></svg>")!important;background-color:#FDF2F4!important;background-size:48% auto!important;background-position:center!important;background-repeat:no-repeat!important;border:1px solid #F3D6DB!important;box-shadow:none!important;color:transparent!important}
+html[data-view="reg"] body.dx #regView #editCard .md-ic{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8102E' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20h4l10-10-4-4L4 16v4z'/><path d='M13.5 6.5l4 4'/></svg>")!important;background-color:#FDF2F4!important;background-size:50% auto!important;background-position:center!important;background-repeat:no-repeat!important;border:1px solid #F3D6DB!important;box-shadow:none!important;color:transparent!important}
+html[data-view="reg"] body.dx #regView #goLogin .md-ic{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8102E' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><rect x='4.5' y='10' width='15' height='10' rx='2.2'/><path d='M8 10V7.6a4 4 0 0 1 8 0V10'/></svg>")!important;background-color:#FDF2F4!important;background-size:50% auto!important;background-position:center!important;background-repeat:no-repeat!important;border:1px solid #F3D6DB!important;box-shadow:none!important;color:transparent!important}
+/* ===== بادجات الأرقام كلها بنفس الشكل ===== */
+html[data-view="reg"] body.dx #regView .md-row em,
+html[data-view="reg"] body.dx #regView #selfCard em,
+html[data-view="reg"] body.dx #regView #editCard em,
+html[data-view="reg"] body.dx #regView #goLogin em{background:#FDF2F4!important;background-image:none!important;border:1px solid #F3D6DB!important;color:#C8102E!important;box-shadow:none!important}
+/* ===== الهيرو أبيض نضيف ===== */
+html[data-view="reg"] body.dx #regView .dxA-hero,
+html[data-view="reg"] body.dx #regView .dxA-hero:before,
+html[data-view="reg"] body.dx #regView .dxA-hero:after,
+html[data-view="reg"] body.dx #regView .md-hero,
+html[data-view="reg"] body.dx #regView .md-hero:before,
+html[data-view="reg"] body.dx #regView .md-hero:after{background:#fff!important;background-image:none!important;box-shadow:none!important}
+html[data-view="reg"] body.dx #regView .md-hero{border:1px solid #E7EAF0!important;border-radius:16px!important;padding:20px 18px!important}
+html[data-view="reg"] body.dx #regView .md-hero p{color:#5B6472!important}
+html[data-view="reg"] body.dx #regView .md-hero h1{color:#0F172A!important}
+html[data-view="reg"] body.dx #regView .dx-svc-h{color:#0F172A!important}
+html[data-view="reg"] body.dx #regView #helpCallHome{background:#fff!important;background-image:none!important;border:1px solid #DDE1E8!important;color:#334155!important;box-shadow:0 1px 2px rgba(16,24,40,.05)!important}
+html[data-view="reg"] body.dx #regView #helpCallHome *{color:#334155!important}
+html[data-view="reg"] body.dx #regView .edit-back,
+html[data-view="reg"] body.dx #regView .ed-back{background:#fff!important;border:1px solid #DDE1E8!important;color:#334155!important}
+
+/* ===== توحيد الأربعة: نفس البلاطة ونفس المقاس ===== */
+html[data-view="reg"] body.dx #regView #mdGoReg .md-ic,
+html[data-view="reg"] body.dx #regView #selfCard .md-ic,
+html[data-view="reg"] body.dx #regView #editCard .md-ic,
+html[data-view="reg"] body.dx #regView #goLogin .md-ic{display:grid!important;place-items:center!important;width:44px!important;height:44px!important;min-width:44px!important;border-radius:14px!important;background-color:#FDF2F4!important;border:1px solid #F3D6DB!important;box-shadow:none!important;background-size:54% auto!important;background-position:center!important;background-repeat:no-repeat!important;color:transparent!important;flex:none!important}
+html[data-view="reg"] body.dx #regView #mdGoReg .md-ic,
+html[data-view="reg"] body.dx #regView #mdGoReg.on .md-ic{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8102E' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><circle cx='10' cy='8' r='3.4'/><path d='M3.5 20c0-3.4 2.9-5.6 6.5-5.6s6.5 2.2 6.5 5.6'/><path d='M19 6v5M16.5 8.5h5'/></svg>")!important}
+html[data-view="reg"] body.dx #regView #selfCard .md-ic{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8102E' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='6.2'/><path d='M15.6 15.6L20 20'/></svg>")!important}
+html[data-view="reg"] body.dx #regView #selfCard .md-rowhead .md-ic{display:grid!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;border-radius:14px!important;background-color:#FDF2F4!important;border:1px solid #F3D6DB!important;box-shadow:none!important;background-size:54% auto!important;background-position:center!important;background-repeat:no-repeat!important;flex:none!important}
+
+html[data-view="reg"] body.dx #regView #selfCard .md-rowhead::before{content:""!important;order:9!important;align-self:center!important;width:44px!important;height:44px!important;min-width:44px!important;border-radius:14px!important;background-color:#FDF2F4!important;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8102E' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='6.2'/><path d='M15.6 15.6L20 20'/></svg>")!important;background-size:54% auto!important;background-position:center!important;background-repeat:no-repeat!important;border:1px solid #F3D6DB!important;box-shadow:none!important;display:block!important;margin-inline-start:6px!important}
+html[data-view="reg"] body.dx #regView #selfCard .md-rowhead .md-ic{display:none!important}
+/* توحيد نهائي: الأربعة بادج رقم فقط */
+html[data-view="reg"] body.dx #regView .md-row .md-ic,
+html[data-view="reg"] body.dx #regView #selfCard .md-ic,
+html[data-view="reg"] body.dx #regView #editCard .md-ic,
+html[data-view="reg"] body.dx #regView #goLogin .md-ic,
+html[data-view="reg"] body.dx #regView .md-ic-lite{display:none!important}
+html[data-view="reg"] body.dx #regView #selfCard .md-rowhead::before{display:none!important;content:none!important}
+html[data-view="reg"] body.dx #regView #mdGoReg .md-ic{display:none!important}
+
+/* ==========================================================================
+   جولة ٢ — فورم «تسجيل في خط سير»: إعادة تصميم أبيض + تحقق شامل
+   (فوق شغل الأبيض اللي فوق، وبنفس لغة شاشات الأدمن)
+   ========================================================================== */
+
+/* ---------- الكارت والعناوين ---------- */
+html[data-view="reg"] body.dx #regFormCard{padding:18px 16px 20px!important;border-radius:16px!important}
+html[data-view="reg"] body.dx #regFormCard h2{font-family:'Noto Kufi Arabic',sans-serif!important;font-size:18px!important;
+  font-weight:800!important;color:#0F172A!important;margin:0 0 6px!important;letter-spacing:-.01em!important}
+html[data-view="reg"] body.dx #regFormCard .mut{color:#5B6472!important;font-size:11.5px!important;line-height:1.75!important}
+html[data-view="reg"] body.dx #regFormCard label{font-family:'Noto Kufi Arabic',sans-serif!important;font-size:12px!important;
+  font-weight:700!important;color:#475569!important;margin:15px 0 6px!important}
+
+/* ---------- الحقول ---------- */
+html[data-view="reg"] body.dx #regFormCard input,
+html[data-view="reg"] body.dx #regFormCard select,
+html[data-view="reg"] body.dx #regFormCard .dd-field{
+  background:#FFFFFF!important;background-image:none!important;border:1px solid #DFE4EC!important;
+  color:#0F172A!important;border-radius:13px!important;min-height:46px!important;font-size:14px!important;
+  box-shadow:inset 0 2px 4px rgba(16,24,40,.05)!important}
+html[data-view="reg"] body.dx #regFormCard input::placeholder{color:#9AA3AF!important}
+html[data-view="reg"] body.dx #regFormCard input:focus,
+html[data-view="reg"] body.dx #regFormCard select:focus,
+html[data-view="reg"] body.dx #regFormCard .dd-field.open{
+  outline:0!important;border-color:#C8102E!important;box-shadow:0 0 0 3px rgba(200,16,46,.12)!important}
+html[data-view="reg"] body.dx #regFormCard .dd-field.has-val{
+  color:#0F172A!important;font-weight:700!important;border-color:#F3D6DB!important;background:#FFF8F9!important;
+  box-shadow:inset 0 2px 4px rgba(16,24,40,.04)!important}
+
+/* ---------- سهم القايمة: سهم واضح بدل النقطة ---------- */
+html[data-view="reg"] .dd-arrow,
+html[data-view="reg"] #selfCard .dd-arrow,
+html[data-view="reg"] #mdGoReg .dd-arrow,
+html[data-view="reg"] body.dx #regFormCard .dd-arrow{
+  width:16px!important;height:16px!important;min-width:16px!important;flex:none!important;
+  font-size:0!important;line-height:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  background-color:transparent!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-position:center!important;background-size:16px 16px!important;
+  color:transparent!important;transition:transform .18s ease!important}
+html[data-view="reg"] body.dx #regFormCard .dd-field.open .dd-arrow{transform:rotate(180deg)!important}
+html[data-view="reg"] body.dx #regFormCard .dd-field.has-val .dd-arrow{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8102E' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important}
+
+/* ---------- قايمة الخطوط: أوسع وأسهل ---------- */
+html[data-view="reg"] body.dx #regFormCard .dd-panel{
+  position:static!important;margin-top:8px!important;padding:10px!important;
+  background:#FFFFFF!important;background-image:none!important;border:1px solid #E7EBF1!important;
+  border-radius:14px!important;animation:none!important;
+  box-shadow:inset 0 1px 0 #FFFFFF,0 12px 26px -14px rgba(16,24,40,.45)!important}
+html[data-view="reg"] body.dx #regFormCard .dd-panel .search{
+  position:sticky!important;top:0!important;z-index:2!important;margin:0 0 8px!important;
+  min-height:44px!important;border-radius:12px!important;background:#F8FAFC!important;
+  border:1px solid #E3E8EF!important;color:#0F172A!important;box-shadow:none!important}
+html[data-view="reg"] body.dx #regFormCard .line-list{
+  max-height:min(56vh,400px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;border:0!important;border-radius:0!important;
+  background:#FFFFFF!important;background-image:none!important;margin:0!important;padding:0 2px 0 0!important}
+html[data-view="reg"] body.dx #regFormCard .line-opt{
+  padding:11px 12px!important;border-radius:10px!important;border-bottom:1px solid #F1F4F8!important;
+  font-size:13.5px!important;line-height:1.55!important;color:#0F172A!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;cursor:pointer!important}
+html[data-view="reg"] body.dx #regFormCard .line-opt:last-child{border-bottom:0!important}
+html[data-view="reg"] body.dx #regFormCard .line-opt:hover{background:#F8FAFC!important}
+html[data-view="reg"] body.dx #regFormCard .line-opt.on{
+  background:#FDF2F4!important;color:#C8102E!important;font-weight:700!important;
+  box-shadow:inset 0 0 0 1px #F3D6DB!important;border-bottom-color:transparent!important}
+html[data-view="reg"] body.dx #regFormCard .line-empty{padding:14px 10px!important;color:#6B7280!important;
+  font-size:12.5px!important;text-align:center!important}
+
+/* ---------- الحالة ثابت/متغير: مفيش اختيار مبدئي ---------- */
+html[data-view="reg"] body.dx #regFormCard .kind-row{gap:10px!important}
+html[data-view="reg"] body.dx #regFormCard .kind-row .opt{
+  background:#FFFFFF!important;background-image:none!important;border:1px solid #DFE4EC!important;
+  color:#475569!important;border-radius:12px!important;padding:13px 10px!important;
+  font-weight:700!important;font-size:14px!important;box-shadow:inset 0 2px 4px rgba(16,24,40,.04)!important;
+  transition:border-color .15s ease,box-shadow .15s ease,background .15s ease}
+html[data-view="reg"] body.dx #regFormCard .kind-row .opt.on{
+  background:#FDF2F4!important;border-color:#C8102E!important;color:#C8102E!important;
+  box-shadow:inset 0 0 0 1px #C8102E,0 6px 14px -10px rgba(200,16,46,.6)!important}
+html[data-view="reg"] body.dx #regFormCard .kind-note{
+  background:#F8FAFC!important;border:1px solid #EEF1F5!important;color:#5B6472!important;
+  border-radius:12px!important;font-size:11.5px!important;line-height:1.85!important;
+  padding:10px 12px!important;margin-top:10px!important;white-space:pre-line!important}
+
+/* ---------- تلميحات وأخطاء الحقول ---------- */
+html[data-view="reg"] .fld-hint{display:block!important;color:#6B7280!important;font-size:11.5px!important;
+  line-height:1.7!important;margin-top:6px!important;font-weight:600!important}
+html[data-view="reg"] .fld-msg{display:block!important;color:#B42318!important;background:#FEF3F2!important;
+  border:1px solid #FECDCA!important;border-radius:10px!important;padding:8px 11px!important;
+  font-size:12px!important;font-weight:700!important;line-height:1.65!important;margin-top:7px!important}
+html[data-view="reg"] .field-err{outline:0!important;border-color:#E11D48!important;
+  box-shadow:0 0 0 3px rgba(225,29,72,.14)!important}
+html[data-view="reg"] body.dx #regFormCard .kind-row.field-err .opt{border-color:#E11D48!important}
+html[data-view="reg"] .err{background:#FEF3F2!important;border:1px solid #FECDCA!important;color:#B42318!important}
+html[data-view="reg"] .reg-sum{background:#FEF3F2!important;border:1px solid #FECDCA!important;
+  border-radius:14px!important;padding:12px 14px!important;margin-top:16px!important;color:#7A271A!important;
+  font-size:12.5px!important}
+html[data-view="reg"] .reg-sum .rs-t{font-weight:800!important;font-size:13px!important;color:#B42318!important;
+  margin-bottom:6px!important}
+html[data-view="reg"] .reg-sum ul{margin:0!important;padding-inline-start:18px!important;
+  line-height:1.95!important;font-weight:600!important}
+
+/* ---------- الأقسام والزر ---------- */
+html[data-view="reg"] body.dx #regFormCard .md-sec{margin:24px 0 2px!important;gap:9px!important}
+html[data-view="reg"] body.dx #regFormCard .md-sec em{width:26px!important;height:26px!important;min-width:26px!important;
+  border-radius:8px!important;display:grid!important;place-items:center!important;background:#FDF2F4!important;
+  border:1px solid #F3D6DB!important;color:#C8102E!important;font-size:10.5px!important;font-weight:700!important}
+html[data-view="reg"] body.dx #regFormCard .md-sec b{color:#0F172A!important;font-size:13px!important}
+html[data-view="reg"] body.dx #regFormCard .md-sec s{background:#EEF1F5!important}
+html[data-view="reg"] body.dx #regFormCard .shift-h{color:#C8102E!important;font-weight:800!important;
+  font-size:12.5px!important;margin:6px 0 0!important}
+html[data-view="reg"] body.dx #regFormCard #regBtn{
+  min-height:54px!important;border-radius:14px!important;font-size:16px!important;font-weight:800!important;
+  background:#C8102E!important;background-image:none!important;border:1px solid #C8102E!important;color:#FFFFFF!important;
+  box-shadow:0 10px 20px -12px rgba(200,16,46,.7),inset 0 1px 0 rgba(255,255,255,.28)!important}
+html[data-view="reg"] body.dx #regFormCard #regBtn:disabled{background:#E5E8EE!important;border-color:#E5E8EE!important;
+  color:#8A93A3!important;box-shadow:none!important}
+html[data-view="reg"] body.dx #doneCard .ok-box{background:#F0FDF4!important;border:1px solid #BBF7D0!important;
+  color:#14532D!important;border-radius:14px!important}
+html[data-view="reg"] body.dx #doneCard .ok-box .big{color:#0B7A45!important}
+
+/* ---------- تكميل الجولة ٢: إخفاء الرسائل المخفية + تناسق الكروت ---------- */
+html[data-view="reg"] .fld-msg.hidden,
+html[data-view="reg"] .fld-hint.hidden,
+html[data-view="reg"] .reg-sum.hidden,
+html[data-view="reg"] .err.hidden{display:none!important}
+html[data-view="reg"] body.dx #regView .md-row.on:before,
+html[data-view="reg"] body.dx #regView #checkCard .md-row.on:before{display:none!important;content:none!important}
+html[data-view="reg"] body.dx #regView #checkCard{background:#FFFFFF!important;border:1px solid #E7EBF1!important;
+  border-radius:16px!important;box-shadow:inset 0 1px 0 #FFFFFF,0 1px 2px rgba(16,24,40,.06),0 10px 22px -16px rgba(16,24,40,.35)!important;
+  padding:0!important;margin:0 0 12px!important}
+html[data-view="reg"] body.dx #regView #checkCard #checkHead{border:0!important;border-radius:16px!important;
+  box-shadow:none!important;background:#FFFFFF!important;padding:16px 18px!important}
+html[data-view="reg"] body.dx #regView #checkCard #checkBody{padding:0 18px 16px!important}
+/* «محتاج مساعدة؟» عنوان قسم مش كارت */
+html[data-view="reg"] body.dx #regView .dx-svc-h{background:none!important;background-image:none!important;
+  border:0!important;box-shadow:none!important;padding:16px 4px 8px!important;margin:0!important;
+  color:#0F172A!important;font-family:'Noto Kufi Arabic',sans-serif!important;font-weight:800!important;font-size:13.5px!important}
+html[data-view="reg"] body.dx #regView .dx-svc{padding:0!important}
+html[data-view="reg"] body.dx #regView .dx-svc>div:not(.dx-svc-h){padding:14px 15px!important}
+
+/* الهيرو على الديسكتوب: عمود متوسّط بدل فراغ على الشمال */
+@media(min-width:820px){
+  html[data-view="reg"] body.dx #regView .md-hero{display:block!important;text-align:center!important;padding:28px 24px!important}
+  html[data-view="reg"] body.dx #regView .md-hero .md-copy{max-width:620px!important;margin:0 auto!important}
+  html[data-view="reg"] body.dx #regView .md-hero p{max-width:none!important;margin:0 auto!important;font-size:13.5px!important}
+  html[data-view="reg"] body.dx #regView .md-hero h1{font-size:34px!important;margin:0 0 10px!important}
+  html[data-view="reg"] body.dx #regView .md-status{justify-content:center!important;padding:4px 0 0!important}
+}
+
+/* ---------- تكميل الجولة ٢ (ب): بادجات الأقسام + توحيد الأزرار + صفحة التعديل ---------- */
+html[data-view="reg"] body.dx #regFormCard .md-sec em,
+html[data-view="reg"] body.dx #editCard .md-sec em,
+html[data-view="reg"] body.dx #editView .md-sec em{
+  box-shadow:none!important;border:1px solid #F3D6DB!important;background:#FDF2F4!important;
+  color:#C8102E!important;border-radius:8px!important;width:26px!important;height:26px!important;min-width:26px!important;
+  font-family:'DejaVu Sans Mono',ui-monospace,monospace!important;font-size:10.5px!important;font-weight:700!important}
+html[data-view="reg"] .btn:not(.ghost):not(.wa){background:#C8102E!important;background-image:none!important;
+  border:1px solid #C8102E!important;color:#FFFFFF!important}
+html[data-view="reg"] .md-status{width:fit-content!important;max-width:100%!important;margin-inline:auto!important}
+@media(min-width:820px){
+  html[data-view="reg"] body.dx #regFormCard{max-width:720px!important;margin-inline:auto!important}
+  html[data-view="reg"] .md-status{margin:6px auto 0!important}
+}
+/* صفحة تعديل خط السير */
+html[data-view="reg"] .ed-ro{background:#F8FAFC!important;background-image:none!important;
+  border:1px dashed #DDE1E8!important;color:#334155!important}
+html[data-view="reg"] .ed-note{background:#F8FAFC!important;background-image:none!important;
+  border:1px solid #EEF1F5!important;color:#5B6472!important}
+html[data-view="reg"] .ed-warn{background:#FFFBEB!important;border:1px solid #FDE68A!important;color:#92400E!important}
+html[data-view="reg"] .ed-stopnote{color:#B45309!important}
+html[data-view="reg"] .ed-stops-hint{color:#6B7280!important}
+html[data-view="reg"] .ed-stops-hint b{color:#334155!important}
+html[data-view="reg"] .ed-cur{background:#FDF2F4!important;border:1px solid #F3D6DB!important;color:#C8102E!important}
+html[data-view="reg"] .ed-back{background:#FFFFFF!important;border:1px solid #DDE1E8!important;color:#334155!important;
+  box-shadow:inset 0 1px 0 #FFFFFF,0 1px 2px rgba(16,24,40,.05)!important}
+html[data-view="reg"] #edStop:disabled{background:#F8FAFC!important;border-style:dashed!important;color:#64748B!important}
+html[data-view="reg"] #editView .card{background:#FFFFFF!important;border:1px solid #E7EBF1!important;
+  border-radius:16px!important;box-shadow:inset 0 1px 0 #FFFFFF,0 1px 2px rgba(16,24,40,.06),0 10px 22px -16px rgba(16,24,40,.35)!important}
+html[data-view="reg"] #editView input,
+html[data-view="reg"] #editView select,
+html[data-view="reg"] #editView .dd-field{background:#FFFFFF!important;border:1px solid #DFE4EC!important;
+  color:#0F172A!important;border-radius:13px!important;box-shadow:inset 0 2px 4px rgba(16,24,40,.05)!important}
+html[data-view="reg"] #editView .dd-field.has-val{background:#FFF8F9!important;border-color:#F3D6DB!important;color:#0F172A!important}
+html[data-view="reg"] #editView .dd-panel{background:#FFFFFF!important;border:1px solid #E7EBF1!important;
+  border-radius:14px!important;box-shadow:0 12px 26px -14px rgba(16,24,40,.45)!important}
+html[data-view="reg"] #editView .line-list{background:#FFFFFF!important;border:0!important}
+html[data-view="reg"] #editView .line-opt{color:#0F172A!important;white-space:normal!important}
+
+/* ---------- تكميل الجولة ٢ (ج): زر واتساب يفضل أخضر + عمود واحد على الديسكتوب ---------- */
+html[data-view="reg"] #regFormCard #regBtn,
+html[data-view="reg"] #editView #edSaveBtn,
+html[data-view="reg"] #editView #edFindBtn,
+html[data-view="reg"] #selfCard #selfFindBtn,
+html[data-view="reg"] #checkCard #checkBtn{background:#C8102E!important;
+  background-image:none!important;border:1px solid #C8102E!important;color:#FFFFFF!important}
+html[data-view="reg"] #helpWaHome{background:linear-gradient(180deg,#25D366,#128C4A)!important;
+  border:1px solid transparent!important;color:#FFFFFF!important}
+@media(min-width:820px){
+  html[data-view="reg"] .wrap{max-width:760px!important}
+  html[data-view="reg"] body.dx #regFormCard{max-width:none!important;margin-inline:0!important}
+}
+
+/* زر الاتصال: أبيض بحدود، وأيقونته غامقة */
+html[data-view="reg"] body.dx #regView #helpCallHome{background:#FFFFFF!important;background-image:none!important;
+  border:1px solid #DDE1E8!important;color:#334155!important;
+  box-shadow:inset 0 1px 0 #FFFFFF,0 1px 2px rgba(16,24,40,.05)!important}
+html[data-view="reg"] body.dx #regView #helpCallHome svg path{fill:#334155!important}
+
+/* ==========================================================================
+   جولة ٣ — تنسيق المكان + نظام مسافات موحّد لكل الفورمات
+   (شكل بس: مفيش أي تغيير في المنطق أو الحقول أو البيانات)
+   ========================================================================== */
+
+/* ---------- شبكة الصفحة على الديسكتوب: الفورم في العمود الأساسي + عمود جانبي ---------- */
+@media(min-width:1024px){
+  html[data-view="reg"] .wrap{max-width:1120px!important;padding-inline:20px!important}
+  html[data-view="reg"]:not(.form-open) .wrap{max-width:680px!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView{display:block!important}
+  html[data-view="reg"].form-open body.dx #regView{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) 372px!important;
+    grid-template-areas:
+      "hero hero"
+      "shift shift"
+      "form tiles"
+      "form edit"
+      "form check"
+      "form help"
+      "form dl"!important;
+    gap:16px 22px!important;align-items:start!important}
+  html[data-view="reg"] body.dx #regView>.dxA-hero{grid-area:hero!important}
+  html[data-view="reg"] body.dx #regView>#dxShiftSlot{grid-area:shift!important}
+  html[data-view="reg"] body.dx #regView>#dxShiftSlot:empty{display:none!important}
+  html[data-view="reg"] body.dx #regView>.dx-tiles{grid-area:tiles!important;margin:0!important;
+    display:flex!important;flex-direction:column!important;gap:12px!important}
+  html[data-view="reg"] body.dx #regView>#editCard{grid-area:edit!important;margin:0!important}
+  html[data-view="reg"] body.dx #regView>#checkCard{grid-area:check!important;margin:0!important}
+  html[data-view="reg"] body.dx #regView>#regFormCard,
+  html[data-view="reg"] body.dx #regView>#doneCard{grid-area:form!important;margin:0!important;max-width:none!important}
+  html[data-view="reg"] body.dx #regView>.dx-svc{grid-area:help!important;margin:0!important}
+  html[data-view="reg"] body.dx #regView>.dlcard{grid-area:dl!important;margin:0!important}
+  html[data-view="reg"] body.dx #regView>.dx-tiles>#mdGoReg,
+  html[data-view="reg"] body.dx #regView>.dx-tiles>#selfCard,
+  html[data-view="reg"] body.dx #regView>#checkCard,
+  html[data-view="reg"] body.dx #regView>.dlcard{margin:0!important}
+  /* الهيرو في وضع العمودين: عنوان على الشمال ومحتوى متوازن */
+  html[data-view="reg"].form-open body.dx #regView .md-hero{padding:16px 22px!important;text-align:start!important}
+  html[data-view="reg"].form-open body.dx #regView .md-hero h1{font-size:23px!important;margin:0!important}
+  html[data-view="reg"].form-open body.dx #regView .md-hero p{display:none!important}
+  html[data-view="reg"].form-open body.dx #regView .md-hero .md-copy{display:flex!important;align-items:center!important;
+    flex-wrap:wrap!important;gap:12px 18px!important;max-width:none!important}
+  html[data-view="reg"].form-open body.dx #regView .md-hero .md-copy>div{margin:0!important}
+  html[data-view="reg"].form-open body.dx #regView .md-status{margin:0!important;padding:0!important}
+  html[data-view="reg"].form-open body.dx #regView .md-hero .md-copy{margin:0!important;max-width:640px!important}
+  html[data-view="reg"].form-open body.dx #regView .md-status{justify-content:flex-start!important}
+}
+
+/* ---------- نظام المسافات داخل الفورم (8pt) ---------- */
+html[data-view="reg"] body.dx #regFormCard{padding:22px 20px 22px!important}
+html[data-view="reg"] body.dx #regFormCard h2{margin:0 0 8px!important}
+html[data-view="reg"] body.dx #regFormCard>label,
+html[data-view="reg"] body.dx #regFormCard #companyRow>label,
+html[data-view="reg"] body.dx #regFormCard #codeRow>label,
+html[data-view="reg"] body.dx #regFormCard #deptRow>label{
+  margin:16px 0 6px!important;font-size:12px!important;line-height:1.5!important;letter-spacing:0!important}
+html[data-view="reg"] body.dx #regFormCard input,
+html[data-view="reg"] body.dx #regFormCard select,
+html[data-view="reg"] body.dx #regFormCard .dd-field{
+  min-height:48px!important;padding:0 14px!important;font-size:14px!important;line-height:46px!important}
+html[data-view="reg"] body.dx #regFormCard .dd-field{padding-inline:14px 12px!important;line-height:1.4!important}
+html[data-view="reg"] body.dx #regFormCard .md-sec{margin:26px 0 10px!important}
+html[data-view="reg"] body.dx #regFormCard .md-sec:first-of-type{margin-top:16px!important}
+html[data-view="reg"] body.dx #regFormCard .fld-hint{margin-top:6px!important;font-size:11.5px!important;line-height:1.6!important}
+html[data-view="reg"] body.dx #regFormCard .fld-msg{margin-top:6px!important;padding:7px 10px!important;font-size:11.5px!important}
+html[data-view="reg"] body.dx #regFormCard .kind-row{gap:10px!important;margin-top:2px!important}
+html[data-view="reg"] body.dx #regFormCard .kind-row .opt{min-height:48px!important;display:grid!important;
+  place-items:center!important;padding:0 12px!important}
+html[data-view="reg"] body.dx #regFormCard .kind-note{margin-top:10px!important;padding:10px 12px!important;
+  font-size:11px!important;line-height:1.75!important}
+html[data-view="reg"] body.dx #regFormCard #startShiftWrap>label{margin:16px 0 8px!important;font-size:12px!important}
+html[data-view="reg"] body.dx #regFormCard .reg-sum{margin-top:20px!important}
+html[data-view="reg"] body.dx #regFormCard #regBtn{margin-top:14px!important}
+html[data-view="reg"] body.dx #regFormCard #flex2{margin-top:18px!important;padding-top:18px!important}
+
+/* ---------- صفحة تعديل خط السير: كرتين جنب بعض على الديسكتوب ---------- */
+@media(min-width:1024px){
+  html[data-view="reg"].edit-mode .wrap{max-width:1120px!important}
+  html[data-view="reg"] #editView.hidden{display:none!important}
+  html[data-view="reg"] #editView:not(.hidden){max-width:1080px!important;margin:0 auto!important;
+    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)!important;
+    gap:16px 20px!important;align-items:start!important}
+  html[data-view="reg"] #editView>.ed-top{grid-column:1/-1!important;margin:0!important}
+  html[data-view="reg"] #editView>#edCard{grid-column:2!important}
+  html[data-view="reg"] #editView>#edCard.hidden{display:none!important}
+  html[data-view="reg"] #editView:not(.hidden):has(#edCard.hidden){display:block!important;max-width:680px!important;margin:0 auto!important}
+  html[data-view="reg"] #editView>.card{margin:0!important}
+}
+html[data-view="reg"] #editView .card{padding:22px 20px!important}
+html[data-view="reg"] #editView label{margin:16px 0 6px!important;font-size:12px!important}
+html[data-view="reg"] #editView .md-sec{margin:24px 0 10px!important}
+html[data-view="reg"] #editView .md-sec:first-child{margin-top:6px!important}
+html[data-view="reg"] #editView input,
+html[data-view="reg"] #editView select,
+html[data-view="reg"] #editView .dd-field{min-height:48px!important;padding:0 14px!important;font-size:14px!important}
+html[data-view="reg"] #editView .ed-ro{min-height:48px!important;padding:0 14px!important;font-size:13.5px!important}
+html[data-view="reg"] #editView .ed-note{margin-top:18px!important;font-size:11px!important;line-height:1.8!important}
+html[data-view="reg"] #editView #edSaveWrap{margin-top:18px!important}
+
+/* ---------- شاشة دخول الأدمن: كارت متوازن ---------- */
+html[data-view="login"] body.dx #loginView .lgn-card{max-width:440px!important;margin:48px auto 0!important;
+  padding:28px 26px!important;border-radius:18px!important}
+html[data-view="login"] body.dx #loginView .lgn-card h2{margin:0 0 10px!important;font-size:20px!important}
+html[data-view="login"] body.dx #loginView .lgn-card label{margin:16px 0 6px!important;font-size:12px!important}
+html[data-view="login"] body.dx #loginView .lgn-card input,
+html[data-view="login"] body.dx #loginView .lgn-card select{min-height:48px!important;padding:0 14px!important;font-size:14px!important}
+html[data-view="login"] body.dx #loginView .lgn-card .btn{margin-top:18px!important;min-height:50px!important;
+  border-radius:14px!important;font-size:15px!important}
+@media(min-width:1024px){
+  html[data-view="login"] body.dx #loginView .lgn-card{margin-top:72px!important}
+}
+
+/* ---------- شاشة الدخول: خلفية فاتحة وعنوان واضح ---------- */
+html[data-view="login"] body.dx{background:#F4F5F8!important;background-image:none!important;color:#0F172A!important}
+html[data-view="login"] body.dx .wrap{background:transparent!important}
+html[data-view="login"] body.dx #loginView .lgn-card h2{color:#0F172A!important;text-shadow:none!important}
+html[data-view="login"] body.dx #loginView .lgn-card .mut{color:#5B6472!important}
+html[data-view="login"] body.dx #loginView .lgn-card label{color:#475569!important}
+html[data-view="login"] body.dx #loginView .lgn-line{background:#C8102E!important;height:2px!important;
+  border-radius:2px!important;margin:0 0 14px!important}
+html[data-view="login"] body.dx #loginView .login-link{color:#C8102E!important;font-weight:700!important;
+  text-align:center!important;margin-top:14px!important}
+html[data-view="login"] body.dx footer,
+html[data-view="login"] body.dx .foot{color:#8A93A3!important}
+
+/* هالات الخلفية القديمة */
+html[data-view="login"] body.dx:before,
+html[data-view="login"] body.dx:after,
+html[data-view="reg"] body.dx:after{background:none!important;background-image:none!important}
