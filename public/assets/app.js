@@ -174,6 +174,7 @@ function renderStatList(){
   const list = $('statList'); list.innerHTML = '';
   const today = new Date().toDateString();
   let html = '';
+  let rows = null;
   if (STAT_MODE === 'linelist') {
     const nq2 = normQ(q);
     const ls = ADMIN_DATA.lines.filter(l => !isCarLine(l) && (!nq2 || normQ(l.name).includes(nq2)));
@@ -194,7 +195,7 @@ function renderStatList(){
     html = ls.map(l => `<div class="mrow"><div class="t1">${esc(l.name)}</div>` +
       `<div class="t2">${l.stops.length} ${t('mStopsCount')} • ${l.riders.length} ${t('mRidersCount')}</div></div>`).join('');
   } else {
-    let rows = [];
+    rows = [];
     if (STAT_MODE === 'line' && STAT_LINE) {
       STAT_LINE.riders.forEach(r => rows.push({ r, lineName: STAT_LINE.name }));
     } else {
@@ -208,6 +209,18 @@ function renderStatList(){
     html = rows.map(x => riderRow(x.r, x.lineName)).join('');
   }
   list.innerHTML = html || `<div class="mut" style="text-align:center;padding:18px">${t('mEmpty')}</div>`;
+  try{
+    var _rows = (rows && rows.length) ? rows : null;
+    if(_rows){
+      var _els = list.querySelectorAll('.mrow');
+      for(var _i=0;_i<_els.length && _i<_rows.length;_i++){
+        (function(el, x){
+          el.style.cursor = 'pointer';
+          el.onclick = function(){ try{ if(window.openRiderDetail) window.openRiderDetail(x.r); }catch(e){} };
+        })(_els[_i], _rows[_i]);
+      }
+    }
+  }catch(e){}
 }
 function openStatModal(mode, line){
   const fromList = mode === 'line' && STAT_MODE === 'linelist';
@@ -1659,26 +1672,27 @@ $('nlSave').onclick = async () => {
 
 /* ---------- edit rider ---------- */
 let EDIT_R = null;
+const ED = id => { const m = document.getElementById('editModal'); return (m && m.querySelector('[id="' + id + '"]')) || document.getElementById(id); };
 function openEdit(r){
   EDIT_R = r;
-  $('edName').value = r.name || '';
-  $('edCode').value = r.code || '';
-  $('edCompany').innerHTML = (ADMIN_DATA.companies || []).map(c => `<option ${c === r.company ? 'selected' : ''}>${esc(c)}</option>`).join('');
+  ED('edName').value = r.name || '';
+  ED('edCode').value = r.code || '';
+  ED('edCompany').innerHTML = (ADMIN_DATA.companies || []).map(c => `<option ${c === r.company ? 'selected' : ''}>${esc(c)}</option>`).join('');
   syncEdProf(r.company === 'بروفيشنال', r.code || '');
-  $('edDept').value = r.department || '';
-  $('edStop').value = r.stop || '';
+  ED('edDept').value = r.department || '';
+  ED('edStop').value = r.stop || '';
   fillEdLine(r);
   fillEdStops(r.lineId, r.stop);
-  $('edTime').value = (r.time || '');
+  ED('edTime').value = (r.time || '');
   openEditRest(r);
 }
 function fillEdLine(r){
-  const sel = $('edLine');
+  const sel = ED('edLine');
   sel.innerHTML = (ADMIN_DATA.lines || []).map(l => { const cap = +l.capacity || 0, n = l.riders.length; const tag = cap ? ` (${n}/${cap}${n >= cap ? ' - ' + t('capFull') : ''})` : ` (${n})`; return `<option value="${esc(l.id)}"${l.id === r.lineId ? ' selected' : ''}>${esc(l.name)}${tag}</option>`; }).join('');
   const warn = () => {
     const l = (ADMIN_DATA.lines || []).find(x => x.id === sel.value) || {}; const cap = +l.capacity || 0;
     const full = sel.value !== r.lineId && cap > 0 && l.riders.length >= cap;
-    const w = $('edLineWarn'); w.textContent = full ? t('edLineFull') : ''; w.classList.toggle('hidden', !full);
+    const w = ED('edLineWarn'); w.textContent = full ? t('edLineFull') : ''; w.classList.toggle('hidden', !full);
   };
   sel.onchange = () => { warn(); fillEdStops(sel.value, sel.value === r.lineId ? r.stop : ''); };
   warn();
@@ -1688,7 +1702,7 @@ function fillEdStops(lineId, curStop){
   (function(){
     const ln = (ADMIN_DATA && ADMIN_DATA.lines || []).find(l => l.id === lineId) || {};
     const off = Array.isArray(ln.officialStops) ? ln.officialStops : [];
-    const sel = $('edStopSel'), inp = $('edStop');
+    const sel = ED('edStopSel'), inp = ED('edStop');
     if (off.length) {
       const cur = String(r.stop || '').trim();
       const extra = (cur && !off.includes(cur)) ? '<option value="' + esc(cur) + '" selected>' + esc(cur) + '</option>' : '';
@@ -1699,35 +1713,35 @@ function fillEdStops(lineId, curStop){
   })();
 }
 function openEditRest(r){
-  $('edKind').value = r.kind === 'flex' ? 'flex' : 'fixed';
-  $('edStop2').value = r.stop2 || ''; $('edTime2').value = (r.time2 || '');
-  $('edStop3').value = r.stop3 || ''; $('edTime3').value = (r.time3 || '');
-  $('edShifts').style.display = r.kind === 'flex' ? 'flex' : 'none';
-  $('edErr').classList.add('hidden');
-  $('editModal').classList.remove('hidden');
+  ED('edKind').value = r.kind === 'flex' ? 'flex' : 'fixed';
+  ED('edStop2').value = r.stop2 || ''; ED('edTime2').value = (r.time2 || '');
+  ED('edStop3').value = r.stop3 || ''; ED('edTime3').value = (r.time3 || '');
+  ED('edShifts').style.display = r.kind === 'flex' ? 'flex' : 'none';
+  ED('edErr').classList.add('hidden');
+  ED('editModal').classList.remove('hidden');
 }
 function syncEdProf(prof, cur){
-  $('edCodeLbl').textContent = prof ? t('fWorkplace') : t('fCode');
-  $('edCode').classList.toggle('hidden', prof);
-  $('edWorkplace').classList.toggle('hidden', !prof);
+  ED('edCodeLbl').textContent = prof ? t('fWorkplace') : t('fCode');
+  ED('edCode').classList.toggle('hidden', prof);
+  ED('edWorkplace').classList.toggle('hidden', !prof);
   if (prof) {
     const list = (ADMIN_DATA.companies || []).filter(c => c !== 'بروفيشنال');
     const extra = cur && !list.includes(cur) ? `<option selected>${esc(cur)}</option>` : '';
-    $('edWorkplace').innerHTML = list.map(c => `<option ${c === cur ? 'selected' : ''}>${esc(c)}</option>`).join('') + extra;
+    ED('edWorkplace').innerHTML = list.map(c => `<option ${c === cur ? 'selected' : ''}>${esc(c)}</option>`).join('') + extra;
   }
 }
-$('edCompany').addEventListener('change', () => syncEdProf($('edCompany').value === 'بروفيشنال', ''));
-function closeEdit(){ $('editModal').classList.add('hidden'); EDIT_R = null; }
-$('editClose').onclick = closeEdit;
-$('editModal').addEventListener('click', e => { if (e.target === $('editModal')) closeEdit(); });
-$('edKind').onchange = () => { $('edShifts').style.display = $('edKind').value === 'flex' ? 'flex' : 'none'; };
-$('edCode').addEventListener('input', e => { const el = e.target; if ($('edCompany').value === 'بروفيشنال') return; el.value = el.value.replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x660)).replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x6F0)).replace(/[^0-9]/g, ''); });
-['edTime', 'edTime2', 'edTime3'].forEach(id => $(id).addEventListener('blur', () => { const el = $(id); const n = normTime(el.value); if (n) el.value = n; }));
-$('edSave').onclick = async () => {
+ED('edCompany').addEventListener('change', () => syncEdProf(ED('edCompany').value === 'بروفيشنال', ''));
+function closeEdit(){ ED('editModal').classList.add('hidden'); EDIT_R = null; }
+ED('editClose').onclick = closeEdit;
+ED('editModal').addEventListener('click', e => { if (e.target === ED('editModal')) closeEdit(); });
+ED('edKind').onchange = () => { ED('edShifts').style.display = ED('edKind').value === 'flex' ? 'flex' : 'none'; };
+ED('edCode').addEventListener('input', e => { const el = e.target; if (ED('edCompany').value === 'بروفيشنال') return; el.value = el.value.replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x660)).replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x6F0)).replace(/[^0-9]/g, ''); });
+['edTime', 'edTime2', 'edTime3'].forEach(id => ED(id).addEventListener('blur', () => { const el = ED(id); const n = normTime(el.value); if (n) el.value = n; }));
+ED('edSave').onclick = async () => {
   if (!EDIT_R) return;
-  const err = m => { const e = $('edErr'); e.textContent = m; e.classList.remove('hidden'); };
-  const edProf = $('edCompany').value === 'بروفيشنال';
-  const payload = { id: EDIT_R.id, name: $('edName').value.trim(), code: edProf ? $('edWorkplace').value : $('edCode').value.trim(), company: $('edCompany').value, department: $('edDept').value.trim(), stopName: ($('edStopSel').classList.contains('hidden') || $('edStopSel').value === '__other__' ? $('edStop').value : $('edStopSel').value || '').trim(), time: normTime($('edTime').value) || $('edTime').value.trim(), kind: $('edKind').value, lineId: $('edLine').value, stop2: $('edStop2').value.trim(), time2: normTime($('edTime2').value) || $('edTime2').value.trim(), stop3: $('edStop3').value.trim(), time3: normTime($('edTime3').value) || $('edTime3').value.trim() };
+  const err = m => { const e = ED('edErr'); e.textContent = m; e.classList.remove('hidden'); };
+  const edProf = ED('edCompany').value === 'بروفيشنال';
+  const payload = { id: EDIT_R.id, name: ED('edName').value.trim(), code: edProf ? ED('edWorkplace').value : ED('edCode').value.trim(), company: ED('edCompany').value, department: ED('edDept').value.trim(), stopName: (ED('edStopSel').classList.contains('hidden') || ED('edStopSel').value === '__other__' ? ED('edStop').value : ED('edStopSel').value || '').trim(), time: normTime(ED('edTime').value) || ED('edTime').value.trim(), kind: ED('edKind').value, lineId: ED('edLine').value, stop2: ED('edStop2').value.trim(), time2: normTime(ED('edTime2').value) || ED('edTime2').value.trim(), stop3: ED('edStop3').value.trim(), time3: normTime(ED('edTime3').value) || ED('edTime3').value.trim() };
   if (!validTripleName(payload.name)) return err(t('errNameTriple'));
   if (payload.company === 'بروفيشنال' ? payload.code.length < 2 : !payload.code) return err(payload.company === 'بروفيشنال' ? t('errWorkplace') : t('errCode'));
   if (!payload.time) return err(t('errTime'));
@@ -2876,6 +2890,7 @@ $('dlPC').onclick = async () => {
     R_EL = r;
     if(variant() === 'B') renderSheet(r); else renderPage(r);
   }
+  try{ window.openRiderDetail = open; }catch(e){}
   function close(){
     var was = false;
     if(PAGE && !PAGE.classList.contains('hidden')){ PAGE.classList.add('hidden'); was = true; }
