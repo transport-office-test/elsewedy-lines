@@ -717,6 +717,41 @@ body.dx #edShiftCard #edShiftSave{min-height:48px;border-radius:13px!important;f
         err2 = document.getElementById('checkErr'), btn = document.getElementById('checkBtn');
     var esc2 = function(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
     var row = function(k, v){ return '<div style="display:flex;gap:8px;justify-content:space-between;padding:9px 0;border-bottom:1px solid #1C2230;font-size:13px"><span style="color:#8B96A8">' + k + '</span><b style="color:#F4F6F9;font-weight:700">' + v + '</b></div>'; };
+    var pick = 0, SD = ['', '١', '٢', '٣'];
+    function wireShift(d){
+      var rowEl = document.getElementById('ckRow'), save = document.getElementById('ckSave'), err = document.getElementById('ckErr');
+      if (!rowEl || !save) return;
+      rowEl.querySelectorAll('.opt').forEach(function(o){
+        o.addEventListener('click', function(){
+          pick = +o.getAttribute('data-s');
+          rowEl.querySelectorAll('.opt').forEach(function(x){ x.classList.toggle('on', x === o); });
+          if (err) err.classList.add('hidden');
+        });
+      });
+      save.addEventListener('click', async function(){
+        if (!(pick === 1 || pick === 2 || pick === 3)) { if (err) err.classList.remove('hidden'); return; }
+        save.disabled = true; var w = save.textContent; save.textContent = 'بيسجل…';
+        try {
+          var r = await api('/api/public/my-shift', { code: String(d.code || ''), name: String(d.name || ''), shift: pick });
+          if (r && r.ok) {
+            var v = document.getElementById('ckShiftVal'); if (v) v.textContent = 'وردية ' + SD[pick];
+            var box = document.getElementById('ckBox');
+            if (box) box.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-top:12px;padding:11px 12px;border:1px solid #1E5A3C;border-radius:12px;background:#0B1A12;font-size:13px;font-weight:700;color:#5FD08A">'
+              + '<span>اتسجلت ورديتك: وردية ' + SD[pick] + ' ✓</span></div>'
+              + '<div class="mut" style="font-size:11.5px;margin-top:7px;line-height:1.7">لو فيها غلط كلّم مسؤول النقل وهو بيعدّلها.</div>';
+          } else if (r && r.error === 'locked') {
+            if (err) { err.textContent = 'ورديتك اتسجلت قبل كده ومتقفلة — كلّم مسؤول النقل لو فيها غلط'; err.classList.remove('hidden'); }
+            save.disabled = false; save.textContent = w;
+          } else {
+            if (err) { err.textContent = 'مش عارفين نسجل ورديتك دلوقتي. جرّب تاني.'; err.classList.remove('hidden'); }
+            save.disabled = false; save.textContent = w;
+          }
+        } catch (e) {
+          if (err) { err.textContent = 'مش عارفين نسجل ورديتك دلوقتي. جرّب تاني.'; err.classList.remove('hidden'); }
+          save.disabled = false; save.textContent = w;
+        }
+      });
+    }
     if (head) head.addEventListener('click', function(){
       body.classList.toggle('hidden');
       if (!body.classList.contains('hidden')) setTimeout(function(){ card.scrollIntoView({ block: 'start' }); if (q) q.focus(); }, 60);
@@ -739,13 +774,25 @@ body.dx #edShiftCard #edShiftSave{min-height:48px;border-radius:13px!important;f
             var f = document.getElementById('regFormCard'); if (f) f.scrollIntoView({ block: 'start' });
           });
         } else {
-          var sh = (d.shift && d.shift.now) ? ('وردية ' + d.shift.now) : 'لسه ما اختارش ورديته';
+          var picked = !!(d.shift && d.shift.now);
+          var sh = picked ? ('وردية ' + d.shift.now) : '<span style="color:#F2A0A0;font-weight:700">مش مختارة</span>';
           var kd = d.kind === 'flex' ? 'ورادي' : 'ثابت';
+          var needShift = (d.kind === 'flex' && !picked);
           res2.innerHTML = '<div style="margin-top:14px;padding:14px;border:1px solid #2B3444;border-radius:14px;background:#0C1015">'
             + '<div style="font-weight:800;font-size:15px;margin-bottom:8px">' + esc2(d.name) + '</div>'
             + row('الكود', esc2(d.code)) + row('الخط', esc2(d.line)) + row('المحطة', esc2(d.stop))
             + row('الميعاد', esc2(String(d.time || '').replace(/:00$/, ''))) + row('الحالة', kd)
-            + (d.kind === 'flex' ? row('ورديتك', sh) : '') + '</div>';
+            + (d.kind === 'flex' ? row('ورديتك', '<span id="ckShiftVal">' + sh + '</span>') : '')
+            + (needShift
+                ? '<div id="ckBox" style="margin-top:12px">'
+                  + '<div style="font-size:12px;color:#8B96A8;line-height:1.8;margin-bottom:9px">ورديتك بتتغير كل سبت (١ ← ٢ ← ٣ ← ١). اختار ورديتك الحالية مرة واحدة بس.</div>'
+                  + '<div class="kind-row" id="ckRow"><div class="opt" data-s="1">١</div><div class="opt" data-s="2">٢</div><div class="opt" data-s="3">٣</div></div>'
+                  + '<button class="btn ghost" id="ckSave" style="width:100%;margin-top:10px;min-height:46px">اختار ورديتك</button>'
+                  + '<div class="mut hidden" id="ckErr" style="color:#e05252;font-size:12px;margin-top:6px">اختار وردية الأول</div>'
+                  + '</div>'
+                : '')
+            + '</div>';
+          if (needShift) wireShift(d);
         }
       } catch (e) {
         err2.textContent = 'ما قدرتش أدوّر، جرّب تاني'; err2.classList.remove('hidden');
