@@ -577,7 +577,7 @@ html[data-view="reg"] #editView .ed-top{display:flex!important;align-items:cente
 .qr-modal .qr-close:hover{border-color:#C8102E;color:#C8102E}
 .qr-modal .qr-img{display:flex;align-items:center;justify-content:center;background:#FFFFFF;
   border:1px solid #EEF1F5;border-radius:16px;padding:14px}
-.qr-modal .qr-img img{width:min(66vw,300px);height:auto;display:block}
+.qr-modal .qr-img img{width:min(74vw,340px);height:auto;display:block;image-rendering:pixelated}
 .qr-modal .qr-host{margin-top:10px;text-align:center;font-size:12px;color:#5B6472;
   direction:ltr;letter-spacing:.2px}
 .qr-modal .qr-acts{display:flex;gap:10px;margin-top:16px}
@@ -706,3 +706,16 @@ html[data-view="admin"] .pv-modal .pv-sep{background:#EEF1F5!important}
 html[data-view="admin"] .pv-modal .pv-chip{background:#F4F5F8!important;border:1px solid #E3E7EE!important;color:#0F172A!important}
 html[data-view="admin"] .pv-modal .pv-danger{background:#FEF2F2!important;border:1px solid #FBD5D5!important}
 html[data-view="admin"] .pv-modal .pv-dn{color:#B91C1C!important}
+
+/* زرار الطباعة + طباعة الكود لوحده */
+.qr-modal .qr-print{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:48px;
+  padding:0 18px;border-radius:14px;border:1px solid #DFE4EC;background:#FFFFFF;color:#334155;
+  font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.qr-modal .qr-print:hover{border-color:#C8102E;color:#C8102E}
+@media print{
+  body>*{display:none!important}
+  .qr-modal{display:flex!important;position:static!important;background:none!important;padding:0!important}
+  .qr-modal .qr-box{box-shadow:none!important;border:0!important;max-height:none!important;width:100%!important}
+  .qr-modal .qr-acts,.qr-modal .qr-close{display:none!important}
+  .qr-modal .qr-img img{width:min(80vw,420px)!important}
+}
