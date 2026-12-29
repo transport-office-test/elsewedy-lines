@@ -2989,6 +2989,7 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape') lsClose();
     +'<div class="qr-img"><img src="'+src+'" alt="QR — '+host+'"></div>'
     +'<div class="qr-host">'+host+'</div>'
     +'<div class="qr-acts"><a class="qr-dl" id="qrDownload" href="'+src+'" download="elsewedy-lines-qr.png">تحميل الكود</a>'
+    +'<button type="button" class="qr-print" id="qrPrint">طباعة</button>'
     +'<button type="button" class="qr-cancel" id="qrCancel">إغلاق</button></div>'
     +'</div>';
   document.body.appendChild(m);
@@ -2999,6 +3000,15 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape') lsClose();
   var qc=document.getElementById('qrClose'); if(qc) qc.addEventListener('click',closeQr);
   var qx=document.getElementById('qrCancel'); if(qx) qx.addEventListener('click',closeQr);
   document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeQr(); });
+  var qp=document.getElementById('qrPrint'); if(qp) qp.addEventListener('click',function(){ try{ window.print(); }catch(e){} });
+  /* كود الموقع في كارت التحميل: دوسة واحدة تفتح الكود كبير */
+  var dlq=document.querySelector('.dlcard-qr');
+  if(dlq){
+    dlq.style.cursor='pointer'; dlq.setAttribute('role','button'); dlq.setAttribute('tabindex','0');
+    dlq.setAttribute('aria-label','عرض كود QR بحجم كبير');
+    dlq.addEventListener('click',openQr);
+    dlq.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openQr(); } });
+  }
 
   function qrBtn(id){
     var b=document.createElement('button');
