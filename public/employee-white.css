@@ -610,7 +610,7 @@ html[data-view="reg"] #editView .ed-top{display:flex!important;align-items:cente
   html[data-view="reg"]:not(.form-open) body.dx #regView>.dx-tiles>#mdGoReg,
   html[data-view="reg"]:not(.form-open) body.dx #regView>#editCard,
   html[data-view="reg"]:not(.form-open) body.dx #regView>#checkCard,
-  html[data-view="reg"]:not(.form-open) body.dx #regView>.dx-svc>#goLogin{height:84px!important;min-height:0!important;overflow:hidden!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView>.dx-svc>#goLogin{height:auto!important;min-height:114px!important;overflow:visible!important}
   html[data-view="reg"]:not(.form-open) body.dx #regView>#checkCard:has(#checkBody:not(.hidden)){height:auto!important;overflow:visible!important}
   html[data-view="reg"]:not(.form-open) body.dx #regView>.dxA-hero{grid-area:hero!important;margin:0!important}
   html[data-view="reg"]:not(.form-open) body.dx #regView>#dxShiftSlot{grid-area:shift!important}
@@ -719,6 +719,36 @@ html[data-view="admin"] .pv-modal .pv-dn{color:#B91C1C!important}
   .qr-modal .qr-acts,.qr-modal .qr-close{display:none!important}
   .qr-modal .qr-img img{width:min(80vw,420px)!important}
 }
+/* أيقونات الكروت الأربعة: مقاس واحد 40×40 وترتيب واحد */
+html[data-view="reg"] body.dx #regView #mdGoReg .md-ic,
+html[data-view="reg"] body.dx #regView #editCard .md-ic,
+html[data-view="reg"] body.dx #regView #checkCard .md-ic,
+html[data-view="reg"] body.dx #regView .dx-svc #goLogin .md-ic{
+  display:grid!important;place-items:center!important;width:40px!important;height:40px!important;min-width:40px!important;
+  flex:none!important;border-radius:12px!important;border:1px solid #F0DCE0!important;
+  background:linear-gradient(180deg,#FFF8F9 0%,#FDEEF1 100%)!important;color:#C8102E!important;
+  box-shadow:inset 0 1px 0 #FFFFFF,0 1px 2px rgba(16,24,40,.05)!important;overflow:visible!important}
+html[data-view="reg"] body.dx #regView #mdGoReg .md-ic svg,
+html[data-view="reg"] body.dx #regView #editCard .md-ic svg,
+html[data-view="reg"] body.dx #regView #checkCard .md-ic svg,
+html[data-view="reg"] body.dx #regView .dx-svc #goLogin .md-ic svg{
+  width:21px!important;height:21px!important;display:block!important;stroke:#C8102E!important}
+body.dx .md-num{display:inline-grid!important;place-items:center!important;min-width:26px!important;height:22px!important;
+  padding:0 7px!important;margin-inline-start:9px!important;border-radius:999px!important;
+  background:#FDF2F4!important;border:1px solid #F3D7DC!important;color:#C8102E!important;
+  font-size:11px!important;font-weight:800!important;line-height:1!important;vertical-align:middle!important}
+
+/* الرقم القديم يتشال (بقى بادج جانب العنوان) + ارتفاعات موحدة على الموبايل */
+html[data-view="reg"] body.dx #regView #mdGoReg em,
+html[data-view="reg"] body.dx #regView #editCard em,
+html[data-view="reg"] body.dx #regView #checkCard em,
+html[data-view="reg"] body.dx #regView .dx-svc #goLogin em{display:none!important}
+@media(max-width:1023px){
+  html[data-view="reg"] body.dx #regView #mdGoReg,
+  html[data-view="reg"] body.dx #regView #editCard,
+  html[data-view="reg"] body.dx #regView #checkCard,
+  html[data-view="reg"] body.dx #regView .dx-svc #goLogin{min-height:114px!important}
+}
 
 /* ===== ملف الموظف (rds): أبيض ومنظم في الأدمن ===== */
 /* الشيت لازم يظهر فوق شيت المحطة، وفورم التعديل فوق الاتنين */
@@ -747,3 +777,119 @@ html[data-view="admin"] .rds-cell>span{color:#6B7280!important;font-size:11px!im
 html[data-view="admin"] .rds-cell>b{color:#0F172A!important;font-size:13px!important;font-weight:700!important;overflow-wrap:anywhere!important}
 html[data-view="admin"] .rds-cell>b.empty{color:#9AA3AF!important;font-weight:600!important}
 @media(max-width:420px){html[data-view="admin"] .rds-grid{grid-template-columns:1fr!important}}
+
+/* ===== زجاج (glassmorphism) لكروت الصفحة الرئيسية ===== */
+html[data-view="reg"] body.dx{
+  background:linear-gradient(180deg,#F8F9FC 0%,#EFF2F7 45%,#E7EBF2 100%)!important;background-attachment:fixed!important}
+html[data-view="reg"] body.dx:before{
+  content:''!important;position:fixed!important;inset:-10%!important;pointer-events:none!important;z-index:0!important;
+  background:radial-gradient(620px 420px at 84% 2%,rgba(200,16,46,.20),transparent 68%),
+             radial-gradient(560px 460px at 4% 88%,rgba(46,86,160,.20),transparent 70%),
+             radial-gradient(420px 320px at 30% 30%,rgba(120,90,200,.10),transparent 72%)!important}
+html[data-view="reg"] body.dx .wrap{position:relative!important;z-index:1!important}
+html[data-view="reg"] body.dx #regView .dxA-hero,
+html[data-view="reg"] body.dx #regView .md-hero,
+html[data-view="reg"] body.dx #regView #mdGoReg,
+html[data-view="reg"] body.dx #regView #editCard,
+html[data-view="reg"] body.dx #regView #checkCard,
+html[data-view="reg"] body.dx #regView .dx-svc #goLogin,
+html[data-view="reg"] body.dx #regView .dlcard,
+html[data-view="reg"] body.dx #regView .dx-svc>div:not(.dx-svc-h){
+  background:linear-gradient(180deg,rgba(255,255,255,.60) 0%,rgba(255,255,255,.36) 100%)!important;
+  backdrop-filter:blur(26px) saturate(165%)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(165%)!important;
+  border:1px solid rgba(255,255,255,.9)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.45),
+             0 10px 26px -16px rgba(16,24,40,.30),0 28px 60px -40px rgba(16,24,40,.28)!important}
+html[data-view="reg"] body.dx #regView #mdGoReg:hover,
+html[data-view="reg"] body.dx #regView #editCard:hover,
+html[data-view="reg"] body.dx #regView #checkCard:hover,
+html[data-view="reg"] body.dx #regView .dx-svc #goLogin:hover{
+  background:linear-gradient(180deg,rgba(255,255,255,.78) 0%,rgba(255,255,255,.50) 100%)!important;
+  border-color:rgba(255,255,255,1)!important}
+html[data-view="reg"] body.dx #regView #mdGoReg .md-t b,
+html[data-view="reg"] body.dx #regView #editCard .md-t b,
+html[data-view="reg"] body.dx #regView #checkCard .md-t b,
+html[data-view="reg"] body.dx #regView .dx-svc #goLogin .md-t b{color:#0B1220!important}
+html[data-view="reg"] body.dx #regView .dxA-hero h1,
+html[data-view="reg"] body.dx #regView .md-hero h1{color:#0B1220!important;text-shadow:0 1px 0 rgba(255,255,255,.7)!important}
+html[data-view="reg"] body.dx #regView .dxA-hero p,
+html[data-view="reg"] body.dx #regView .md-hero p{color:#3E4A5B!important}
+html[data-view="reg"] body.dx #regView .dlcard .dl-t,
+html[data-view="reg"] body.dx #regView .dx-svc>div:not(.dx-svc-h)>div:first-child{color:#0B1220!important}
+
+/* ===== الرئيسية: أيقونة واحدة لكل كارت، من غير أرقام، وكروت متساوية ===== */
+/* الرقم القديم (01..04) يتشال من الكروت الأربعة نهائيًا */
+html[data-view="reg"] body.dx #regView #mdGoReg>em,
+html[data-view="reg"] body.dx #regView #editCard>em,
+html[data-view="reg"] body.dx #regView #editCard em,
+html[data-view="reg"] body.dx #regView #checkHead>em,
+html[data-view="reg"] body.dx #regView #goLogin>em,
+html[data-view="reg"] body.dx #regView #mdGoReg .md-num,
+html[data-view="reg"] body.dx #regView #editCard .md-num,
+html[data-view="reg"] body.dx #regView #checkCard .md-num,
+html[data-view="reg"] body.dx #regView #goLogin .md-num{display:none!important}
+
+/* صف واحد ثابت: أيقونة | نص | (سهم للكارت اللي بيتفتح) */
+html[data-view="reg"] body.dx #regView #mdGoReg,
+html[data-view="reg"] body.dx #regView #checkHead,
+html[data-view="reg"] body.dx #regView #goLogin,
+html[data-view="reg"] body.dx #regView #editCard{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:14px!important;
+  width:100%!important;box-sizing:border-box!important;min-height:92px!important;height:92px!important;
+  padding:0 16px!important;margin:0!important;text-align:right!important;
+  background:#fff!important;background-image:none!important;border:1px solid #E7EAF0!important;border-radius:16px!important;
+  box-shadow:0 4px 10px rgba(15,23,42,.05)!important;overflow:hidden!important}
+
+/* الأيقونة: مربع واحد 44×44 في كل الكروت، والنص متوسّط معاها */
+html[data-view="reg"] body.dx #regView #mdGoReg .md-ic,
+html[data-view="reg"] body.dx #regView #checkHead .md-ic,
+html[data-view="reg"] body.dx #regView #goLogin .md-ic,
+html[data-view="reg"] body.dx #regView #editCard .md-ic{
+  display:grid!important;place-items:center!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  flex:none!important;margin:0!important;border-radius:14px!important;background-color:#FDF2F4!important;
+  border:1px solid #F3D6DB!important;box-shadow:none!important;background-size:52% auto!important;
+  background-position:center!important;background-repeat:no-repeat!important;color:transparent!important}
+html[data-view="reg"] body.dx #regView #mdGoReg .md-ic{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8102E' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><circle cx='10' cy='8' r='3.4'/><path d='M3.5 20c0-3.4 2.9-5.6 6.5-5.6s6.5 2.2 6.5 5.6'/><path d='M19 6v5M16.5 8.5h5'/></svg>")!important}
+html[data-view="reg"] body.dx #regView #editCard .md-ic{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8102E' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16v4z'/><path d='M13.5 6.5l4 4'/></svg>")!important}
+html[data-view="reg"] body.dx #regView #checkHead .md-ic{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8102E' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='6.2'/><path d='M15.6 15.6L20 20'/></svg>")!important}
+html[data-view="reg"] body.dx #regView #goLogin .md-ic{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8102E' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><rect x='4.5' y='10' width='15' height='10' rx='2.4'/><path d='M8 10V7.6a4 4 0 0 1 8 0V10'/></svg>")!important}
+
+/* النص: عنوان وسطر توضيحي، مفيش مسافات زيادة */
+html[data-view="reg"] body.dx #regView #mdGoReg .md-t,
+html[data-view="reg"] body.dx #regView #checkHead .md-t,
+html[data-view="reg"] body.dx #regView #goLogin .md-t,
+html[data-view="reg"] body.dx #regView #editCard .md-t{display:flex!important;flex-direction:column!important;justify-content:center!important;gap:4px!important;flex:1 1 auto!important;min-width:0!important;margin:0!important}
+html[data-view="reg"] body.dx #regView #mdGoReg .md-t b,
+html[data-view="reg"] body.dx #regView #checkHead .md-t b,
+html[data-view="reg"] body.dx #regView #goLogin .md-t b,
+html[data-view="reg"] body.dx #regView #editCard .md-t b{font-size:15px!important;font-weight:700!important;line-height:1.5!important;color:#0F172A!important}
+html[data-view="reg"] body.dx #regView #mdGoReg .md-t small,
+html[data-view="reg"] body.dx #regView #checkHead .md-t small,
+html[data-view="reg"] body.dx #regView #goLogin .md-t small,
+html[data-view="reg"] body.dx #regView #editCard .md-t small{font-size:12px!important;line-height:1.6!important;color:#5A6577!important}
+html[data-view="reg"] body.dx #regView #editCard .dd-arrow{flex:none!important;margin-inline-start:6px!important;color:#98A2B3!important}
+
+/* ===== الهيرو: عنوان بحجم متوازن + مسافة كافية بين الزرار وشريط الحالة ===== */
+html[data-view="reg"] body.dx #regView .md-hero{padding:20px 18px 18px!important}
+html[data-view="reg"] body.dx #regView .md-hero h1{font-size:23px!important;line-height:1.42!important;font-weight:700!important;letter-spacing:0!important;margin:0 0 8px!important}
+html[data-view="reg"] body.dx #regView .md-hero p{font-size:12.5px!important;line-height:1.9!important;margin:0!important}
+html[data-view="reg"] body.dx #regView .md-copy>.md-cta,
+html[data-view="reg"] body.dx #regView .md-hero .btn{margin-top:16px!important;min-height:46px!important;height:46px!important;padding:0 22px!important;font-size:14px!important;font-weight:700!important;border-radius:13px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-shadow:0 6px 14px rgba(200,16,46,.18)!important}
+html[data-view="reg"] body.dx #regView .md-status{display:inline-flex!important;align-items:center!important;gap:7px!important;margin:18px 0 0!important;padding:7px 13px!important;font-size:11.5px!important;line-height:1.5!important}
+/* ارتفاع واحد لكل الكروت الأربعة (92) مهما كانت قواعد الموبايل القديمة */
+html[data-view="reg"] body.dx #regView #checkCard{height:auto!important;min-height:0!important;padding:0!important}
+html[data-view="reg"] body.dx #regView #checkCard>#checkHead{min-height:92px!important;height:92px!important}
+html[data-view="reg"] body.dx #regView .dx-svc>#goLogin{box-sizing:border-box!important;min-height:92px!important;height:92px!important;padding:0 16px!important;margin:0!important}
+html[data-view="reg"] body.dx #regView #mdGoReg,
+html[data-view="reg"] body.dx #regView #editCard{min-height:92px!important;height:92px!important}
+/* الهيرو: وزن أخف من 800، وحجم متدرّج مع بقية الصفحة */
+html[data-view="reg"] body.dx #regView .md-hero h1{font-weight:600!important}
+@media(min-width:1024px){
+  html[data-view="reg"]:not(.form-open) body.dx #regView .md-hero h1{font-size:26px!important;line-height:1.45!important;font-weight:600!important}
+  html[data-view="reg"]:not(.form-open) body.dx #regView .md-hero p{font-size:13px!important}
+}
+/* نفس شكل الكارت الأبيض على كارت «هل إنت مسجل؟» وكارت «دخول المسؤول» */
+html[data-view="reg"] body.dx #regView #checkCard,
+html[data-view="reg"] body.dx #regView .dx-svc>#goLogin{background:#fff!important;background-image:none!important;
+  border:1px solid #E7EAF0!important;box-shadow:0 4px 10px rgba(15,23,42,.05)!important}
