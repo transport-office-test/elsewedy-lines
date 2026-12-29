@@ -1752,6 +1752,7 @@ ED('edSave').onclick = async () => {
   }
   await api('/api/admin/rider/update', payload);
   closeEdit(); await loadAdmin();
+  if(window.__stRefresh){ try{ window.__stRefresh(); }catch(e){} }
 };
 $('admSearch').addEventListener('input', renderAdmin);
 $('empSearch').addEventListener('input', renderEmpSearch);
@@ -2751,7 +2752,7 @@ $('dlPC').onclick = async () => {
   function doDelete(){
     var r = R_EL; if(!r) return;
     if(!confirm(t('confirmDel'))) return;
-    api('/api/admin/rider/delete', { id: r.id }).then(function(){ close(); return loadAdmin(); }).catch(function(){});
+    api('/api/admin/rider/delete', { id: r.id }).then(function(){ close(); return loadAdmin().then(function(){ if(window.__stRefresh){ try{ window.__stRefresh(); }catch(e){} } }); }).catch(function(){});
   }
 
   /* ---------- A: full page ---------- */
