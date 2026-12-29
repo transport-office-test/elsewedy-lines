@@ -3101,7 +3101,7 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape') lsClose();
     checkCard:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
     goLogin:'<path d="M12 3l7.5 3.2v5.3c0 4.6-3.2 8.2-7.5 10-4.3-1.8-7.5-5.4-7.5-10V6.2L12 3z"/><path d="M9.2 12.2l2 2 3.6-3.8"/>'
   };
-  var CARDS=['mdGoReg','mdGoShift','editCard','checkCard','goLogin'];
+  var CARDS=['mdGoReg','mdGoShift','editCard','checkCard'];
   function fix(){
     CARDS.forEach(function(id){
       var card=document.getElementById(id); if(!card) return;
