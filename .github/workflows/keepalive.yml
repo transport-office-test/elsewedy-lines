@@ -2,7 +2,9 @@ name: keep-alive
 
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    # 03:00-21:55 UTC = 05:00-23:55 Cairo. Outside these hours the free instance
+    # is allowed to spin down, so the monthly instance hours stay well under 750.
+    - cron: '*/5 3-21 * * *'
   workflow_dispatch:
 
 jobs:
@@ -10,4 +12,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Ping the live site
-        run: curl -fsS -o /dev/null -w 'HTTP %{http_code} in %{time_total}s\n' https://elsewedy-lines-live.onrender.com/
+        run: curl -fsS -o /dev/null -w 'HTTP %{http_code} in %{time_total}s\n' https://elsewedy-lines-live.onrender.com/api/health
