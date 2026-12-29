@@ -1,0 +1,109 @@
+/* ===== أبيض لصفحات الموظفين — نفس لغة شاشات الأدمن ===== */
+html[data-view="reg"],html[data-view="line"],html[data-view="login"]{background:#F4F5F8!important}
+html[data-view="reg"] body.dx,html[data-view="line"] body.dx,html[data-view="login"] body.dx body{background:#F4F5F8!important;background-image:none!important;color:#0F172A!important}
+html[data-view="reg"] body.dx .wrap,html[data-view="line"] body.dx .wrap,html[data-view="login"] body.dx .wrap{background:transparent!important}
+html[data-view="reg"] body.dx header.brand,html[data-view="line"] body.dx header.brand,html[data-view="login"] body.dx header.brand{background:#fff!important;background-image:none!important;background-image:none!important;border:0!important;border-bottom:1px solid #E3E7EE!important;border-radius:0!important;box-shadow:0 1px 0 rgba(15,23,42,.03)!important;padding:10px 14px!important;margin:0 0 14px!important}
+html[data-view="reg"] body.dx header.brand img.elogo,html[data-view="line"] body.dx header.brand img.elogo,html[data-view="login"] body.dx header.brand img.elogo{display:block!important;height:40px!important;width:auto!important;margin:0 auto!important}
+html[data-view="reg"] body.dx header.brand svg.elogo-wide,html[data-view="line"] body.dx header.brand svg.elogo-wide,html[data-view="login"] body.dx header.brand svg.elogo-wide{display:none!important}
+html[data-view="reg"] body.dx header.brand .ttl h1,html[data-view="line"] body.dx header.brand .ttl h1,html[data-view="login"] body.dx header.brand .ttl h1{color:#0F172A!important;text-shadow:none!important}
+html[data-view="reg"] body.dx header.brand .sub{color:#5B6472!important}
+html[data-view="reg"] body.dx header.brand .icon-btn,html[data-view="line"] body.dx header.brand .icon-btn,html[data-view="login"] body.dx header.brand .icon-btn{background:#FBFCFE!important;border:1px solid #E8ECF2!important;color:#2B3A4F!important;border-radius:12px!important;width:38px!important;height:38px!important;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(16,24,40,.05)!important}
+html[data-view="reg"] body.dx .dxA-hero,html[data-view="reg"] body.dx .md-hero{background:none!important;background-image:none!important}
+html[data-view="reg"] body.dx .md-hero h1{color:#0F172A!important;text-shadow:none!important}
+html[data-view="reg"] body.dx .md-hero p{color:#5B6472!important}
+html[data-view="reg"] body.dx .md-stage{display:none!important}
+html[data-view="reg"] body.dx .md-status{background:#fff!important;background-image:none!important;border:1px solid #E7EAF0!important;color:#3A4657!important;border-radius:999px!important;padding:6px 12px!important;box-shadow:0 1px 2px rgba(16,24,40,.05)!important}
+html[data-view="reg"] body.dx .card,html[data-view="line"] body.dx .card,html[data-view="login"] body.dx .card{background:#fff!important;background-image:none!important;background-image:none!important;border:1px solid #E7EAF0!important;border-radius:16px!important;box-shadow:0 4px 10px rgba(15,23,42,.05)!important;color:#0F172A!important}
+html[data-view="reg"] body.dx .md-row,html[data-view="reg"] body.dx #selfCard .md-rowhead{background:#fff!important;background-image:none!important;background-image:none!important;border:1px solid #E7EAF0!important;border-radius:16px!important;box-shadow:0 4px 10px rgba(15,23,42,.05)!important;color:#0F172A!important}
+html[data-view="reg"] body.dx .md-row .md-t b{color:#0F172A!important}
+html[data-view="reg"] body.dx .md-row .md-t small{color:#5A6577!important}
+html[data-view="reg"] body.dx .md-row .md-ic{background:linear-gradient(180deg,#fff,#FDF2F4)!important;border:1px solid #F3D6DB!important;color:#C8102E!important}
+html[data-view="reg"] body.dx .md-row em{color:#C8102E!important;background:#FDF2F4!important;border-color:#F3D6DB!important}
+html[data-view="reg"] body.dx .md-row:active{background:#F7F9FC!important}
+html[data-view="reg"] body.dx .mut,html[data-view="line"] body.dx .mut,html[data-view="login"] body.dx .mut{color:#5B6472!important}
+html[data-view="reg"] body.dx h1,html[data-view="reg"] body.dx h2,html[data-view="reg"] body.dx h3,html[data-view="line"] body.dx h1,html[data-view="line"] body.dx h2,html[data-view="line"] body.dx h3{color:#0F172A!important}
+html[data-view="reg"] body.dx input,html[data-view="reg"] body.dx select,html[data-view="reg"] body.dx textarea,html[data-view="line"] body.dx input,html[data-view="line"] body.dx select,html[data-view="login"] body.dx input,html[data-view="login"] body.dx select{background:#fff!important;background-image:none!important;border:1px solid #DFE4EC!important;color:#0F172A!important;border-radius:13px!important;box-shadow:inset 0 2px 4px rgba(16,24,40,.05)!important}
+html[data-view="reg"] body.dx .dd-field{background:#fff!important;background-image:none!important;border:1px solid #DFE4EC!important;color:#3A4657!important;border-radius:13px!important;box-shadow:inset 0 2px 4px rgba(16,24,40,.05)!important}
+html[data-view="reg"] body.dx .dd-field.has-val{color:#0F172A!important}
+html[data-view="reg"] body.dx .dd-panel{background:#fff!important;background-image:none!important;border:1px solid #E7EAF0!important;box-shadow:0 14px 34px rgba(15,23,42,.14)!important}
+html[data-view="reg"] body.dx .dd-panel .search{background:#F8FAFC!important;border:1px solid #E3E7EE!important;color:#0F172A!important}
+html[data-view="reg"] body.dx .line-list{background:#fff!important;background-image:none!important;border:1px solid #EEF1F5!important}
+html[data-view="reg"] body.dx .line-list *{color:#0F172A!important}
+html[data-view="reg"] body.dx .kind-row .opt{background:#fff!important;background-image:none!important;border:1px solid #DFE4EC!important;color:#3A4657!important}
+html[data-view="reg"] body.dx .kind-row .opt.on{background:#FDF2F4!important;border-color:#C8102E!important;color:#C8102E!important}
+html[data-view="reg"] body.dx .md-sec b{color:#0F172A!important}
+html[data-view="reg"] body.dx .md-sec s{background:#E7EAF0!important}
+html[data-view="reg"] body.dx .shift-h{color:#C8102E!important}
+html[data-view="reg"] body.dx .dx-svc{background:none!important;background-image:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+html[data-view="reg"] body.dx .dx-svc>div{background:#fff!important;background-image:none!important;border:1px solid #E7EAF0!important;border-radius:16px!important;box-shadow:0 4px 10px rgba(15,23,42,.05)!important;padding:14px 15px!important}
+html[data-view="reg"] body.dx .dx-svc>div>div:first-child{color:#0F172A!important}
+html[data-view="reg"] body.dx .msr-admin{background:#fff!important;background-image:none!important;border:1px solid #E7EAF0!important;color:#0F172A!important;border-radius:14px!important;box-shadow:0 4px 10px rgba(15,23,42,.05)!important}
+html[data-view="reg"] body.dx .dlcard{background:#fff!important;background-image:none!important;border:1px solid #E7EAF0!important;border-radius:16px!important;box-shadow:0 4px 10px rgba(15,23,42,.05)!important}
+html[data-view="reg"] body.dx .dlcard-txt,html[data-view="reg"] body.dx .dlcard-txt *{color:#0F172A!important}
+html[data-view="reg"] body.dx .dlcard-note{color:#5B6472!important}
+html[data-view="reg"] body.dx footer,html[data-view="reg"] body.dx .foot{color:#8A93A3!important}
+html[data-view="reg"] body.dx .btn.ghost,html[data-view="line"] body.dx .btn.ghost,html[data-view="login"] body.dx .btn.ghost{background:#fff!important;background-image:none!important;border:1px solid #DDE1E8!important;color:#334155!important}
+html[data-view="reg"] body.dx .line-head,html[data-view="line"] body.dx .line-head{color:#0F172A!important}
+/* تغليب على قواعد body.dx #regView */
+html[data-view="reg"] body.dx #regView .md-row,
+html[data-view="reg"] body.dx #regView .card,
+html[data-view="reg"] body.dx #regView .msr-admin,
+html[data-view="reg"] body.dx #regView .dlcard{background:#fff!important;background-image:none!important;border:1px solid #E7EAF0!important;border-radius:16px!important;box-shadow:0 4px 10px rgba(15,23,42,.05)!important}
+html[data-view="reg"] body.dx #regView .md-row .md-ic{background:#FDF2F4!important;background-image:none!important;border:1px solid #F3D6DB!important;color:#C8102E!important}
+html[data-view="reg"] body.dx #regView .md-row .md-t b{color:#0F172A!important}
+html[data-view="reg"] body.dx #regView .md-row .md-t small{color:#5A6577!important}
+html[data-view="reg"] body.dx #regView .md-row em{background:#FDF2F4!important;border-color:#F3D6DB!important;color:#C8102E!important}
+html[data-view="reg"] body.dx #regView .msr-admin .md-t b{color:#0F172A!important}
+html[data-view="reg"] body.dx #regView .msr-admin .md-t small{color:#5A6577!important}
+html[data-view="reg"] body.dx #regView .msr-ic,
+html[data-view="reg"] body.dx #regView .md-row span[class*="ic"]{background:#FDF2F4!important;background-image:none!important;border:1px solid #F3D6DB!important;color:#C8102E!important}
+html[data-view="reg"] body.dx #regView .md-row em{background:#FDF2F4!important;background-image:none!important;border:1px solid #F3D6DB!important;color:#C8102E!important}
+html[data-view="reg"] body.dx #regView .dx-svc>div>div:first-child{color:#0F172A!important}
+
+/* ===== أيقونات الكروت: بلاطة فاتحة وأيقونة حمرا ===== */
+html[data-view="reg"] body.dx #regView #mdGoReg .md-ic,
+html[data-view="reg"] body.dx #regView #mdGoReg.on .md-ic{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8102E' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><rect x='4' y='3' width='16' height='15' rx='3.2'/><path d='M4 9.5h16'/><path d='M7.5 18v2.5M16.5 18v2.5'/><circle cx='8.2' cy='13.6' r='1' fill='%23C8102E' stroke='none'/><circle cx='15.8' cy='13.6' r='1' fill='%23C8102E' stroke='none'/></svg>")!important;background-color:#FDF2F4!important;background-size:50% auto!important;background-position:center!important;background-repeat:no-repeat!important;border:1px solid #F3D6DB!important;box-shadow:none!important;color:transparent!important}
+html[data-view="reg"] body.dx #regView #selfCard .md-ic{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8102E' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z'/><circle cx='12' cy='10' r='2.6'/></svg>")!important;background-color:#FDF2F4!important;background-size:48% auto!important;background-position:center!important;background-repeat:no-repeat!important;border:1px solid #F3D6DB!important;box-shadow:none!important;color:transparent!important}
+html[data-view="reg"] body.dx #regView #editCard .md-ic{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8102E' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20h4l10-10-4-4L4 16v4z'/><path d='M13.5 6.5l4 4'/></svg>")!important;background-color:#FDF2F4!important;background-size:50% auto!important;background-position:center!important;background-repeat:no-repeat!important;border:1px solid #F3D6DB!important;box-shadow:none!important;color:transparent!important}
+html[data-view="reg"] body.dx #regView #goLogin .md-ic{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8102E' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><rect x='4.5' y='10' width='15' height='10' rx='2.2'/><path d='M8 10V7.6a4 4 0 0 1 8 0V10'/></svg>")!important;background-color:#FDF2F4!important;background-size:50% auto!important;background-position:center!important;background-repeat:no-repeat!important;border:1px solid #F3D6DB!important;box-shadow:none!important;color:transparent!important}
+/* ===== بادجات الأرقام كلها بنفس الشكل ===== */
+html[data-view="reg"] body.dx #regView .md-row em,
+html[data-view="reg"] body.dx #regView #selfCard em,
+html[data-view="reg"] body.dx #regView #editCard em,
+html[data-view="reg"] body.dx #regView #goLogin em{background:#FDF2F4!important;background-image:none!important;border:1px solid #F3D6DB!important;color:#C8102E!important;box-shadow:none!important}
+/* ===== الهيرو أبيض نضيف ===== */
+html[data-view="reg"] body.dx #regView .dxA-hero,
+html[data-view="reg"] body.dx #regView .dxA-hero:before,
+html[data-view="reg"] body.dx #regView .dxA-hero:after,
+html[data-view="reg"] body.dx #regView .md-hero,
+html[data-view="reg"] body.dx #regView .md-hero:before,
+html[data-view="reg"] body.dx #regView .md-hero:after{background:#fff!important;background-image:none!important;box-shadow:none!important}
+html[data-view="reg"] body.dx #regView .md-hero{border:1px solid #E7EAF0!important;border-radius:16px!important;padding:20px 18px!important}
+html[data-view="reg"] body.dx #regView .md-hero p{color:#5B6472!important}
+html[data-view="reg"] body.dx #regView .md-hero h1{color:#0F172A!important}
+html[data-view="reg"] body.dx #regView .dx-svc-h{color:#0F172A!important}
+html[data-view="reg"] body.dx #regView #helpCallHome{background:#fff!important;background-image:none!important;border:1px solid #DDE1E8!important;color:#334155!important;box-shadow:0 1px 2px rgba(16,24,40,.05)!important}
+html[data-view="reg"] body.dx #regView #helpCallHome *{color:#334155!important}
+html[data-view="reg"] body.dx #regView .edit-back,
+html[data-view="reg"] body.dx #regView .ed-back{background:#fff!important;border:1px solid #DDE1E8!important;color:#334155!important}
+
+/* ===== توحيد الأربعة: نفس البلاطة ونفس المقاس ===== */
+html[data-view="reg"] body.dx #regView #mdGoReg .md-ic,
+html[data-view="reg"] body.dx #regView #selfCard .md-ic,
+html[data-view="reg"] body.dx #regView #editCard .md-ic,
+html[data-view="reg"] body.dx #regView #goLogin .md-ic{display:grid!important;place-items:center!important;width:44px!important;height:44px!important;min-width:44px!important;border-radius:14px!important;background-color:#FDF2F4!important;border:1px solid #F3D6DB!important;box-shadow:none!important;background-size:54% auto!important;background-position:center!important;background-repeat:no-repeat!important;color:transparent!important;flex:none!important}
+html[data-view="reg"] body.dx #regView #mdGoReg .md-ic,
+html[data-view="reg"] body.dx #regView #mdGoReg.on .md-ic{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8102E' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><circle cx='10' cy='8' r='3.4'/><path d='M3.5 20c0-3.4 2.9-5.6 6.5-5.6s6.5 2.2 6.5 5.6'/><path d='M19 6v5M16.5 8.5h5'/></svg>")!important}
+html[data-view="reg"] body.dx #regView #selfCard .md-ic{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8102E' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='6.2'/><path d='M15.6 15.6L20 20'/></svg>")!important}
+html[data-view="reg"] body.dx #regView #selfCard .md-rowhead .md-ic{display:grid!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;border-radius:14px!important;background-color:#FDF2F4!important;border:1px solid #F3D6DB!important;box-shadow:none!important;background-size:54% auto!important;background-position:center!important;background-repeat:no-repeat!important;flex:none!important}
+
+html[data-view="reg"] body.dx #regView #selfCard .md-rowhead::before{content:""!important;order:9!important;align-self:center!important;width:44px!important;height:44px!important;min-width:44px!important;border-radius:14px!important;background-color:#FDF2F4!important;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8102E' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='6.2'/><path d='M15.6 15.6L20 20'/></svg>")!important;background-size:54% auto!important;background-position:center!important;background-repeat:no-repeat!important;border:1px solid #F3D6DB!important;box-shadow:none!important;display:block!important;margin-inline-start:6px!important}
+html[data-view="reg"] body.dx #regView #selfCard .md-rowhead .md-ic{display:none!important}
+/* توحيد نهائي: الأربعة بادج رقم فقط */
+html[data-view="reg"] body.dx #regView .md-row .md-ic,
+html[data-view="reg"] body.dx #regView #selfCard .md-ic,
+html[data-view="reg"] body.dx #regView #editCard .md-ic,
+html[data-view="reg"] body.dx #regView #goLogin .md-ic,
+html[data-view="reg"] body.dx #regView .md-ic-lite{display:none!important}
+html[data-view="reg"] body.dx #regView #selfCard .md-rowhead::before{display:none!important;content:none!important}
+html[data-view="reg"] body.dx #regView #mdGoReg .md-ic{display:none!important}
